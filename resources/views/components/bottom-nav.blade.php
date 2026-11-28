@@ -6,11 +6,14 @@
     $user = Auth::user();
     $canManageProducts = $user?->isAdmin() ?? false;
     $isKasirUser = $user?->isKasir() ?? false;
+    $isKurirUser = $user?->isKurir() ?? false;
     $cartStorageKey = 'tma_kasir_cart_'.($user?->id ?? 0);
 
     $isHome = $active
         ? $active === 'home'
         : (request()->routeIs('dashboard') || request()->routeIs('cashier.history'));
+    $isPengiriman = $active ? $active === 'pengiriman' : request()->routeIs('courier.deliveries.*');
+    $isStatus = $active ? $active === 'status' : request()->routeIs('courier.status.*');
     $isProduk = $active ? $active === 'produk' : (request()->routeIs('products.*') || request()->routeIs('categories.*'));
     $isKasir = $active ? $active === 'kasir' : (request()->routeIs('cashier.index') || request()->routeIs('sales.*'));
     $isKeranjang = $active ? $active === 'keranjang' : request()->routeIs('cashier.cart*');
@@ -108,6 +111,39 @@
                         <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
                     </svg>
                     <span class="text-[10px] {{ $isKasbon ? 'font-semibold text-[#173628]' : 'font-medium' }} tracking-tight">Kasbon</span>
+                </a>
+            </div>
+        @elseif ($isKurirUser)
+            <div class="grid grid-cols-3 items-center justify-items-center">
+                <!-- Home -->
+                <a href="{{ route('dashboard') }}" class="flex flex-col items-center gap-1 {{ $isHome ? 'text-[#173628]' : 'text-gray-400 hover:text-gray-700 transition' }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ $isHome ? '2.2' : '2' }}" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                    <span class="text-[10px] {{ $isHome ? 'font-semibold text-[#173628]' : 'font-medium' }} tracking-tight">Home</span>
+                </a>
+
+                <!-- Pengiriman -->
+                <a href="{{ route('courier.deliveries.index') }}" class="flex flex-col items-center gap-1 {{ $isPengiriman ? 'text-[#173628]' : 'text-gray-400 hover:text-gray-700 transition' }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ $isPengiriman ? '2.2' : '2' }}" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
+                        <path d="M15 18H9"/>
+                        <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>
+                        <circle cx="17" cy="18" r="2"/>
+                        <circle cx="7" cy="18" r="2"/>
+                    </svg>
+                    <span class="text-[10px] {{ $isPengiriman ? 'font-semibold text-[#173628]' : 'font-medium' }} tracking-tight">Pengiriman</span>
+                </a>
+
+                <!-- Status -->
+                <a href="{{ route('courier.status.index') }}" class="flex flex-col items-center gap-1 {{ $isStatus ? 'text-[#173628]' : 'text-gray-400 hover:text-gray-700 transition' }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ $isStatus ? '2.2' : '2' }}" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
+                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                        <path d="m9 14 2 2 4-4"/>
+                    </svg>
+                    <span class="text-[10px] {{ $isStatus ? 'font-semibold text-[#173628]' : 'font-medium' }} tracking-tight">Status</span>
                 </a>
             </div>
         @else

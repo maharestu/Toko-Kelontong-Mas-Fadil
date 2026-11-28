@@ -35,6 +35,12 @@ class DashboardController extends Controller
             return $this->renderKasirHome($request->user(), $today, $currentDateFormatted, $shiftName);
         }
 
+        if ($request->user()?->isKurir()) {
+            $homeData = app(CourierController::class)->buildHomeData($request->user(), $today, $currentDateFormatted);
+
+            return view('courier.home', $homeData);
+        }
+
         $yesterday = Carbon::yesterday();
 
         // 1. Data Penjualan Hari Ini

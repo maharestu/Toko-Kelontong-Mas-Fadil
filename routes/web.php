@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CashierController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CourierController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KasbonController;
@@ -70,6 +71,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Modul Laporan Penjualan & Laba
     Route::get('/laporan', [ReportController::class, 'index'])->name('laporan');
 });
+
+// Modul Kurir (Hanya Kurir)
+Route::middleware(['auth', 'verified', 'role:kurir'])
+    ->prefix('kurir')
+    ->name('courier.')
+    ->group(function () {
+        Route::get('/pengiriman', [CourierController::class, 'deliveries'])->name('deliveries.index');
+        Route::post('/pengiriman/{delivery}/ambil', [CourierController::class, 'claim'])->name('deliveries.claim');
+        Route::get('/status', [CourierController::class, 'status'])->name('status.index');
+        Route::post('/status/{delivery}', [CourierController::class, 'updateStatus'])->name('status.update');
+        Route::post('/setoran', [CourierController::class, 'depositCash'])->name('cash.deposit');
+    });
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
