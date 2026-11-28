@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\OrderType;
 use App\Enums\PaymentType;
+use App\Enums\UserRole;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Sale;
@@ -36,7 +37,7 @@ class DashboardTest extends TestCase
 
     public function test_dashboard_displays_zero_metrics_without_dummy_fallback_when_database_is_empty(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => UserRole::Admin]);
 
         $response = $this->actingAs($user)->get(route('dashboard'));
 
@@ -58,7 +59,7 @@ class DashboardTest extends TestCase
     {
         Carbon::setTestNow(Carbon::create(2026, 11, 26, 10, 0, 0));
 
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => UserRole::Admin]);
         $category = Category::create(['name' => 'Sembako']);
         $product = Product::create([
             'category_id' => $category->id,
@@ -146,5 +147,67 @@ class DashboardTest extends TestCase
         $response->assertSee('+50% vs kemarin');
         $response->assertSee('6 Kritis');
         $response->assertDontSee('Produk Kritis Nonaktif');
+    }
+
+    public function test_kasir_dashboard_renders_personal_sales_and_kasir_navigation(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 11, 26, 10, 0, 0));
+
+        $kasir = User::factory()->create([
+            'role' => UserRole::Kasir,
+            'name' => 'Siti Aminah',
+        ]);
+        $otherKasir = User::factory()->create([
+            'role' => UserRole::Kasir,
+            'name' => 'Kasir Lain',
+        ]);
+
+        Sale::forceCreate([
+            'user_id' => $kasir->id,
+            'customer_name' => 'Bu Siti',
+            'order_type' => OrderType::Direct,
+            'total_amount' => 182000,
+            'payment_type' => PaymentType::Langsung,
+            'created_at' => Carbon::today()->setTime(9, 15),
+            'updated_at' => Carbon::today()->setTime(9, 15),
+        ]);
+
+        Sale::forceCreate([
+            'user_id' => $kasir->id,
+            'customer_name' => 'Pak Joko',
+            'order_type' => OrderType::Direct,
+            'total_amount' => 215000,
+            'payment_type' => PaymentType::Kredit,
+            'due_date' => Carbon::today()->addDays(7),
+            'created_at' => Carbon::today()->setTime(9, 45),
+            'updated_at' => Carbon::today()->setTime(9, 45),
+        ]);
+
+        // Transaksi kasir lain tidak boleh masuk ke ringkasan "HANYA TRANSAKSI ANDA"
+        Sale::forceCreate([
+            'user_id' => $otherKasir->id,
+            'customer_name' => 'Pembeli Kasir Lain',
+            'order_type' => OrderType::Direct,
+            'total_amount' => 500000,
+            'payment_type' => PaymentType::Langsung,
+            'created_at' => Carbon::today()->setTime(9, 50),
+            'updated_at' => Carbon::today()->setTime(9, 50),
+        ]);
+
+        $response = $this->actingAs($kasir)->get(route('dashboard'));
+
+        $response->assertOk();
+        $response->assertSee('PENJUALAN SAYA HARI INI');
+        $response->assertSee('HANYA TRANSAKSI ANDA');
+        $response->assertSee('397.000');
+        $response->assertSee('2 nota');
+        $response->assertSee('182.000');
+        $response->assertSee('215.000');
+        $response->assertSee('Mulai Transaksi Baru');
+        $response->assertSee('Bu Siti');
+        $response->assertDontSee('Pembeli Kasir Lain');
+        $response->assertSee(route('cashier.cart'), false);
+        $response->assertSee(route('customers.index'), false);
+        $response->assertSee(route('kasbon.index'), false);
     }
 }

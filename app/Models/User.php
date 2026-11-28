@@ -41,6 +41,22 @@ class User extends Authenticatable
         return $this->role === UserRole::Admin;
     }
 
+    /**
+     * Periksa apakah pengguna memiliki role Kasir.
+     */
+    public function isKasir(): bool
+    {
+        return $this->role === UserRole::Kasir;
+    }
+
+    /**
+     * Periksa apakah pengguna memiliki role Kurir.
+     */
+    public function isKurir(): bool
+    {
+        return $this->role === UserRole::Kurir;
+    }
+
     public function sales(): HasMany
     {
         return $this->hasMany(Sale::class);

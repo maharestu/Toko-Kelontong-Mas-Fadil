@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\OrderType;
+use App\Enums\PaymentType;
 use App\Models\Product;
 use App\Models\Sale;
 use App\Models\SaleDetail;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +22,19 @@ class DashboardController extends Controller
     {
         Carbon::setLocale('id');
         $today = Carbon::today();
+        $now = Carbon::now();
+
+        $indonesianDays = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        $indonesianMonths = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        $currentDateFormatted = $indonesianDays[$now->dayOfWeek].', '.$now->day.' '.$indonesianMonths[$now->month].' '.$now->year;
+
+        $hour = $now->hour;
+        $shiftName = ($hour >= 6 && $hour < 15) ? 'Shift Pagi' : (($hour >= 15 && $hour < 22) ? 'Shift Sore' : 'Shift Malam');
+
+        if ($request->user()?->isKasir()) {
+            return $this->renderKasirHome($request->user(), $today, $currentDateFormatted, $shiftName);
+        }
+
         $yesterday = Carbon::yesterday();
 
         // 1. Data Penjualan Hari Ini
@@ -112,16 +128,6 @@ class DashboardController extends Controller
                 ];
             });
 
-        // 4. Informasi Shift & Tanggal
-        $indonesianDays = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-        $indonesianMonths = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-
-        $now = Carbon::now();
-        $currentDateFormatted = $indonesianDays[$now->dayOfWeek].', '.$now->day.' '.$indonesianMonths[$now->month].' '.$now->year;
-
-        $hour = $now->hour;
-        $shiftName = ($hour >= 6 && $hour < 15) ? 'Shift Pagi' : (($hour >= 15 && $hour < 22) ? 'Shift Sore' : 'Shift Malam');
-
         return view('dashboard', [
             'todayTotal' => $todayTotal,
             'todayCount' => $todayCount,
@@ -136,6 +142,83 @@ class DashboardController extends Controller
             'criticalCount' => $criticalCount,
             'currentDateFormatted' => $currentDateFormatted,
             'shiftName' => $shiftName,
+        ]);
+    }
+
+    /**
+     * Tampilkan halaman Home khusus user Kasir.
+     */
+    private function renderKasirHome(User $user, Carbon $today, string $currentDateFormatted, string $shiftName): View
+    {
+        $myTodaySales = Sale::with('payments')
+            ->where('user_id', $user->id)
+            ->whereDate('created_at', $today)
+            ->get();
+
+        $myTodayTotal = (float) $myTodaySales->sum('total_amount');
+        $myTodayCount = $myTodaySales->count();
+        $myTodayAvg = $myTodayCount > 0 ? $myTodayTotal / $myTodayCount : 0.0;
+        $myTodayDirectTotal = (float) $myTodaySales->where('payment_type', PaymentType::Langsung)->sum('total_amount');
+        $myTodayKasbonTotal = (float) $myTodaySales->where('payment_type', PaymentType::Kredit)->sum('total_amount');
+
+        $recentSales = Sale::with(['customer', 'payments', 'saleDetails.product'])
+            ->where('user_id', $user->id)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->take(5)
+            ->get();
+
+        $recentTransactionsData = $recentSales->map(function (Sale $sale): array {
+            $badge = $sale->paymentBadgeLabel();
+
+            return [
+                'id' => $sale->id,
+                'nota_code' => $sale->notaCode(),
+                'customer_display' => $sale->displayCustomerName(),
+                'time_label' => $sale->created_at->isToday()
+                    ? $sale->created_at->format('H:i').' WIB'
+                    : $sale->created_at->translatedFormat('d M').' • '.$sale->created_at->format('H:i').' WIB',
+                'full_time' => $sale->created_at->translatedFormat('d M Y').' • '.$sale->created_at->format('H:i').' WIB',
+                'total_amount' => (float) $sale->total_amount,
+                'paid_amount' => $sale->paidAmount(),
+                'remaining_debt' => $sale->remainingDebt(),
+                'badge_label' => $badge,
+                'is_kasbon' => $sale->isCredit(),
+                'is_overdue' => $sale->isOverdue(),
+                'order_type' => $sale->order_type === OrderType::Delivery ? 'Antar / Titip' : 'Langsung di Toko',
+                'items' => $sale->saleDetails->map(fn (SaleDetail $d): array => [
+                    'name' => $d->product?->name ?? 'Produk',
+                    'unit' => $d->product?->unit ?? 'pcs',
+                    'qty' => $d->quantity,
+                    'price' => (float) $d->selling_price_snapshot,
+                    'subtotal' => (float) $d->subtotal,
+                ])->values()->all(),
+            ];
+        })->values()->all();
+
+        $creditSales = Sale::with(['customer', 'payments'])
+            ->where('payment_type', PaymentType::Kredit)
+            ->get();
+
+        $overdueKasbonCount = $creditSales->filter(fn (Sale $sale): bool => $sale->isOverdue())->count();
+        $dueTodayKasbonCount = $creditSales->filter(
+            fn (Sale $sale): bool => $sale->remainingDebt() > 0 && $sale->due_date !== null && $sale->due_date->isToday()
+        )->count();
+        $lowStockCount = Product::where('is_active', true)->where('stock', '<=', 5)->count();
+
+        return view('cashier.home', [
+            'user' => $user,
+            'currentDateFormatted' => $currentDateFormatted,
+            'shiftName' => $shiftName,
+            'myTodayTotal' => $myTodayTotal,
+            'myTodayCount' => $myTodayCount,
+            'myTodayAvg' => $myTodayAvg,
+            'myTodayDirectTotal' => $myTodayDirectTotal,
+            'myTodayKasbonTotal' => $myTodayKasbonTotal,
+            'recentTransactions' => $recentTransactionsData,
+            'overdueKasbonCount' => $overdueKasbonCount,
+            'dueTodayKasbonCount' => $dueTodayKasbonCount,
+            'lowStockCount' => $lowStockCount,
         ]);
     }
 

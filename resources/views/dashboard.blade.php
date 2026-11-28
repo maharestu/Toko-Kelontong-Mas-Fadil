@@ -107,17 +107,16 @@
             </a>
 
             <!-- Cek Kasbon -->
-            <button type="button" disabled title="Modul kasbon segera hadir" class="bg-white/70 rounded-2xl p-3 border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.02)] flex flex-col items-center justify-center gap-1.5 opacity-75 cursor-not-allowed">
-                <div class="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-400">
+            <a href="{{ route('kasbon.index') }}" class="bg-white rounded-2xl p-3 border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] flex flex-col items-center justify-center gap-2 hover:bg-gray-50 active:scale-95 transition-all">
+                <div class="w-8 h-8 rounded-full bg-amber-50 text-amber-800 flex items-center justify-center">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
                         <path d="M6 6h10"/>
                         <path d="M6 10h10"/>
                     </svg>
                 </div>
-                <span class="text-[11px] font-semibold text-gray-500 leading-none">Cek Kasbon</span>
-                <span class="text-[9px] font-medium text-gray-400 leading-none">Segera hadir</span>
-            </button>
+                <span class="text-[11px] font-semibold text-gray-700">Cek Kasbon</span>
+            </a>
         </div>
 
         <!-- 5. Card: Tren Penjualan 7 Hari -->

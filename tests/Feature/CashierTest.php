@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\MovementType;
 use App\Enums\OrderType;
 use App\Enums\PaymentType;
+use App\Enums\UserRole;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\Product;
@@ -163,5 +164,102 @@ class CashierTest extends TestCase
             'id' => $product->id,
             'stock' => 22,
         ]);
+    }
+
+    public function test_cart_page_redirects_unauthenticated_user_to_login(): void
+    {
+        $this->get(route('cashier.cart'))->assertRedirect(route('login'));
+        $this->get(route('cashier.history'))->assertRedirect(route('login'));
+    }
+
+    public function test_cart_page_renders_for_authenticated_user(): void
+    {
+        $user = User::factory()->create(['role' => UserRole::Kasir]);
+        Customer::create(['name' => 'Bu Siti', 'phone' => '081234567890']);
+
+        $response = $this->actingAs($user)->get(route('cashier.cart'));
+
+        $response->assertOk();
+        $response->assertSee('Keranjang');
+        $response->assertSee('METODE PEMBAYARAN');
+        $response->assertSee('Lanjut ke Pembayaran');
+        $response->assertSee('Bu Siti');
+    }
+
+    public function test_checkout_from_cart_redirects_to_cart_and_creates_delivery_record(): void
+    {
+        $user = User::factory()->create(['role' => UserRole::Kasir]);
+        $customer = Customer::create([
+            'name' => 'Pak Slamet',
+            'phone' => '081234567802',
+            'address' => 'Jl. Mawar No. 5',
+        ]);
+        $category = Category::create(['name' => 'Sembako']);
+        $product = Product::create([
+            'category_id' => $category->id,
+            'name' => 'Beras Rojolele 5kg',
+            'unit' => 'krg',
+            'stock' => 10,
+            'current_purchase_price' => 64000,
+            'current_selling_price' => 72000,
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($user)->post(route('cashier.store'), [
+            'redirect_to' => 'cart',
+            'customer_type' => 'registered',
+            'customer_id' => $customer->id,
+            'order_type' => 'delivery',
+            'delivery_address' => 'Jl. Mawar No. 5',
+            'payment_type' => 'langsung',
+            'payment_method' => 'qris',
+            'paid_amount' => 144000,
+            'items' => [
+                ['product_id' => $product->id, 'quantity' => 2],
+            ],
+        ]);
+
+        $response->assertRedirect(route('cashier.cart'));
+        $response->assertSessionHas('sale_receipt');
+
+        $sale = Sale::firstOrFail();
+        $this->assertDatabaseHas('deliveries', [
+            'sale_id' => $sale->id,
+            'delivery_address' => 'Jl. Mawar No. 5',
+        ]);
+        $this->assertDatabaseHas('payments', [
+            'sale_id' => $sale->id,
+            'amount' => 144000,
+            'payment_method' => 'qris',
+        ]);
+    }
+
+    public function test_kasir_history_page_shows_only_authenticated_cashiers_sales(): void
+    {
+        $kasirA = User::factory()->create(['role' => UserRole::Kasir]);
+        $kasirB = User::factory()->create(['role' => UserRole::Kasir]);
+
+        Sale::create([
+            'user_id' => $kasirA->id,
+            'customer_name' => 'Pembeli Kasir A',
+            'order_type' => OrderType::Direct,
+            'total_amount' => 50000,
+            'payment_type' => PaymentType::Langsung,
+        ]);
+
+        Sale::create([
+            'user_id' => $kasirB->id,
+            'customer_name' => 'Pembeli Kasir B',
+            'order_type' => OrderType::Direct,
+            'total_amount' => 75000,
+            'payment_type' => PaymentType::Langsung,
+        ]);
+
+        $response = $this->actingAs($kasirA)->get(route('cashier.history'));
+
+        $response->assertOk();
+        $response->assertSee('Riwayat Nota');
+        $response->assertSee('Pembeli Kasir A');
+        $response->assertDontSee('Pembeli Kasir B');
     }
 }

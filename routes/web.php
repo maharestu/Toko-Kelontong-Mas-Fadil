@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\CashierController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\KasbonController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PromotionController;
@@ -42,7 +44,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Modul Kasir / Transaksi Penjualan
     Route::get('/kasir', [CashierController::class, 'index'])->name('cashier.index');
     Route::post('/kasir', [CashierController::class, 'store'])->name('cashier.store');
+    Route::get('/kasir/keranjang', [CashierController::class, 'cart'])->name('cashier.cart');
+    Route::get('/kasir/riwayat', [CashierController::class, 'history'])->name('cashier.history');
     Route::get('/sales', [CashierController::class, 'index'])->name('sales.index');
+
+    // Modul Pelanggan (Customer)
+    Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
+    Route::post('/customers', [CustomerController::class, 'store'])->name('customers.store');
+    Route::put('/customers/{customer}', [CustomerController::class, 'update'])->name('customers.update');
+    Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])->name('customers.destroy');
+
+    // Modul Kasbon & Pembayaran Cicilan
+    Route::get('/kasbon', [KasbonController::class, 'index'])->name('kasbon.index');
+    Route::post('/kasbon', [KasbonController::class, 'store'])->name('kasbon.store');
+    Route::post('/kasbon/payments', [KasbonController::class, 'storePayment'])->name('kasbon.payments.store');
 
     Route::get('/restocks', [RestockController::class, 'index'])->name('restocks.index');
     Route::get('/restocks/create', [RestockController::class, 'create'])->name('restocks.create');

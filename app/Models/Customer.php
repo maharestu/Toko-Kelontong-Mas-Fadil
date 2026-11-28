@@ -21,4 +21,28 @@ class Customer extends Model
     {
         return $this->hasMany(Sale::class);
     }
+
+    /**
+     * Hasilkan inisial 2 huruf dari nama pelanggan.
+     */
+    public static function makeInitials(string $name): string
+    {
+        $words = preg_split('/\s+/', trim($name)) ?: [];
+        $words = array_values(array_filter($words, fn (string $word): bool => $word !== ''));
+
+        if (count($words) === 0) {
+            return 'PL';
+        }
+
+        if (count($words) === 1) {
+            return strtoupper(mb_substr($words[0], 0, 2));
+        }
+
+        return strtoupper(mb_substr($words[0], 0, 1).mb_substr($words[1], 0, 1));
+    }
+
+    public function initials(): string
+    {
+        return self::makeInitials($this->name);
+    }
 }
