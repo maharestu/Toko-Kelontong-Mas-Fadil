@@ -36,6 +36,33 @@ class KasbonManagementTest extends TestCase
         $this->post(route('kasbon.payments.store'), [])->assertRedirect(route('login'));
     }
 
+    public function test_admin_cannot_access_kasbon_routes(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+
+        $this->actingAs($admin)->get(route('kasbon.index'))->assertForbidden();
+        $this->actingAs($admin)->post(route('kasbon.store'), [])->assertForbidden();
+        $this->actingAs($admin)->post(route('kasbon.payments.store'), [])->assertForbidden();
+    }
+
+    public function test_dashboard_shows_modal_pengeluaran_for_admin_and_restricts_kasbon(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+        $kasir = User::factory()->create(['role' => UserRole::Kasir]);
+
+        $adminDashboard = $this->actingAs($admin)->get(route('dashboard'));
+        $adminDashboard->assertOk();
+        $adminDashboard->assertSee('Modal &amp; Pengeluaran', false);
+        $adminDashboard->assertDontSee('Cek Kasbon');
+        $adminDashboard->assertDontSee(route('kasbon.index'));
+
+        $kasirDashboard = $this->actingAs($kasir)->get(route('dashboard'));
+        $kasirDashboard->assertOk();
+        $kasirDashboard->assertSee('Kasbon');
+        $kasirDashboard->assertSee(route('kasbon.index'));
+        $kasirDashboard->assertDontSee('Modal &amp; Pengeluaran', false);
+    }
+
     public function test_kasbon_index_aggregates_unpaid_debts_and_overdue_count(): void
     {
         Carbon::setTestNow(Carbon::create(2026, 11, 20, 10, 0, 0));
@@ -158,5 +185,38 @@ class KasbonManagementTest extends TestCase
         $fullPayoff->assertRedirect(route('kasbon.index'));
         $this->assertSame(0.0, $sale2->fresh()->remainingDebt());
         $this->assertTrue($sale2->fresh()->isPaidOff());
+    }
+
+    public function test_kasir_can_record_kasbon_and_payment_with_custom_actual_datetime(): void
+    {
+        $kasir = User::factory()->create(['role' => UserRole::Kasir]);
+        $customer = Customer::create(['name' => 'Bu Siti']);
+
+        $recordedTime = '2026-11-20 14:30:00';
+        $storeResponse = $this->actingAs($kasir)->post(route('kasbon.store'), [
+            'customer_type' => 'registered',
+            'customer_id' => $customer->id,
+            'amount' => 75000,
+            'due_date' => '2026-11-27',
+            'recorded_at' => $recordedTime,
+        ]);
+
+        $storeResponse->assertRedirect(route('kasbon.index'));
+        $sale = Sale::where('customer_id', $customer->id)->firstOrFail();
+        $this->assertSame('2026-11-20 14:30:00', $sale->created_at->format('Y-m-d H:i:s'));
+
+        $paymentTime = '2026-11-21 16:45:00';
+        $paymentResponse = $this->actingAs($kasir)->post(route('kasbon.payments.store'), [
+            'sale_ids' => [$sale->id],
+            'amount' => 75000,
+            'payment_method' => PaymentMethod::Cash->value,
+            'paid_at' => $paymentTime,
+            'notes' => 'Lunas pas jam 4 sore',
+        ]);
+
+        $paymentResponse->assertRedirect(route('kasbon.index'));
+        $payment = $sale->payments()->firstOrFail();
+        $this->assertSame('2026-11-21 16:45:00', $payment->paid_at->format('Y-m-d H:i:s'));
+        $this->assertSame('2026-11-21 16:45:00', $payment->created_at->format('Y-m-d H:i:s'));
     }
 }

@@ -55,10 +55,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('/customers/{customer}', [CustomerController::class, 'update'])->name('customers.update');
     Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])->name('customers.destroy');
 
-    // Modul Kasbon & Pembayaran Cicilan
-    Route::get('/kasbon', [KasbonController::class, 'index'])->name('kasbon.index');
-    Route::post('/kasbon', [KasbonController::class, 'store'])->name('kasbon.store');
-    Route::post('/kasbon/payments', [KasbonController::class, 'storePayment'])->name('kasbon.payments.store');
+    // Modul Kasbon & Pembayaran Cicilan (Hanya Kasir)
+    Route::middleware('role:kasir')->group(function () {
+        Route::get('/kasbon', [KasbonController::class, 'index'])->name('kasbon.index');
+        Route::post('/kasbon', [KasbonController::class, 'store'])->name('kasbon.store');
+        Route::post('/kasbon/payments', [KasbonController::class, 'storePayment'])->name('kasbon.payments.store');
+    });
 
     Route::get('/restocks', [RestockController::class, 'index'])->name('restocks.index');
     Route::get('/restocks/create', [RestockController::class, 'create'])->name('restocks.create');

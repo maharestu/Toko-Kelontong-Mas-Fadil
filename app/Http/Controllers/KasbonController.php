@@ -88,7 +88,7 @@ class KasbonController extends Controller
                     return [
                         'id' => $sale->id,
                         'nota_code' => $sale->notaCode(),
-                        'date_label' => $sale->created_at->translatedFormat('j M Y'),
+                        'date_label' => $sale->created_at->translatedFormat('d M Y, H:i').' WIB',
                         'due_label' => $sale->due_date ? $sale->due_date->translatedFormat('j M Y') : 'Tanpa tempo',
                         'is_overdue' => $sale->isOverdue(),
                         'total_amount' => (float) $sale->total_amount,
@@ -109,7 +109,7 @@ class KasbonController extends Controller
                             PaymentMethod::Transfer => 'Transfer',
                             default => 'Tunai',
                         },
-                        'paid_at' => $payment->paid_at?->translatedFormat('d M Y, H:i') ?? '-',
+                        'paid_at' => $payment->paid_at?->translatedFormat('d M Y, H:i').' WIB' ?? '-',
                         'notes' => $payment->notes,
                     ])->values()->all();
 
@@ -160,11 +160,11 @@ class KasbonController extends Controller
                     'initials' => Customer::makeInitials($customerName),
                     'phone' => $sale->customer?->phone,
                     'notes_count' => 1,
-                    'since_label' => $sale->notaCode().' • '.$sale->created_at->translatedFormat('j M Y'),
+                    'since_label' => $sale->notaCode().' • '.$sale->created_at->translatedFormat('d M Y, H:i').' WIB',
                     'remaining_debt' => 0.0,
                     'total_original' => (float) $sale->total_amount,
                     'paid_total' => $sale->paidAmount(),
-                    'due_label' => 'Dilunasi '.$settledAt->translatedFormat('j M Y'),
+                    'due_label' => 'Dilunasi '.$settledAt->translatedFormat('d M Y, H:i').' WIB',
                     'is_overdue' => false,
                     'status' => 'paid',
                     'sort_due_ts' => PHP_INT_MAX,
@@ -178,7 +178,7 @@ class KasbonController extends Controller
                             PaymentMethod::Transfer => 'Transfer',
                             default => 'Tunai',
                         },
-                        'paid_at' => $p->paid_at?->translatedFormat('d M Y, H:i') ?? '-',
+                        'paid_at' => $p->paid_at?->translatedFormat('d M Y, H:i').' WIB' ?? '-',
                         'notes' => $p->notes,
                     ])->values()->all(),
                 ];
@@ -222,11 +222,13 @@ class KasbonController extends Controller
             'customer_name' => ['required_if:customer_type,umum', 'nullable', 'string', 'max:255'],
             'amount' => ['required', 'numeric', 'min:100'],
             'due_date' => ['nullable', 'date'],
+            'recorded_at' => ['nullable', 'date'],
         ]);
 
         $userId = Auth::id() ?? 1;
+        $recordedAt = ! empty($validated['recorded_at']) ? Carbon::parse($validated['recorded_at']) : now();
 
-        DB::transaction(function () use ($validated, $userId): void {
+        DB::transaction(function () use ($validated, $userId, $recordedAt): void {
             $customerId = null;
             $customerName = trim((string) ($validated['customer_name'] ?? ''));
 
@@ -244,6 +246,7 @@ class KasbonController extends Controller
                 'total_amount' => (float) $validated['amount'],
                 'payment_type' => PaymentType::Kredit,
                 'due_date' => $validated['due_date'] ?? null,
+                'created_at' => $recordedAt,
             ]);
         });
 
@@ -263,12 +266,14 @@ class KasbonController extends Controller
             'amount' => ['required', 'numeric', 'min:1'],
             'payment_method' => ['required', 'string', 'in:cash,transfer,qris'],
             'notes' => ['nullable', 'string', 'max:500'],
+            'paid_at' => ['nullable', 'date'],
         ]);
 
         $userId = Auth::id() ?? 1;
         $payAmount = (float) $validated['amount'];
+        $paidAt = ! empty($validated['paid_at']) ? Carbon::parse($validated['paid_at']) : now();
 
-        $paymentResult = DB::transaction(function () use ($validated, $userId, $payAmount): array {
+        $paymentResult = DB::transaction(function () use ($validated, $userId, $payAmount, $paidAt): array {
             $sales = Sale::with('payments')
                 ->whereIn('id', $validated['sale_ids'])
                 ->where('payment_type', PaymentType::Kredit)
@@ -306,7 +311,6 @@ class KasbonController extends Controller
             };
 
             $remainingToAllocate = $payAmount;
-            $now = now();
 
             foreach ($sales as $sale) {
                 if ($remainingToAllocate <= 0.0) {
@@ -325,9 +329,9 @@ class KasbonController extends Controller
                     'user_id' => $userId,
                     'amount' => $allocated,
                     'payment_method' => $methodEnum,
-                    'paid_at' => $now,
+                    'paid_at' => $paidAt,
                     'notes' => $validated['notes'] ?: 'Pembayaran kasbon',
-                    'created_at' => $now,
+                    'created_at' => $paidAt,
                 ]);
 
                 $remainingToAllocate -= $allocated;

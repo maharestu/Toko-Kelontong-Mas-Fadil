@@ -83,7 +83,7 @@
         <!-- 4. Tombol Aksi Cepat (Quick Actions Grid) -->
         <div class="grid grid-cols-3 gap-2.5">
             <!-- Kas Masuk -->
-            <a href="{{ route('cashier.index') }}" class="bg-white rounded-2xl p-3 border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] flex flex-col items-center justify-center gap-2 hover:bg-gray-50 active:scale-95 transition-all">
+            <a href="{{ route('cashier.index') }}" class="bg-white rounded-2xl p-3 border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] flex flex-col items-center justify-center gap-2 hover:bg-gray-50 active:scale-95 transition-all text-center">
                 <div class="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-700">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="10"/>
@@ -95,7 +95,7 @@
             </a>
 
             <!-- Cek Stok -->
-            <a href="{{ route('restocks.index') }}" class="bg-white rounded-2xl p-3 border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] flex flex-col items-center justify-center gap-2 hover:bg-gray-50 active:scale-95 transition-all">
+            <a href="{{ route('restocks.index') }}" class="bg-white rounded-2xl p-3 border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] flex flex-col items-center justify-center gap-2 hover:bg-gray-50 active:scale-95 transition-all text-center">
                 <div class="w-8 h-8 rounded-full bg-emerald-50 text-[#123b28] flex items-center justify-center">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="m21.12 6.4-6-3.4a2 2 0 0 0-2 0l-6 3.4a2 2 0 0 0-1 1.7v6.8a2 2 0 0 0 1 1.7l6 3.4a2 2 0 0 0 2 0l6-3.4a2 2 0 0 0 1-1.7V8.1a2 2 0 0 0-1-1.7z"/>
@@ -106,17 +106,31 @@
                 <span class="text-[11px] font-semibold text-gray-700">Cek Stok</span>
             </a>
 
-            <!-- Cek Kasbon -->
-            <a href="{{ route('kasbon.index') }}" class="bg-white rounded-2xl p-3 border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] flex flex-col items-center justify-center gap-2 hover:bg-gray-50 active:scale-95 transition-all">
-                <div class="w-8 h-8 rounded-full bg-amber-50 text-amber-800 flex items-center justify-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
-                        <path d="M6 6h10"/>
-                        <path d="M6 10h10"/>
-                    </svg>
-                </div>
-                <span class="text-[11px] font-semibold text-gray-700">Cek Kasbon</span>
-            </a>
+            @if(Auth::user()?->isAdmin())
+                <!-- Modal & Pengeluaran (Khusus Admin) -->
+                <a href="{{ route('laporan') }}" class="bg-white rounded-2xl p-3 border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] flex flex-col items-center justify-center gap-2 hover:bg-gray-50 active:scale-95 transition-all text-center">
+                    <div class="w-8 h-8 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
+                            <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
+                            <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+                        </svg>
+                    </div>
+                    <span class="text-[11px] font-semibold text-gray-700 leading-tight">Modal &amp; Pengeluaran</span>
+                </a>
+            @else
+                <!-- Cek Kasbon (Khusus Kasir) -->
+                <a href="{{ route('kasbon.index') }}" class="bg-white rounded-2xl p-3 border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] flex flex-col items-center justify-center gap-2 hover:bg-gray-50 active:scale-95 transition-all text-center">
+                    <div class="w-8 h-8 rounded-full bg-amber-50 text-amber-800 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
+                            <path d="M6 6h10"/>
+                            <path d="M6 10h10"/>
+                        </svg>
+                    </div>
+                    <span class="text-[11px] font-semibold text-gray-700 leading-tight">Cek Kasbon</span>
+                </a>
+            @endif
         </div>
 
         <!-- 5. Card: Tren Penjualan 7 Hari -->

@@ -6,16 +6,25 @@
         activePaymentEntry: null,
         selectedSaleIds: [],
         paymentAmount: 0,
+        paymentOption: 'lunas',
         paymentMethod: 'cash',
         paymentNotes: '',
+        paymentPaidAt: '',
         activeHistoryEntry: null,
         showRecordModal: false,
         recordCustomerType: 'registered',
         recordCustomerId: '',
         recordCustomerName: '',
         recordDueDate: '',
+        recordRecordedAt: '',
 
         init() {
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const localIso = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            this.recordRecordedAt = localIso;
+            this.paymentPaidAt = localIso;
+
             const d = new Date();
             d.setDate(d.getDate() + 7);
             this.recordDueDate = d.toISOString().slice(0, 10);
@@ -42,9 +51,35 @@
         openPaymentModal(entry) {
             this.activePaymentEntry = entry;
             this.selectedSaleIds = entry.sale_ids.map(id => Number(id));
+            this.paymentOption = 'lunas';
             this.paymentAmount = Math.round(entry.remaining_debt);
             this.paymentMethod = 'cash';
             this.paymentNotes = '';
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            this.paymentPaidAt = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        },
+
+        selectPaymentOption(opt) {
+            this.paymentOption = opt;
+            if (opt === 'lunas') {
+                this.paymentAmount = Math.round(this.selectedNotesTotal);
+            } else {
+                if (this.paymentAmount >= this.selectedNotesTotal) {
+                    this.paymentAmount = '';
+                }
+                this.$nextTick(() => {
+                    this.$refs.amountInput?.focus();
+                });
+            }
+        },
+
+        onAmountInput() {
+            if (Number(this.paymentAmount) >= Number(this.selectedNotesTotal)) {
+                this.paymentOption = 'lunas';
+            } else if (Number(this.paymentAmount) > 0) {
+                this.paymentOption = 'cicil';
+            }
         },
 
         toggleSaleSelection(saleId) {
@@ -57,7 +92,11 @@
             } else {
                 this.selectedSaleIds.push(numId);
             }
-            this.paymentAmount = Math.round(this.selectedNotesTotal);
+            if (this.paymentOption === 'lunas') {
+                this.paymentAmount = Math.round(this.selectedNotesTotal);
+            } else if (this.paymentAmount > this.selectedNotesTotal) {
+                this.paymentAmount = Math.round(this.selectedNotesTotal);
+            }
         },
 
         setRecordDueDays(days) {
@@ -314,19 +353,40 @@
                         <!-- Nominal Bayar -->
                         <div class="space-y-2">
                             <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider">NOMINAL PEMBAYARAN (RP)</label>
-                            <input type="number" name="amount" x-model.number="paymentAmount" min="1" :max="selectedNotesTotal" required
-                                   class="w-full bg-gray-50 border border-gray-200 focus:bg-white focus:border-[#173628] rounded-xl px-3.5 py-2.5 text-base font-black text-gray-900 outline-none tabular-nums">
 
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <button type="button" @click="paymentAmount = Math.round(selectedNotesTotal)"
-                                        class="text-[10px] font-bold px-2.5 py-1.5 rounded-lg bg-emerald-50 text-[#173628] border border-emerald-200 cursor-pointer">
+                            <!-- Pilihan Bayar Lunas & Cicil -->
+                            <div class="flex items-center gap-2">
+                                <button type="button"
+                                        @click="selectPaymentOption('lunas')"
+                                        :class="paymentOption === 'lunas'
+                                            ? 'bg-emerald-50 text-[#173628] border-emerald-300 font-bold shadow-xs'
+                                            : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50 font-medium'"
+                                        class="text-xs px-4 py-2 rounded-xl border transition cursor-pointer">
                                     Bayar Lunas
                                 </button>
-                                <template x-for="nom in [50000, 100000, 200000]" :key="nom">
-                                    <button type="button" x-show="nom < selectedNotesTotal" @click="paymentAmount = nom"
-                                            class="text-[10px] font-bold px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-700 hover:bg-gray-100 cursor-pointer"
-                                            x-text="'Rp ' + formatRupiah(nom)"></button>
-                                </template>
+                                <button type="button"
+                                        @click="selectPaymentOption('cicil')"
+                                        :class="paymentOption === 'cicil'
+                                            ? 'bg-emerald-50 text-[#173628] border-emerald-300 font-bold shadow-xs'
+                                            : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50 font-medium'"
+                                        class="text-xs px-4 py-2 rounded-xl border transition cursor-pointer">
+                                    Cicil
+                                </button>
+                            </div>
+
+                            <input type="number"
+                                   name="amount"
+                                   x-ref="amountInput"
+                                   x-model.number="paymentAmount"
+                                   @input="onAmountInput()"
+                                   min="1"
+                                   :max="selectedNotesTotal"
+                                   required
+                                   :placeholder="paymentOption === 'cicil' ? 'Ketik nominal cicilan...' : 'Nominal pelunasan'"
+                                   class="w-full bg-gray-50 border border-gray-200 focus:bg-white focus:border-[#173628] rounded-xl px-3.5 py-2.5 text-base font-black text-gray-900 outline-none tabular-nums">
+
+                            <div x-show="paymentOption === 'cicil' && paymentAmount > 0 && paymentAmount < selectedNotesTotal" class="text-[11px] text-gray-500 font-medium px-0.5">
+                                Sisa utang setelah dicicil: <strong class="text-gray-900 tabular-nums" x-text="'Rp ' + formatRupiah(Math.max(0, selectedNotesTotal - paymentAmount))"></strong>
                             </div>
                         </div>
 
@@ -350,6 +410,16 @@
                                          class="py-2 rounded-xl text-center text-xs font-bold transition">Transfer</div>
                                 </label>
                             </div>
+                        </div>
+
+                        <!-- Waktu Pembayaran -->
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider">Waktu Pembayaran</label>
+                                <span class="text-[10px] text-emerald-700 font-semibold">WIB</span>
+                            </div>
+                            <input type="datetime-local" name="paid_at" x-model="paymentPaidAt"
+                                   class="w-full bg-gray-50 border border-gray-200 focus:bg-white focus:border-[#173628] rounded-xl px-3.5 py-2 text-xs text-gray-900 outline-none">
                         </div>
 
                         <!-- Catatan -->
@@ -378,7 +448,7 @@
                         <button type="submit"
                                 :disabled="!paymentAmount || paymentAmount <= 0 || paymentAmount > selectedNotesTotal"
                                 class="w-full bg-[#173628] hover:bg-[#10271c] disabled:opacity-50 text-white font-bold text-sm py-3.5 rounded-2xl shadow-md transition cursor-pointer">
-                            Simpan Pembayaran
+                            <span x-text="paymentOption === 'lunas' || paymentAmount >= selectedNotesTotal ? 'Simpan Pelunasan Kasbon' : 'Simpan Pembayaran Cicil'"></span>
                         </button>
                     </form>
                 </template>
@@ -487,6 +557,15 @@
                             <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Nominal Utang (Rp) *</label>
                             <input type="number" name="amount" min="100" required placeholder="Contoh: 50000"
                                    class="w-full bg-gray-50 border border-gray-200 focus:bg-white focus:border-[#173628] rounded-xl px-3.5 py-2.5 text-sm font-bold text-gray-900 outline-none tabular-nums">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider">Waktu Transaksi Kasbon</label>
+                                <span class="text-[10px] text-emerald-700 font-semibold">WIB</span>
+                            </div>
+                            <input type="datetime-local" name="recorded_at" x-model="recordRecordedAt"
+                                   class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-900 focus:outline-none focus:border-[#173628]">
                         </div>
 
                         <div class="space-y-1.5">

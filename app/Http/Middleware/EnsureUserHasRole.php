@@ -23,7 +23,8 @@ class EnsureUserHasRole
         $userRole = $user->role instanceof UserRole ? $user->role->value : $user->role;
 
         if (! in_array($userRole, $roles, true)) {
-            abort(403, 'Akses ditolak. Fitur ini hanya tersedia untuk Admin.');
+            $roleNames = implode(', ', array_map(fn ($r) => ucfirst($r), $roles));
+            abort(403, "Akses ditolak. Fitur ini hanya tersedia untuk {$roleNames}.");
         }
 
         return $next($request);

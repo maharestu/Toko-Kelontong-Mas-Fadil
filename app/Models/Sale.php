@@ -25,6 +25,7 @@ class Sale extends Model
         'total_amount',
         'payment_type',
         'due_date',
+        'created_at',
     ];
 
     protected function casts(): array
