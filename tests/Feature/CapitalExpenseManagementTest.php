@@ -78,12 +78,18 @@ class CapitalExpenseManagementTest extends TestCase
         $indexResponse = $this->actingAs($admin)->get(route('expenses.index'));
         $indexResponse->assertOk();
         $indexResponse->assertSee('TOTAL SISA MODAL BERSIH');
-        $indexResponse->assertSee('6.845.000');
-        $indexResponse->assertSee('8.500.000');
-        $indexResponse->assertSee('1.655.000');
-        $indexResponse->assertSee('3 Catatan');
+        $indexResponse->assertSee('8500000');
+        $indexResponse->assertSee('185000');
+        $indexResponse->assertViewHas('sisaModalBersih', 6845000.0);
+        $indexResponse->assertViewHas('totalModal', 8500000.0);
+        $indexResponse->assertViewHas('totalPengeluaran', 1655000.0);
+        $indexResponse->assertViewHas('totalCatatan', 3);
         $indexResponse->assertViewHas('entries', function ($entries) {
-            return collect($entries)->contains('category', 'Operasional/Kemasan');
+            $first = collect($entries)->firstWhere('category', 'Operasional/Kemasan');
+
+            return $first !== null
+                && $first['raw_date'] === '2026-11-28'
+                && $first['raw_month'] === '2026-11';
         });
 
         // Detail halaman transaksi pengeluaran

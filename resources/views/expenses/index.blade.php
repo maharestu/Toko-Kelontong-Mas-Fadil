@@ -2,12 +2,46 @@
     <div x-data="{
         search: '',
         filter: @js($initialFilter),
+        dateFilter: 'all',
+        customDate: '',
+        customMonth: '',
         sortDesc: true,
         entries: {{ Js::from($entries) }},
+        todayDate: '{{ now()->format('Y-m-d') }}',
+        currentMonth: '{{ now()->format('Y-m') }}',
+
+        matchesDate(e) {
+            if (this.dateFilter === 'all') return true;
+            if (this.dateFilter === 'today') return e.raw_date === this.todayDate;
+            if (this.dateFilter === 'month') return e.raw_month === this.currentMonth;
+            if (this.dateFilter === 'custom_month' && this.customMonth) return e.raw_month === this.customMonth;
+            if (this.dateFilter === 'custom_date' && this.customDate) return e.raw_date === this.customDate;
+            return true;
+        },
+
+        get periodEntries() {
+            return this.entries.filter(e => this.matchesDate(e));
+        },
+
+        get totalPeriodModal() {
+            return this.periodEntries
+                .filter(e => e.type === 'modal')
+                .reduce((sum, e) => sum + Number(e.amount || 0), 0);
+        },
+
+        get totalPeriodPengeluaran() {
+            return this.periodEntries
+                .filter(e => e.type === 'pengeluaran')
+                .reduce((sum, e) => sum + Number(e.amount || 0), 0);
+        },
+
+        get sisaModalPeriod() {
+            return this.totalPeriodModal - this.totalPeriodPengeluaran;
+        },
 
         get filteredEntries() {
             const q = this.search.toLowerCase().trim();
-            let list = this.entries.filter(e => {
+            let list = this.periodEntries.filter(e => {
                 if (q) {
                     const matchCode = (e.code || '').toLowerCase().includes(q);
                     const matchCat = (e.category || '').toLowerCase().includes(q);
@@ -22,6 +56,31 @@
             });
 
             return [...list].sort((a, b) => this.sortDesc ? (b.sort_ts - a.sort_ts) : (a.sort_ts - b.sort_ts));
+        },
+
+        formatCustomDateLabel() {
+            if (!this.customDate) return 'Pilih Hari';
+            const parts = this.customDate.split('-');
+            return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : this.customDate;
+        },
+
+        formatCustomMonthLabel() {
+            if (!this.customMonth) return 'Pilih Bulan';
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            const parts = this.customMonth.split('-');
+            if (parts.length === 2) {
+                const idx = parseInt(parts[1], 10) - 1;
+                return `${months[idx] || parts[1]} ${parts[0]}`;
+            }
+            return this.customMonth;
+        },
+
+        get periodLabel() {
+            if (this.dateFilter === 'today') return 'Hari Ini';
+            if (this.dateFilter === 'month') return 'Bulan Ini';
+            if (this.dateFilter === 'custom_month' && this.customMonth) return this.formatCustomMonthLabel();
+            if (this.dateFilter === 'custom_date' && this.customDate) return this.formatCustomDateLabel();
+            return 'Semua Waktu';
         },
 
         formatRupiah(amount) {
@@ -65,14 +124,15 @@
                         TOTAL SISA MODAL BERSIH
                     </span>
                 </div>
-                <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white/10 text-emerald-100 border border-white/15 shrink-0 tabular-nums">
-                    {{ $totalCatatan }} Catatan
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white/10 text-emerald-100 border border-white/15 shrink-0 tabular-nums"
+                      x-text="periodEntries.length + ' Catatan • ' + periodLabel">
                 </span>
             </div>
 
             <div class="flex items-baseline gap-1.5">
-                <span class="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums {{ $sisaModalBersih < 0 ? 'text-rose-200' : 'text-white' }}">
-                    {{ $sisaModalBersih < 0 ? '-Rp ' : 'Rp ' }}{{ number_format(abs($sisaModalBersih), 0, ',', '.') }}
+                <span class="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums"
+                      :class="sisaModalPeriod < 0 ? 'text-rose-200' : 'text-white'"
+                      x-text="(sisaModalPeriod < 0 ? '-Rp ' : 'Rp ') + formatRupiah(sisaModalPeriod)">
                 </span>
             </div>
 
@@ -84,8 +144,8 @@
                         </svg>
                         <span>Modal Masuk</span>
                     </p>
-                    <p class="text-xs sm:text-sm font-extrabold text-emerald-300 tabular-nums mt-1">
-                        Rp {{ number_format($totalModal, 0, ',', '.') }}
+                    <p class="text-xs sm:text-sm font-extrabold text-emerald-300 tabular-nums mt-1"
+                       x-text="'Rp ' + formatRupiah(totalPeriodModal)">
                     </p>
                 </div>
 
@@ -96,8 +156,8 @@
                         </svg>
                         <span>Pengeluaran</span>
                     </p>
-                    <p class="text-xs sm:text-sm font-extrabold text-amber-300 tabular-nums mt-1">
-                        Rp {{ number_format($totalPengeluaran, 0, ',', '.') }}
+                    <p class="text-xs sm:text-sm font-extrabold text-amber-300 tabular-nums mt-1"
+                       x-text="'Rp ' + formatRupiah(totalPeriodPengeluaran)">
                     </p>
                 </div>
             </div>
@@ -129,7 +189,58 @@
             </button>
         </div>
 
-        <!-- 5. Filter Chips & Sort Button -->
+        <!-- 5. Filter Periode (Per Hari & Per Bulan) -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+            <button type="button" @click="dateFilter = 'all'; customDate = ''; customMonth = '';"
+                :class="dateFilter === 'all' ? 'bg-[#173628] text-white font-semibold shadow-xs' : 'bg-white border border-gray-200/70 text-gray-600 hover:bg-gray-50 font-medium'"
+                class="text-[11px] px-3 py-1.5 rounded-xl shrink-0 transition cursor-pointer">
+                Semua Waktu
+            </button>
+            <button type="button" @click="dateFilter = 'today'; customDate = ''; customMonth = '';"
+                :class="dateFilter === 'today' ? 'bg-[#173628] text-white font-semibold shadow-xs' : 'bg-white border border-gray-200/70 text-gray-600 hover:bg-gray-50 font-medium'"
+                class="text-[11px] px-3 py-1.5 rounded-xl shrink-0 transition cursor-pointer">
+                Hari Ini
+            </button>
+            <button type="button" @click="dateFilter = 'month'; customDate = ''; customMonth = '';"
+                :class="dateFilter === 'month' ? 'bg-[#173628] text-white font-semibold shadow-xs' : 'bg-white border border-gray-200/70 text-gray-600 hover:bg-gray-50 font-medium'"
+                class="text-[11px] px-3 py-1.5 rounded-xl shrink-0 transition cursor-pointer">
+                Bulan Ini ({{ \Carbon\Carbon::now()->translatedFormat('M') }})
+            </button>
+
+            <!-- Pilih Bulan Tertentu -->
+            <div class="relative shrink-0">
+                <button type="button"
+                    @click="$refs.monthPicker.showPicker ? $refs.monthPicker.showPicker() : $refs.monthPicker.click()"
+                    :class="dateFilter === 'custom_month' ? 'bg-[#173628] text-white font-semibold shadow-xs' : 'bg-white border border-gray-200/70 text-gray-600 hover:bg-gray-50 font-medium'"
+                    class="text-[11px] px-2.5 py-1.5 rounded-xl transition cursor-pointer flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>
+                    </svg>
+                    <span x-text="dateFilter === 'custom_month' && customMonth ? formatCustomMonthLabel() : 'Per Bulan'"></span>
+                </button>
+                <input type="month" x-ref="monthPicker" x-model="customMonth"
+                    @change="if (customMonth) { dateFilter = 'custom_month'; customDate = ''; }"
+                    class="sr-only">
+            </div>
+
+            <!-- Pilih Hari / Tanggal Tertentu -->
+            <div class="relative shrink-0">
+                <button type="button"
+                    @click="$refs.datePicker.showPicker ? $refs.datePicker.showPicker() : $refs.datePicker.click()"
+                    :class="dateFilter === 'custom_date' ? 'bg-[#173628] text-white font-semibold shadow-xs' : 'bg-white border border-gray-200/70 text-gray-600 hover:bg-gray-50 font-medium'"
+                    class="text-[11px] px-2.5 py-1.5 rounded-xl transition cursor-pointer flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01"/>
+                    </svg>
+                    <span x-text="dateFilter === 'custom_date' && customDate ? formatCustomDateLabel() : 'Per Hari'"></span>
+                </button>
+                <input type="date" x-ref="datePicker" x-model="customDate"
+                    @change="if (customDate) { dateFilter = 'custom_date'; customMonth = ''; }"
+                    class="sr-only">
+            </div>
+        </div>
+
+        <!-- 6. Filter Chips Jenis & Sort Button -->
         <div class="flex items-center gap-2">
             <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 flex-1">
                 <button type="button" @click="filter = 'all'"
@@ -164,7 +275,7 @@
             </button>
         </div>
 
-        <!-- 6. Daftar Kartu Transaksi Keuangan -->
+        <!-- 7. Daftar Kartu Transaksi Keuangan -->
         <div class="space-y-3">
             <template x-for="entry in filteredEntries" :key="entry.uid">
                 <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-2.5">
@@ -214,7 +325,7 @@
             <div x-show="filteredEntries.length === 0" x-cloak class="bg-white rounded-2xl p-8 border border-gray-100 text-center space-y-2">
                 <p class="text-sm font-bold text-gray-700">Belum ada catatan</p>
                 <p class="text-xs text-gray-400">Belum ada catatan modal atau pengeluaran yang sesuai filter ini.</p>
-                <button type="button" @click="search = ''; filter = 'all';" class="mt-1 inline-flex items-center px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-lg transition cursor-pointer">
+                <button type="button" @click="search = ''; filter = 'all'; dateFilter = 'all'; customDate = ''; customMonth = '';" class="mt-1 inline-flex items-center px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-lg transition cursor-pointer">
                     Tampilkan Semua
                 </button>
             </div>
