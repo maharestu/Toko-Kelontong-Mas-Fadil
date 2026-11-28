@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CapitalExpenseController;
 use App\Http\Controllers\CashierController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CourierController;
@@ -32,6 +33,13 @@ Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
     Route::get('/products/{product}/edit', [ProductController::class, 'edit'])->name('products.edit');
     Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update');
     Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
+
+    // Modul Modal & Pengeluaran (Hanya Admin)
+    Route::get('/modal-pengeluaran', [CapitalExpenseController::class, 'index'])->name('expenses.index');
+    Route::get('/modal-pengeluaran/create', [CapitalExpenseController::class, 'create'])->name('expenses.create');
+    Route::post('/modal-pengeluaran', [CapitalExpenseController::class, 'store'])->name('expenses.store');
+    Route::get('/modal-pengeluaran/{capitalExpense}', [CapitalExpenseController::class, 'show'])->name('expenses.show');
+    Route::delete('/modal-pengeluaran/{capitalExpense}', [CapitalExpenseController::class, 'destroy'])->name('expenses.destroy');
 });
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])

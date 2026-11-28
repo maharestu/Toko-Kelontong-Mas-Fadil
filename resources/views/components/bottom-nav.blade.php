@@ -22,7 +22,7 @@
     $isPoster = $active ? $active === 'poster' : request()->routeIs('promosi.*');
     $isLainnya = $active
         ? $active === 'lainnya'
-        : (request()->routeIs('lainnya') || request()->routeIs('restocks.*') || request()->routeIs('laporan*') || request()->routeIs('profile.*'));
+        : (request()->routeIs('lainnya') || request()->routeIs('restocks.*') || request()->routeIs('laporan*') || request()->routeIs('expenses.*') || request()->routeIs('profile.*'));
 @endphp
 
 <!-- Bottom Navigation Bar (Fixed at Viewport Bottom, Aligned to 500px Container) -->

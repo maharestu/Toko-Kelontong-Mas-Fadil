@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             CustomerSeeder::class,
             RestockSeeder::class,
             TransactionSeeder::class,
+            CapitalExpenseSeeder::class,
         ]);
     }
 }
