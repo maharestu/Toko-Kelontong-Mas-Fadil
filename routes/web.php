@@ -15,10 +15,21 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RestockController;
 use Illuminate\Support\Facades\Route;
 
+#========================================================================================================================================================================================================================================
+// Semua Role
 Route::get('/', function () {
     return auth()->check() ? redirect()->route('dashboard') : redirect()->route('login');
 });
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware(['auth', 'verified'])
+    ->name('dashboard');
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
 
+#========================================================================================================================================================================================================================================
 // Modul Manajemen Inventaris (Hanya Admin)
 Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
     // Kategori Produk
@@ -48,47 +59,34 @@ Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
     Route::put('/accounts/{user}/reset-password', [AccountController::class, 'resetPassword'])->name('accounts.reset-password');
     Route::delete('/accounts/{user}', [AccountController::class, 'destroy'])->name('accounts.destroy');
 });
-Route::get('/dashboard', [DashboardController::class, 'index'])
-    ->middleware(['auth', 'verified'])
-    ->name('dashboard');
 
+// Lainnya
 Route::get('/lainnya', function () {
     return view('lainnya');
 })->middleware(['auth', 'verified'])->name('lainnya');
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    // Modul Kasir / Transaksi Penjualan
-    Route::get('/kasir', [CashierController::class, 'index'])->name('cashier.index');
-    Route::post('/kasir', [CashierController::class, 'store'])->name('cashier.store');
-    Route::get('/kasir/keranjang', [CashierController::class, 'cart'])->name('cashier.cart');
-    Route::get('/kasir/riwayat', [CashierController::class, 'history'])->name('cashier.history');
-    Route::get('/sales', [CashierController::class, 'index'])->name('sales.index');
+// Modul Stok Barang
+Route::get('/restocks', [RestockController::class, 'index'])->name('restocks.index');
+Route::get('/restocks/create', [RestockController::class, 'create'])->name('restocks.create');
+Route::post('/restocks', [RestockController::class, 'store'])->name('restocks.store');
+Route::get('/restocks/{id}/detail', [RestockController::class, 'show'])->name('restocks.show');
 
-    // Modul Pelanggan (Customer)
-    Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
-    Route::post('/customers', [CustomerController::class, 'store'])->name('customers.store');
-    Route::put('/customers/{customer}', [CustomerController::class, 'update'])->name('customers.update');
-    Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])->name('customers.destroy');
+// Modul Promosi - Poster Generator
+Route::get('/promosi', [PromotionController::class, 'index'])->name('promosi.index');
 
+// Modul Laporan Penjualan & Laba
+Route::get('/laporan', [ReportController::class, 'index'])->name('laporan');
+
+#========================================================================================================================================================================================================================================
+//Khusus Role Kasir
+Route::middleware(['auth', 'verified', 'role:kasir'])->group(function () {
     // Modul Kasbon & Pembayaran Cicilan (Hanya Kasir)
-    Route::middleware('role:kasir')->group(function () {
-        Route::get('/kasbon', [KasbonController::class, 'index'])->name('kasbon.index');
-        Route::post('/kasbon', [KasbonController::class, 'store'])->name('kasbon.store');
-        Route::post('/kasbon/payments', [KasbonController::class, 'storePayment'])->name('kasbon.payments.store');
-    });
-
-    Route::get('/restocks', [RestockController::class, 'index'])->name('restocks.index');
-    Route::get('/restocks/create', [RestockController::class, 'create'])->name('restocks.create');
-    Route::post('/restocks', [RestockController::class, 'store'])->name('restocks.store');
-    Route::get('/restocks/{id}/detail', [RestockController::class, 'show'])->name('restocks.show');
-
-    // Modul Promosi - Poster Generator
-    Route::get('/promosi', [PromotionController::class, 'index'])->name('promosi.index');
-
-    // Modul Laporan Penjualan & Laba
-    Route::get('/laporan', [ReportController::class, 'index'])->name('laporan');
+    Route::get('/kasbon', [KasbonController::class, 'index'])->name('kasbon.index');
+    Route::post('/kasbon', [KasbonController::class, 'store'])->name('kasbon.store');
+    Route::post('/kasbon/payments', [KasbonController::class, 'storePayment'])->name('kasbon.payments.store');
 });
 
+#========================================================================================================================================================================================================================================
 // Modul Kurir (Hanya Kurir)
 Route::middleware(['auth', 'verified', 'role:kurir'])
     ->prefix('kurir')
@@ -101,10 +99,24 @@ Route::middleware(['auth', 'verified', 'role:kurir'])
         Route::post('/setoran', [CourierController::class, 'depositCash'])->name('cash.deposit');
     });
 
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+#========================================================================================================================================================================================================================================
+// Admin dan Kasir
+Route::middleware(['auth', 'verified', 'role:admin,kasir'])->group(function () {
+    // Modul Kasir / Transaksi Penjualan
+    Route::get('/kasir', [CashierController::class, 'index'])->name('cashier.index');
+    Route::post('/kasir', [CashierController::class, 'store'])->name('cashier.store');
+    Route::get('/kasir/keranjang', [CashierController::class, 'cart'])->name('cashier.cart');
+    Route::get('/kasir/riwayat', [CashierController::class, 'history'])->name('cashier.history');
+    
+    // Sales
+    Route::get('/sales', [CashierController::class, 'index'])->name('sales.index');
+
+    // Modul Pelanggan (Customer)
+    Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
+    Route::post('/customers', [CustomerController::class, 'store'])->name('customers.store');
+    Route::put('/customers/{customer}', [CustomerController::class, 'update'])->name('customers.update');
+    Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])->name('customers.destroy');
 });
 
+#========================================================================================================================================================================================================================================
 require __DIR__.'/auth.php';
