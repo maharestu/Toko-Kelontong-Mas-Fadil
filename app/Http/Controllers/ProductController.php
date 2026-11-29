@@ -73,9 +73,10 @@ class ProductController extends Controller
     public function store(StoreProductRequest $request): RedirectResponse
     {
         $validated = $request->validated();
+        $disk = config('filesystems.product_disk', 'public');
 
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('products', 'public');
+            $validated['image'] = $request->file('image')->store('products', $disk);
         }
 
         $validated['is_active'] = $request->boolean('is_active', true);
@@ -93,12 +94,13 @@ class ProductController extends Controller
     public function update(UpdateProductRequest $request, Product $product): RedirectResponse
     {
         $validated = $request->validated();
+        $disk = config('filesystems.product_disk', 'public');
 
         if ($request->hasFile('image')) {
-            if ($product->image && Storage::disk('public')->exists($product->image)) {
-                Storage::disk('public')->delete($product->image);
+            if ($product->image && Storage::disk($disk)->exists($product->image)) {
+                Storage::disk($disk)->delete($product->image);
             }
-            $validated['image'] = $request->file('image')->store('products', 'public');
+            $validated['image'] = $request->file('image')->store('products', $disk);
         }
 
         $validated['is_active'] = $request->boolean('is_active', true);
@@ -123,8 +125,10 @@ class ProductController extends Controller
                 ->with('error', "Produk '{$product->name}' tidak dapat dihapus karena memiliki riwayat transaksi penjualan atau kulakan. Non-aktifkan status produk sebagai gantinya.");
         }
 
-        if ($product->image && Storage::disk('public')->exists($product->image)) {
-            Storage::disk('public')->delete($product->image);
+        $disk = config('filesystems.product_disk', 'public');
+
+        if ($product->image && Storage::disk($disk)->exists($product->image)) {
+            Storage::disk($disk)->delete($product->image);
         }
 
         $product->delete();

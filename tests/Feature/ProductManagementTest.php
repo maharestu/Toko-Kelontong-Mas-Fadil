@@ -424,4 +424,58 @@ class ProductManagementTest extends TestCase
             'id' => $product->id,
         ]);
     }
+
+    public function test_stores_updates_and_deletes_product_image_on_supabase_disk(): void
+    {
+        config([
+            'filesystems.product_disk' => 'supabase',
+            'filesystems.disks.supabase.url' => 'https://example.supabase.co/storage/v1/object/public/products',
+        ]);
+        Storage::fake('supabase');
+
+        $admin = $this->createAdmin();
+        $category = Category::create(['name' => 'Minuman']);
+        $image = $this->createFakeImage('teh_botol.png');
+
+        $this->actingAs($admin)->post(route('products.store'), [
+            'category_id' => $category->id,
+            'name' => 'Teh Botol Sosro',
+            'unit' => 'botol',
+            'stock' => 24,
+            'current_purchase_price' => 3000,
+            'current_selling_price' => 4500,
+            'is_active' => true,
+            'image' => $image,
+        ])->assertRedirect(route('products.index'));
+
+        $product = Product::where('name', 'Teh Botol Sosro')->first();
+        $this->assertNotNull($product);
+        $this->assertNotNull($product->image);
+        Storage::disk('supabase')->assertExists($product->image);
+        $this->assertSame(Storage::disk('supabase')->url($product->image), $product->image_url);
+
+        $oldImagePath = $product->image;
+        $newImage = $this->createFakeImage('teh_botol_baru.png');
+
+        $this->actingAs($admin)->put(route('products.update', $product), [
+            'category_id' => $category->id,
+            'name' => 'Teh Botol Sosro 350ml',
+            'unit' => 'botol',
+            'stock' => 30,
+            'current_purchase_price' => 3000,
+            'current_selling_price' => 5000,
+            'is_active' => true,
+            'image' => $newImage,
+        ])->assertRedirect(route('products.index'));
+
+        $product->refresh();
+        Storage::disk('supabase')->assertMissing($oldImagePath);
+        Storage::disk('supabase')->assertExists($product->image);
+
+        $currentImagePath = $product->image;
+        $this->actingAs($admin)->delete(route('products.destroy', $product))
+            ->assertRedirect(route('products.index'));
+
+        Storage::disk('supabase')->assertMissing($currentImagePath);
+    }
 }
