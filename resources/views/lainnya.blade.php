@@ -74,6 +74,29 @@
         <div>
             <h2 class="text-xs sm:text-sm font-bold text-gray-900 mb-2.5 px-0.5">Pengaturan &amp; Umum</h2>
             <div class="bg-white rounded-2xl border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] overflow-hidden divide-y divide-gray-100">
+                @if (Auth::user()?->isAdmin())
+                    <!-- Akun Manager (Hanya Admin) -->
+                    <a href="{{ route('accounts.index') }}" class="flex items-center justify-between p-3.5 hover:bg-gray-50/80 transition group">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-[#eef5f0] text-[#1b4332] flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="9" cy="7" r="4"/>
+                                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold text-gray-900 group-hover:text-[#1b4332] transition-colors">Akun Manager</h4>
+                                <p class="text-[11px] text-gray-400 mt-0.5">Kelola akun, reset sandi &amp; hak akses</p>
+                            </div>
+                        </div>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-300 group-hover:text-gray-500 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"/>
+                        </svg>
+                    </a>
+                @endif
+
                 <!-- Profil Toko -->
                 <a href="{{ route('profile.edit') }}" class="flex items-center justify-between p-3.5 hover:bg-gray-50/80 transition group">
                     <div class="flex items-center gap-3">

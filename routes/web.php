@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CapitalExpenseController;
 use App\Http\Controllers\CashierController;
 use App\Http\Controllers\CategoryController;
@@ -40,6 +41,12 @@ Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
     Route::post('/modal-pengeluaran', [CapitalExpenseController::class, 'store'])->name('expenses.store');
     Route::get('/modal-pengeluaran/{capitalExpense}', [CapitalExpenseController::class, 'show'])->name('expenses.show');
     Route::delete('/modal-pengeluaran/{capitalExpense}', [CapitalExpenseController::class, 'destroy'])->name('expenses.destroy');
+
+    // Modul Akun Manager (Hanya Admin)
+    Route::get('/accounts', [AccountController::class, 'index'])->name('accounts.index');
+    Route::post('/accounts', [AccountController::class, 'store'])->name('accounts.store');
+    Route::put('/accounts/{user}/reset-password', [AccountController::class, 'resetPassword'])->name('accounts.reset-password');
+    Route::delete('/accounts/{user}', [AccountController::class, 'destroy'])->name('accounts.destroy');
 });
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
