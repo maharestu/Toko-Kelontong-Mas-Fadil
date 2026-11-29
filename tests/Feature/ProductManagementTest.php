@@ -290,7 +290,10 @@ class ProductManagementTest extends TestCase
 
         $product = Product::where('name', 'Indomie Goreng Spesial')->first();
         $this->assertNotNull($product->image);
+        $this->assertStringEndsWith('.webp', $product->image);
         Storage::disk('public')->assertExists($product->image);
+        $imageInfo = getimagesizefromstring(Storage::disk('public')->get($product->image));
+        $this->assertSame('image/webp', $imageInfo['mime'] ?? null);
     }
 
     public function test_validates_required_fields_when_storing_product(): void
@@ -451,7 +454,10 @@ class ProductManagementTest extends TestCase
         $product = Product::where('name', 'Teh Botol Sosro')->first();
         $this->assertNotNull($product);
         $this->assertNotNull($product->image);
+        $this->assertStringEndsWith('.webp', $product->image);
         Storage::disk('supabase')->assertExists($product->image);
+        $imageInfo = getimagesizefromstring(Storage::disk('supabase')->get($product->image));
+        $this->assertSame('image/webp', $imageInfo['mime'] ?? null);
         $this->assertSame(Storage::disk('supabase')->url($product->image), $product->image_url);
 
         $oldImagePath = $product->image;

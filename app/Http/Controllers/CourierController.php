@@ -9,6 +9,7 @@ use App\Models\Delivery;
 use App\Models\Payment;
 use App\Models\SaleDetail;
 use App\Models\User;
+use App\Services\ImageService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,6 +20,8 @@ use Illuminate\View\View;
 
 class CourierController extends Controller
 {
+    public function __construct(private ImageService $imageService) {}
+
     /**
      * Bangun ringkasan dan antrean halaman Home Kurir.
      *
@@ -265,7 +268,7 @@ class CourierController extends Controller
                     Storage::disk('public')->delete($locked->proof_photo);
                 }
 
-                $locked->proof_photo = $request->file('proof_photo')->store('deliveries', 'public');
+                $locked->proof_photo = $this->imageService->storeAsWebp($request->file('proof_photo'), 'deliveries', 'public');
             }
 
             $cashReceivedNow = 0.0;

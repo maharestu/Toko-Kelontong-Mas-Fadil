@@ -6,6 +6,7 @@ use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\ImageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -13,6 +14,8 @@ use Illuminate\View\View;
 
 class ProductController extends Controller
 {
+    public function __construct(private ImageService $imageService) {}
+
     /**
      * Display a listing of products with eager loading, search, and filters.
      */
@@ -76,7 +79,7 @@ class ProductController extends Controller
         $disk = config('filesystems.product_disk', 'public');
 
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('products', $disk);
+            $validated['image'] = $this->imageService->storeAsWebp($request->file('image'), 'products', $disk);
         }
 
         $validated['is_active'] = $request->boolean('is_active', true);
@@ -100,7 +103,7 @@ class ProductController extends Controller
             if ($product->image && Storage::disk($disk)->exists($product->image)) {
                 Storage::disk($disk)->delete($product->image);
             }
-            $validated['image'] = $request->file('image')->store('products', $disk);
+            $validated['image'] = $this->imageService->storeAsWebp($request->file('image'), 'products', $disk);
         }
 
         $validated['is_active'] = $request->boolean('is_active', true);

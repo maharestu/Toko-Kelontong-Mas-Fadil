@@ -305,8 +305,11 @@ class CourierWorkflowTest extends TestCase
         $this->assertSame('Bu Siti', $delivery->recipient_name);
         $this->assertNotNull($delivery->completed_at);
         $this->assertNotNull($delivery->proof_photo);
+        $this->assertStringEndsWith('.webp', $delivery->proof_photo);
         $this->assertSame(182000.0, (float) $delivery->cash_collected_amount);
         Storage::disk('public')->assertExists($delivery->proof_photo);
+        $proofInfo = getimagesizefromstring(Storage::disk('public')->get($delivery->proof_photo));
+        $this->assertSame('image/webp', $proofInfo['mime'] ?? null);
 
         $this->assertDatabaseHas('payments', [
             'sale_id' => $delivery->sale_id,
