@@ -17,16 +17,10 @@
 
             @include('customers.partials.form-fields', ['customer' => $customer])
 
-            <div class="flex items-center gap-2.5">
-                <a href="{{ route('customers.index') }}"
-                    class="flex-1 py-3 px-4 border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 font-semibold text-sm rounded-xl text-center transition">
-                    Batal
-                </a>
-                <button type="submit"
-                    class="flex-[2] bg-[#173628] hover:bg-[#10271c] active:scale-[0.99] text-white font-bold text-sm py-3 px-4 rounded-xl shadow-xs transition cursor-pointer">
-                    Simpan Perubahan
-                </button>
-            </div>
+            <button type="submit"
+                class="w-full bg-[#173628] hover:bg-[#10271c] active:scale-[0.99] text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-xs transition cursor-pointer">
+                Simpan Perubahan
+            </button>
         </form>
     </div>
 </x-app-layout>

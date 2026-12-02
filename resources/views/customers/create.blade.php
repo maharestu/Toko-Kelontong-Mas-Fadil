@@ -8,7 +8,6 @@
                 <span>Kembali ke Kustomer</span>
             </a>
             <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">Tambah Kustomer Baru</h1>
-            <p class="text-xs text-gray-500 font-medium mt-0.5">Simpan kontak pelanggan langganan &amp; kasbon.</p>
         </div>
 
         <form action="{{ route('customers.store') }}" method="POST" class="space-y-4">
@@ -16,16 +15,10 @@
 
             @include('customers.partials.form-fields', ['customer' => null])
 
-            <div class="flex items-center gap-2.5">
-                <a href="{{ route('customers.index') }}"
-                    class="flex-1 py-3 px-4 border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 font-semibold text-sm rounded-xl text-center transition">
-                    Batal
-                </a>
-                <button type="submit"
-                    class="flex-[2] bg-[#173628] hover:bg-[#10271c] active:scale-[0.99] text-white font-bold text-sm py-3 px-4 rounded-xl shadow-xs transition cursor-pointer">
-                    Simpan Kustomer
-                </button>
-            </div>
+            <button type="submit"
+                class="w-full bg-[#173628] hover:bg-[#10271c] active:scale-[0.99] text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-xs transition cursor-pointer">
+                Simpan Kustomer
+            </button>
         </form>
     </div>
 </x-app-layout>

@@ -327,7 +327,7 @@ class ServerSideViewsTest extends TestCase
 
         $editResponse = $this->actingAs($kasir)->get(route('customers.edit', $customer));
         $editResponse->assertOk();
-        $editResponse->assertViewIs('customers.update');
+        $editResponse->assertViewIs('customers.edit');
         $editResponse->assertSee('Edit Data Kustomer');
         $editResponse->assertSee('Bu Ani');
         $editResponse->assertSee('081234567890');

@@ -4,7 +4,7 @@
         <!-- 1. Header Customer -->
         <div class="flex items-start justify-between gap-3 pt-0.5">
             <div class="min-w-0">
-                <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">Kustomer</h1>
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">Kelola Kustomer</h1>
             </div>
             <a
                 href="{{ route('customers.create') }}"
@@ -229,17 +229,23 @@
                             @endif
                         </div>
 
-                        <div class="flex items-center justify-between pt-1 border-t border-gray-100">
-                            <a href="{{ route('customers.edit', $cust['id']) }}" class="text-xs font-semibold text-gray-600 hover:text-gray-900">
-                                Edit Profil Pelanggan
-                            </a>
-                            @if ($cust['transactions_count'] === 0)
-                                <button type="button" onclick="openCustomerDeleteModal({{ $cust['id'] }})"
-                                        class="text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">
-                                    Hapus Pelanggan
-                                </button>
-                            @endif
-                        </div>
+                        @if ($cust['unpaid_kasbon'] > 0 || $cust['transactions_count'] === 0)
+                            <div class="flex items-center justify-between pt-1 border-t border-gray-100">
+                                @if ($cust['unpaid_kasbon'] > 0)
+                                    <a href="{{ route('customers.edit', $cust['id']) }}" class="text-xs font-semibold text-gray-600 hover:text-gray-900">
+                                        Edit Profil Kustomer
+                                    </a>
+                                @else
+                                    <span></span>
+                                @endif
+                                @if ($cust['transactions_count'] === 0)
+                                    <button type="button" onclick="openCustomerDeleteModal({{ $cust['id'] }})"
+                                            class="text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">
+                                        Hapus Kustomer
+                                    </button>
+                                @endif
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>

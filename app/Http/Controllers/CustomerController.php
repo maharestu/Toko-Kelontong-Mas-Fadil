@@ -155,7 +155,7 @@ class CustomerController extends Controller
      */
     public function edit(Customer $customer): View
     {
-        return view('customers.update', compact('customer'));
+        return view('customers.edit', compact('customer'));
     }
 
     /**
