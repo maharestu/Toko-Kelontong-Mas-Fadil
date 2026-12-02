@@ -4,10 +4,7 @@
         <!-- 1. Header Customer -->
         <div class="flex items-start justify-between gap-3 pt-0.5">
             <div class="min-w-0">
-                <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">Customer</h1>
-                <p class="text-xs text-gray-500 font-medium mt-0.5">
-                    {{ $totalCustomersCount }} pelanggan terdaftar
-                </p>
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">Kustomer</h1>
             </div>
             <button
                 type="button"
@@ -57,48 +54,14 @@
             @endif
         </form>
 
-        <!-- 3. Filter Chips -->
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-            @php
-                $customerFilters = [
-                    'all' => 'Semua',
-                    'langganan' => 'Langganan',
-                    'kasbon' => 'Punya Kasbon',
-                    'baru' => 'Baru',
-                ];
-            @endphp
-            @foreach ($customerFilters as $key => $label)
-                @php
-                    $isActive = $filter === $key;
-                    $params = array_filter([
-                        'filter' => $key !== 'all' ? $key : null,
-                        'search' => $search !== '' ? $search : null,
-                        'sort' => $sortBy !== 'newest' ? $sortBy : null,
-                    ]);
-                @endphp
-                <a href="{{ route('customers.index', $params) }}"
-                    class="text-xs px-3.5 py-2 rounded-xl shrink-0 transition cursor-pointer {{ $isActive ? 'bg-[#173628] text-white shadow-xs font-semibold' : 'bg-white border border-gray-200/70 text-gray-600 hover:bg-gray-50 font-medium' }}">
-                    {{ $label }}
-                </a>
-            @endforeach
-        </div>
+        <!-- 3. Subheader Daftar -->
+        <div class="flex items-center justify-between text-xs px-0.5 pt-1">
+                <div class="text-gray-400 font-bold uppercase tracking-wider text-[10px] sm:text-[11px]">
+                    <span class="text-gray-600 font-extrabold">{{ $customers->count() }}</span> KUSTOMER TERDAFTAR
+                </div>
+            </div>
 
-        <!-- 4. Subheader Daftar & Sort -->
-        @php
-            $sortParams = array_filter([
-                'filter' => $filter !== 'all' ? $filter : null,
-                'search' => $search !== '' ? $search : null,
-                'sort' => $nextSort !== 'newest' ? $nextSort : null,
-            ]);
-        @endphp
-        <div class="flex items-center justify-between text-[10px] sm:text-[11px] font-bold text-gray-400 uppercase tracking-wider px-0.5">
-            <span>DAFTAR CUSTOMER &bull; <span class="text-gray-600">{{ $customers->count() }}</span> Tampil</span>
-            <a href="{{ route('customers.index', $sortParams) }}" class="normal-case font-semibold text-gray-500 hover:text-gray-900 cursor-pointer">
-                Urutan: <span class="text-gray-700">{{ $sortLabel }}</span>
-            </a>
-        </div>
-
-        <!-- 5. Daftar Kartu Customer -->
+        <!-- 4. Daftar Kartu Customer -->
         <div class="space-y-3">
             @forelse ($customers as $cust)
                 <button type="button"

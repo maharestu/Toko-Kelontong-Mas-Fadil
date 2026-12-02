@@ -51,7 +51,6 @@
                 </div>
                 <div>
                     <h2 class="text-sm font-bold text-gray-900">Keranjang Masih Kosong</h2>
-                    <p class="text-xs text-gray-400 mt-1">Pilih produk di katalog kasir untuk mulai mencatat transaksi.</p>
                 </div>
                 <a href="{{ route('cashier.index') }}"
                     class="inline-flex items-center justify-center gap-2 bg-[#173628] hover:bg-[#10271c] text-white text-xs font-bold px-5 py-3 rounded-xl shadow-xs transition">
@@ -102,10 +101,7 @@
             <div class="space-y-2.5">
                 <div class="flex items-center justify-between px-0.5">
                     <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
-                        DAFTAR PESANAN ({{ $totalUniqueCount }} JENIS PRODUK)
-                    </span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100">
-                        STOK TERVERIFIKASI
+                        DAFTAR PESANAN
                     </span>
                 </div>
 
@@ -128,8 +124,7 @@
                                     <div class="min-w-0">
                                         <h3 class="text-xs sm:text-sm font-bold text-gray-900 leading-snug truncate">{{ $item['name'] }}</h3>
                                         <p class="text-[11px] text-gray-400 mt-0.5 tabular-nums">
-                                            @ Rp {{ number_format($item['price'], 0, ',', '.') }} / {{ $item['unit'] }}
-                                            &bull; Maks. {{ $item['stock'] }} {{ $item['unit'] }}
+                                            Rp {{ number_format($item['price'], 0, ',', '.') }} / {{ $item['unit'] }}
                                         </p>
                                     </div>
                                     <div class="text-right shrink-0">
@@ -224,10 +219,6 @@
 
             <!-- 5. Card Ringkasan Tagihan -->
             <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-2.5">
-                <div class="flex items-center justify-between text-xs">
-                    <span class="text-gray-500">Total Jenis Produk</span>
-                    <span class="font-bold text-gray-900">{{ $totalUniqueCount }} Jenis</span>
-                </div>
                 <div class="flex items-center justify-between text-xs">
                     <span class="text-gray-500">Total Jumlah Barang</span>
                     <span class="font-bold text-gray-900">{{ $totalItemCount }} Item</span>

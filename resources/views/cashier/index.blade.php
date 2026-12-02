@@ -6,8 +6,7 @@
             <!-- 1. Header Judul & Status Kasir -->
             <div class="flex items-center justify-between pt-0.5">
                 <div>
-                    <h1 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Kasir</h1>
-                    <h2 class="text-lg sm:text-xl font-extrabold text-gray-900 tracking-tight leading-tight">Transaksi Toko</h2>
+                    <h1 class="text-2xl font-bold tracking-tight text-gray-900">Katalog Kasir</h1>
                 </div>
             </div>
 
@@ -72,7 +71,7 @@
             <!-- 4. Subheader Info Katalog -->
             <div class="flex items-center justify-between text-xs px-0.5 pt-1">
                 <div class="text-gray-400 font-bold uppercase tracking-wider text-[10px] sm:text-[11px]">
-                    KATALOG KASIR &bull; <span class="text-gray-600 font-extrabold">{{ $products->count() }}</span> PRODUK AKTIF
+                    <span class="text-gray-600 font-extrabold">{{ $products->count() }}</span> PRODUK AKTIF
                 </div>
             </div>
 
