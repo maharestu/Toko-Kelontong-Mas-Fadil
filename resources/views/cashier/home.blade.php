@@ -190,7 +190,7 @@
         <!-- 5. Tombol Aksi Cepat (3 Kolom) -->
         <div class="grid grid-cols-3 gap-2.5">
             <!-- Customer Baru -->
-            <a href="{{ route('customers.index', ['action' => 'create']) }}"
+            <a href="{{ route('customers.create') }}"
                 class="bg-white rounded-2xl p-3 border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] flex flex-col items-center justify-center gap-2 hover:bg-gray-50 active:scale-95 transition-all text-center">
                 <div class="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-700">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

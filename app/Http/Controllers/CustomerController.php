@@ -16,8 +16,12 @@ class CustomerController extends Controller
     /**
      * Tampilkan daftar pelanggan beserta total belanja dan status kasbon.
      */
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
+        if ($request->query('action') === 'create') {
+            return redirect()->route('customers.create');
+        }
+
         Carbon::setLocale('id');
         $now = Carbon::now();
 
@@ -130,7 +134,6 @@ class CustomerController extends Controller
         return view('customers.index', [
             'customers' => $filteredCustomers->values(),
             'totalCustomersCount' => $customersCollection->count(),
-            'openCreateModal' => $request->query('action') === 'create',
             'search' => $search,
             'filter' => $filter,
             'sortBy' => $sortBy,
@@ -140,19 +143,27 @@ class CustomerController extends Controller
     }
 
     /**
+     * Tampilkan formulir penambahan pelanggan baru.
+     */
+    public function create(): View
+    {
+        return view('customers.create');
+    }
+
+    /**
+     * Tampilkan formulir pembaruan data pelanggan.
+     */
+    public function edit(Customer $customer): View
+    {
+        return view('customers.update', compact('customer'));
+    }
+
+    /**
      * Simpan data pelanggan baru.
      */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
-        $normalizedPhone = Customer::normalizePhone($request->input('phone'));
-        $request->merge(['phone' => $normalizedPhone]);
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:13'],
-            'address' => ['nullable', 'string', 'max:500'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $validated = $this->validateCustomerPayload($request);
 
         $customer = Customer::create($validated);
 
@@ -182,15 +193,7 @@ class CustomerController extends Controller
      */
     public function update(Request $request, Customer $customer): RedirectResponse
     {
-        $normalizedPhone = Customer::normalizePhone($request->input('phone'));
-        $request->merge(['phone' => $normalizedPhone]);
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:13'],
-            'address' => ['nullable', 'string', 'max:500'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $validated = $this->validateCustomerPayload($request);
 
         $customer->update($validated);
 
@@ -216,5 +219,23 @@ class CustomerController extends Controller
         return redirect()
             ->route('customers.index')
             ->with('success', "Pelanggan '{$name}' berhasil dihapus.");
+    }
+
+    /**
+     * Validasi dan normalisasi payload input data pelanggan.
+     *
+     * @return array<string, mixed>
+     */
+    private function validateCustomerPayload(Request $request): array
+    {
+        $normalizedPhone = Customer::normalizePhone($request->input('phone'));
+        $request->merge(['phone' => $normalizedPhone]);
+
+        return $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:13'],
+            'address' => ['nullable', 'string', 'max:500'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
     }
 }

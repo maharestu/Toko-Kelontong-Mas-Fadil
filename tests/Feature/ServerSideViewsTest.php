@@ -292,11 +292,46 @@ class ServerSideViewsTest extends TestCase
         $customersResponse->assertOk();
         $customersResponse->assertSee('Warung Bu RT');
         $customersResponse->assertDontSee('Pak Slamet');
-        $customersResponse->assertSee('Belanja Terbanyak');
         $customersResponse->assertViewHas(
             'customers',
             fn ($customers): bool => $customers->count() === 1 && $customers->first()['name'] === 'Warung Bu RT'
         );
+    }
+
+    public function test_customer_create_and_edit_pages_render_and_enforce_authorization(): void
+    {
+        $kasir = User::factory()->create(['role' => UserRole::Kasir]);
+        $kurir = User::factory()->create(['role' => UserRole::Kurir]);
+        $customer = Customer::create([
+            'name' => 'Bu Ani',
+            'phone' => '081234567890',
+            'address' => 'Jl. Anggrek No. 1',
+            'notes' => 'Langganan',
+        ]);
+
+        $this->get(route('customers.create'))->assertRedirect(route('login'));
+        $this->get(route('customers.edit', $customer))->assertRedirect(route('login'));
+
+        $this->actingAs($kurir)->get(route('customers.create'))->assertForbidden();
+        $this->actingAs($kurir)->get(route('customers.edit', $customer))->assertForbidden();
+
+        $this->actingAs($kasir)
+            ->get(route('customers.index', ['action' => 'create']))
+            ->assertRedirect(route('customers.create'));
+
+        $createResponse = $this->actingAs($kasir)->get(route('customers.create'));
+        $createResponse->assertOk();
+        $createResponse->assertViewIs('customers.create');
+        $createResponse->assertSee('Tambah Kustomer Baru');
+        $createResponse->assertSee(route('customers.store'), false);
+
+        $editResponse = $this->actingAs($kasir)->get(route('customers.edit', $customer));
+        $editResponse->assertOk();
+        $editResponse->assertViewIs('customers.update');
+        $editResponse->assertSee('Edit Data Kustomer');
+        $editResponse->assertSee('Bu Ani');
+        $editResponse->assertSee('081234567890');
+        $editResponse->assertSee(route('customers.update', $customer), false);
     }
 
     private function createDeliveryForTest(

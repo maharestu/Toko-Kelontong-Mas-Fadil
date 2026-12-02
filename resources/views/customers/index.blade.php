@@ -6,9 +6,8 @@
             <div class="min-w-0">
                 <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">Kustomer</h1>
             </div>
-            <button
-                type="button"
-                onclick="openCustomerModal('modal-add-customer')"
+            <a
+                href="{{ route('customers.create') }}"
                 class="bg-[#173628] hover:bg-[#10271c] active:scale-[0.98] text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl inline-flex items-center gap-1.5 shadow-xs transition-all cursor-pointer shrink-0"
             >
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -18,7 +17,7 @@
                     <line x1="22" x2="16" y1="11" y2="11"/>
                 </svg>
                 <span>Tambah</span>
-            </button>
+            </a>
         </div>
 
         <!-- 2. Search Bar -->
@@ -223,17 +222,17 @@
                                     Bayar Kasbon
                                 </a>
                             @else
-                                <button type="button" onclick="openCustomerEditModal({{ $cust['id'] }})"
-                                        class="bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold py-3 rounded-xl text-center transition cursor-pointer">
+                                <a href="{{ route('customers.edit', $cust['id']) }}"
+                                        class="bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold py-3 rounded-xl text-center transition">
                                     Edit Data
-                                </button>
+                                </a>
                             @endif
                         </div>
 
                         <div class="flex items-center justify-between pt-1 border-t border-gray-100">
-                            <button type="button" onclick="openCustomerEditModal({{ $cust['id'] }})" class="text-xs font-semibold text-gray-600 hover:text-gray-900 cursor-pointer">
+                            <a href="{{ route('customers.edit', $cust['id']) }}" class="text-xs font-semibold text-gray-600 hover:text-gray-900">
                                 Edit Profil Pelanggan
-                            </button>
+                            </a>
                             @if ($cust['transactions_count'] === 0)
                                 <button type="button" onclick="openCustomerDeleteModal({{ $cust['id'] }})"
                                         class="text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">
@@ -245,96 +244,6 @@
                 </div>
             </div>
         @endforeach
-
-        <!-- Drawer / Modal Tambah Customer -->
-        <div id="modal-add-customer" class="js-customer-modal fixed inset-0 z-50 overflow-hidden {{ $openCreateModal ? '' : 'hidden' }}" role="dialog" aria-modal="true">
-            <div onclick="closeCustomerModal('modal-add-customer')" class="fixed inset-0 bg-gray-900/60 backdrop-blur-xs"></div>
-
-            <div class="fixed inset-x-0 bottom-0 max-w-[500px] mx-auto bg-white rounded-t-3xl shadow-2xl max-h-[88vh] flex flex-col overflow-hidden">
-                <div class="px-4 py-3.5 border-b border-gray-100 flex items-center justify-between">
-                    <div>
-                        <h3 class="text-sm font-bold text-gray-900">Tambah Customer Baru</h3>
-                        <p class="text-[11px] text-gray-400">Simpan kontak pelanggan langganan &amp; kasbon</p>
-                    </div>
-                    <button type="button" onclick="closeCustomerModal('modal-add-customer')" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                        </svg>
-                    </button>
-                </div>
-
-                <form action="{{ route('customers.store') }}" method="POST" class="p-4 overflow-y-auto no-scrollbar space-y-3.5">
-                    @csrf
-                    <div>
-                        <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Nama Pelanggan *</label>
-                        <input type="text" name="name" required placeholder="Contoh: Bu Siti / Warung Pak Budi"
-                               class="w-full bg-gray-50 border border-gray-200 focus:bg-white focus:border-[#173628] rounded-xl px-3.5 py-2.5 text-xs text-gray-900 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">No. HP / WhatsApp</label>
-                        <input type="text" name="phone" maxlength="15" placeholder="Contoh: 081234567890"
-                               class="w-full bg-gray-50 border border-gray-200 focus:bg-white focus:border-[#173628] rounded-xl px-3.5 py-2.5 text-xs text-gray-900 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Alamat</label>
-                        <input type="text" name="address" placeholder="Contoh: Jl. Melati No. 12"
-                               class="w-full bg-gray-50 border border-gray-200 focus:bg-white focus:border-[#173628] rounded-xl px-3.5 py-2.5 text-xs text-gray-900 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Catatan (Opsional)</label>
-                        <textarea name="notes" rows="2" placeholder="Batas limit kasbon atau preferensi pelanggan..."
-                                  class="w-full bg-gray-50 border border-gray-200 focus:bg-white focus:border-[#173628] rounded-xl px-3.5 py-2 text-xs text-gray-900 outline-none resize-none"></textarea>
-                    </div>
-                    <button type="submit" class="w-full bg-[#173628] hover:bg-[#10271c] text-white font-bold text-sm py-3 rounded-xl shadow-xs transition cursor-pointer">
-                        Simpan Customer
-                    </button>
-                </form>
-            </div>
-        </div>
-
-        <!-- Drawer Edit Customer -->
-        <div id="modal-edit-customer" class="js-customer-modal fixed inset-0 z-50 overflow-hidden hidden" role="dialog" aria-modal="true">
-            <div onclick="closeCustomerModal('modal-edit-customer')" class="fixed inset-0 bg-gray-900/60 backdrop-blur-xs"></div>
-
-            <div class="fixed inset-x-0 bottom-0 max-w-[500px] mx-auto bg-white rounded-t-3xl shadow-2xl max-h-[88vh] flex flex-col overflow-hidden">
-                <div class="px-4 py-3.5 border-b border-gray-100 flex items-center justify-between">
-                    <h3 class="text-sm font-bold text-gray-900">Edit Data Customer</h3>
-                    <button type="button" onclick="closeCustomerModal('modal-edit-customer')" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                        </svg>
-                    </button>
-                </div>
-
-                <form id="form-edit-customer" action="" method="POST" class="p-4 overflow-y-auto no-scrollbar space-y-3.5">
-                    @csrf
-                    @method('PUT')
-                    <div>
-                        <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Nama Pelanggan *</label>
-                        <input type="text" id="edit_customer_name" name="name" required
-                               class="w-full bg-gray-50 border border-gray-200 focus:bg-white focus:border-[#173628] rounded-xl px-3.5 py-2.5 text-xs text-gray-900 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">No. HP / WhatsApp</label>
-                        <input type="text" id="edit_customer_phone" name="phone" maxlength="15"
-                               class="w-full bg-gray-50 border border-gray-200 focus:bg-white focus:border-[#173628] rounded-xl px-3.5 py-2.5 text-xs text-gray-900 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Alamat</label>
-                        <input type="text" id="edit_customer_address" name="address"
-                               class="w-full bg-gray-50 border border-gray-200 focus:bg-white focus:border-[#173628] rounded-xl px-3.5 py-2.5 text-xs text-gray-900 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Catatan</label>
-                        <textarea id="edit_customer_notes" name="notes" rows="2"
-                                  class="w-full bg-gray-50 border border-gray-200 focus:bg-white focus:border-[#173628] rounded-xl px-3.5 py-2 text-xs text-gray-900 outline-none resize-none"></textarea>
-                    </div>
-                    <button type="submit" class="w-full bg-[#173628] hover:bg-[#10271c] text-white font-bold text-sm py-3 rounded-xl shadow-xs transition cursor-pointer">
-                        Simpan Perubahan
-                    </button>
-                </form>
-            </div>
-        </div>
 
         <!-- Modal Konfirmasi Hapus Customer -->
         <div id="modal-delete-customer" class="js-customer-modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-xs hidden" role="dialog" aria-modal="true">
@@ -374,20 +283,6 @@
             function closeCustomerModal(id) {
                 const el = document.getElementById(id);
                 if (el) el.classList.add('hidden');
-            }
-
-            function openCustomerEditModal(customerId) {
-                const customer = CUSTOMERS_MAP[customerId];
-                if (!customer) return;
-
-                closeAllCustomerModals();
-                const form = document.getElementById('form-edit-customer');
-                form.action = `/customers/${customer.id}`;
-                document.getElementById('edit_customer_name').value = customer.name || '';
-                document.getElementById('edit_customer_phone').value = customer.phone || '';
-                document.getElementById('edit_customer_address').value = customer.address || '';
-                document.getElementById('edit_customer_notes').value = customer.notes || '';
-                openCustomerModal('modal-edit-customer');
             }
 
             function openCustomerDeleteModal(customerId) {
