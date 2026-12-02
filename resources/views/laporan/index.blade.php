@@ -365,8 +365,8 @@
     </div>
 
     @push('scripts')
-        <!-- SheetJS (XLSX) CDN -->
-        <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+        <!-- SheetJS + Styling (xlsx-js-style) CDN -->
+        <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
         <script>
             function formatRupiah(amount) {
                 return 'Rp ' + Number(amount).toLocaleString('id-ID');
@@ -559,80 +559,292 @@
 
                 const data = REPORT_DATA[periodKey];
                 const workbook = XLSX.utils.book_new();
+                const storeName = @json(config('app.name', 'Toko Mas Adil')).toUpperCase();
+                const exportedAt = new Date().toLocaleString('id-ID', {
+                    day: '2-digit', month: 'short', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                });
                 let sheetAdded = false;
 
-                if (sheets.summary) {
-                    const summaryRows = [
-                        ['LAPORAN PENJUALAN TOKO'],
-                        ['Periode', `${data.label} (${data.dateRange})`],
+                const borderThin = {
+                    top: { style: 'thin', color: { rgb: 'E2E8F0' } },
+                    bottom: { style: 'thin', color: { rgb: 'E2E8F0' } },
+                    left: { style: 'thin', color: { rgb: 'E2E8F0' } },
+                    right: { style: 'thin', color: { rgb: 'E2E8F0' } },
+                };
+                const borderTotal = {
+                    top: { style: 'medium', color: { rgb: '173628' } },
+                    bottom: { style: 'double', color: { rgb: '173628' } },
+                    left: { style: 'thin', color: { rgb: 'CBD5E1' } },
+                    right: { style: 'thin', color: { rgb: 'CBD5E1' } },
+                };
+
+                const styles = {
+                    title: {
+                        font: { name: 'Calibri', sz: 14, bold: true, color: { rgb: '173628' } },
+                        alignment: { horizontal: 'left', vertical: 'center' },
+                    },
+                    subtitle: {
+                        font: { name: 'Calibri', sz: 10, italic: true, color: { rgb: '64748B' } },
+                        alignment: { horizontal: 'left', vertical: 'center' },
+                    },
+                    sectionTitle: {
+                        font: { name: 'Calibri', sz: 11, bold: true, color: { rgb: '173628' } },
+                        alignment: { horizontal: 'left', vertical: 'center' },
+                    },
+                    header: (align = 'left') => ({
+                        font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: 'FFFFFF' } },
+                        fill: { fgColor: { rgb: '173628' } },
+                        border: borderThin,
+                        alignment: { horizontal: align, vertical: 'center', wrapText: true },
+                    }),
+                    cell: (rowIdx, align = 'left', numFmt = null, bold = false) => ({
+                        font: { name: 'Calibri', sz: 10, bold, color: { rgb: '1E293B' } },
+                        fill: rowIdx % 2 === 1 ? { fgColor: { rgb: 'F8FAFC' } } : { fgColor: { rgb: 'FFFFFF' } },
+                        border: borderThin,
+                        alignment: { horizontal: align, vertical: 'center' },
+                        ...(numFmt ? { numFmt } : {}),
+                    }),
+                    total: (align = 'left', numFmt = null) => ({
+                        font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '173628' } },
+                        fill: { fgColor: { rgb: 'ECFDF5' } },
+                        border: borderTotal,
+                        alignment: { horizontal: align, vertical: 'center' },
+                        ...(numFmt ? { numFmt } : {}),
+                    }),
+                    empty: {
+                        font: { name: 'Calibri', sz: 10, italic: true, color: { rgb: '94A3B8' } },
+                        border: borderThin,
+                        alignment: { horizontal: 'center', vertical: 'center' },
+                    },
+                };
+
+                const setCellStyle = (ws, r, c, style) => {
+                    const addr = XLSX.utils.encode_cell({ r, c });
+                    if (!ws[addr]) {
+                        ws[addr] = { t: 's', v: '' };
+                    }
+                    ws[addr].s = style;
+                };
+
+                const buildTableSheet = ({ sheetTitle, headers, rows, colWidths, alignments, numFmts = [], totalRow = null, emptyMessage = 'Belum ada data pada periode ini.' }) => {
+                    const colCount = headers.length;
+                    const aoa = [
+                        [`${sheetTitle} — ${storeName}`],
+                        [`Periode: ${data.label} (${data.dateRange})  •  Diunduh: ${exportedAt}`],
                         [],
-                        ['Metrik', 'Nilai', 'Tren vs Periode Lalu'],
-                        ['Total Omzet', data.omzet, data.omzetTrend.text],
-                        ['Laba Kotor', data.laba, data.labaTrend.text],
-                        ['Margin', data.margin, ''],
-                        ['Total Transaksi', data.trxCount, data.trxTrend.text],
-                        ['Rata-rata per Transaksi', data.avgTrx, data.avgTrend.text],
+                        headers,
                     ];
 
-                    if (data.chart && data.chart.length > 0) {
-                        summaryRows.push([], ['Rincian Grafik', 'Omzet (Rp)', 'Laba (Rp)']);
-                        data.chart.forEach(c => summaryRows.push([c.fullDate, c.omzet, c.laba]));
+                    const dataStartRow = 4;
+                    if (rows.length === 0) {
+                        aoa.push([emptyMessage, ...Array(colCount - 1).fill('')]);
+                    } else {
+                        rows.forEach(r => aoa.push(r));
                     }
 
-                    const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
-                    wsSummary['!cols'] = [{ wch: 32 }, { wch: 20 }, { wch: 20 }];
+                    const totalRowIdx = totalRow && rows.length > 0 ? aoa.length : -1;
+                    if (totalRowIdx !== -1) {
+                        aoa.push(totalRow);
+                    }
+
+                    const ws = XLSX.utils.aoa_to_sheet(aoa);
+                    ws['!merges'] = [
+                        { s: { r: 0, c: 0 }, e: { r: 0, c: colCount - 1 } },
+                        { s: { r: 1, c: 0 }, e: { r: 1, c: colCount - 1 } },
+                    ];
+                    ws['!cols'] = colWidths.map(wch => ({ wch }));
+                    ws['!rows'] = [
+                        { hpt: 24 },
+                        { hpt: 18 },
+                        { hpt: 10 },
+                        { hpt: 24 },
+                    ];
+
+                    setCellStyle(ws, 0, 0, styles.title);
+                    setCellStyle(ws, 1, 0, styles.subtitle);
+
+                    for (let c = 0; c < colCount; c++) {
+                        setCellStyle(ws, 3, c, styles.header(alignments[c] || 'left'));
+                    }
+
+                    if (rows.length === 0) {
+                        ws['!merges'].push({ s: { r: dataStartRow, c: 0 }, e: { r: dataStartRow, c: colCount - 1 } });
+                        for (let c = 0; c < colCount; c++) {
+                            setCellStyle(ws, dataStartRow, c, styles.empty);
+                        }
+                    } else {
+                        for (let i = 0; i < rows.length; i++) {
+                            const r = dataStartRow + i;
+                            for (let c = 0; c < colCount; c++) {
+                                setCellStyle(ws, r, c, styles.cell(i, alignments[c] || 'left', numFmts[c] || null));
+                            }
+                        }
+                    }
+
+                    if (totalRowIdx !== -1) {
+                        for (let c = 0; c < colCount; c++) {
+                            setCellStyle(ws, totalRowIdx, c, styles.total(alignments[c] || 'left', numFmts[c] || null));
+                        }
+                    }
+
+                    return ws;
+                };
+
+                if (sheets.summary) {
+                    const marginVal = typeof data.margin === 'number'
+                        ? `${data.margin.toFixed(1)}%`
+                        : String(data.margin || '0%');
+
+                    const summaryAoa = [
+                        [`LAPORAN RINGKASAN KEUANGAN — ${storeName}`],
+                        [`Periode: ${data.label} (${data.dateRange})  •  Diunduh: ${exportedAt}`],
+                        [],
+                        ['Metrik Utama', 'Nilai', 'Tren vs Periode Lalu'],
+                        ['Total Omzet', Number(data.omzet || 0), data.omzetTrend?.text || '-'],
+                        ['Laba Kotor', Number(data.laba || 0), data.labaTrend?.text || '-'],
+                        ['Margin Laba', marginVal, '-'],
+                        ['Total Transaksi', Number(data.trxCount || 0), data.trxTrend?.text || '-'],
+                        ['Rata-rata per Transaksi', Number(data.avgTrx || 0), data.avgTrend?.text || '-'],
+                    ];
+
+                    const chartRows = data.chart || [];
+                    const chartSectionRow = summaryAoa.length + 1;
+                    const chartHeaderRow = summaryAoa.length + 2;
+                    let chartTotalRow = -1;
+
+                    if (chartRows.length > 0) {
+                        summaryAoa.push([]);
+                        summaryAoa.push(['RINCIAN PERGERAKAN HARIAN / PERIODE']);
+                        summaryAoa.push(['Waktu / Tanggal', 'Omzet (Rp)', 'Laba (Rp)']);
+                        let sumChartOmzet = 0;
+                        let sumChartLaba = 0;
+                        chartRows.forEach(c => {
+                            const o = Number(c.omzet || 0);
+                            const l = Number(c.laba || 0);
+                            sumChartOmzet += o;
+                            sumChartLaba += l;
+                            summaryAoa.push([c.fullDate, o, l]);
+                        });
+                        chartTotalRow = summaryAoa.length;
+                        summaryAoa.push(['TOTAL', sumChartOmzet, sumChartLaba]);
+                    }
+
+                    const wsSummary = XLSX.utils.aoa_to_sheet(summaryAoa);
+                    wsSummary['!merges'] = [
+                        { s: { r: 0, c: 0 }, e: { r: 0, c: 2 } },
+                        { s: { r: 1, c: 0 }, e: { r: 1, c: 2 } },
+                    ];
+                    wsSummary['!cols'] = [{ wch: 32 }, { wch: 22 }, { wch: 24 }];
+                    wsSummary['!rows'] = [{ hpt: 24 }, { hpt: 18 }, { hpt: 10 }, { hpt: 24 }];
+
+                    setCellStyle(wsSummary, 0, 0, styles.title);
+                    setCellStyle(wsSummary, 1, 0, styles.subtitle);
+                    setCellStyle(wsSummary, 3, 0, styles.header('left'));
+                    setCellStyle(wsSummary, 3, 1, styles.header('right'));
+                    setCellStyle(wsSummary, 3, 2, styles.header('center'));
+
+                    const kpiFormats = ['"Rp "#,##0', '"Rp "#,##0', null, '#,##0', '"Rp "#,##0'];
+                    for (let i = 0; i < 5; i++) {
+                        const r = 4 + i;
+                        setCellStyle(wsSummary, r, 0, styles.cell(i, 'left', null, true));
+                        setCellStyle(wsSummary, r, 1, styles.cell(i, 'right', kpiFormats[i]));
+                        setCellStyle(wsSummary, r, 2, styles.cell(i, 'center'));
+                    }
+
+                    if (chartRows.length > 0) {
+                        wsSummary['!merges'].push({ s: { r: chartSectionRow, c: 0 }, e: { r: chartSectionRow, c: 2 } });
+                        setCellStyle(wsSummary, chartSectionRow, 0, styles.sectionTitle);
+                        setCellStyle(wsSummary, chartHeaderRow, 0, styles.header('left'));
+                        setCellStyle(wsSummary, chartHeaderRow, 1, styles.header('right'));
+                        setCellStyle(wsSummary, chartHeaderRow, 2, styles.header('right'));
+
+                        for (let i = 0; i < chartRows.length; i++) {
+                            const r = chartHeaderRow + 1 + i;
+                            setCellStyle(wsSummary, r, 0, styles.cell(i, 'left'));
+                            setCellStyle(wsSummary, r, 1, styles.cell(i, 'right', '"Rp "#,##0'));
+                            setCellStyle(wsSummary, r, 2, styles.cell(i, 'right', '"Rp "#,##0'));
+                        }
+
+                        setCellStyle(wsSummary, chartTotalRow, 0, styles.total('left'));
+                        setCellStyle(wsSummary, chartTotalRow, 1, styles.total('right', '"Rp "#,##0'));
+                        setCellStyle(wsSummary, chartTotalRow, 2, styles.total('right', '"Rp "#,##0'));
+                    }
+
                     XLSX.utils.book_append_sheet(workbook, wsSummary, 'Ringkasan Keuangan');
                     sheetAdded = true;
                 }
 
                 if (sheets.products) {
-                    const productRows = [
-                        ['No', 'Nama Produk', 'Satuan', 'Qty Terjual', 'Total Omzet (Rp)', 'Estimasi Laba (Rp)'],
-                        ...(data.products || []).map((p, idx) => [
+                    const products = data.products || [];
+                    const totalQty = products.reduce((sum, p) => sum + Number(p.sold || 0), 0);
+                    const totalRev = products.reduce((sum, p) => sum + Number(p.revenue || 0), 0);
+                    const totalProf = products.reduce((sum, p) => sum + Number(p.profit || 0), 0);
+
+                    const wsProducts = buildTableSheet({
+                        sheetTitle: 'LAPORAN PRODUK TERLARIS',
+                        headers: ['No', 'Nama Produk', 'Satuan', 'Qty Terjual', 'Total Omzet', 'Estimasi Laba'],
+                        rows: products.map((p, idx) => [
                             idx + 1,
                             p.name,
-                            p.unit,
-                            p.sold,
-                            p.revenue,
-                            p.profit ?? 0,
+                            p.unit || '-',
+                            Number(p.sold || 0),
+                            Number(p.revenue || 0),
+                            Number(p.profit || 0),
                         ]),
-                    ];
-                    const wsProducts = XLSX.utils.aoa_to_sheet(productRows);
-                    wsProducts['!cols'] = [{ wch: 6 }, { wch: 30 }, { wch: 10 }, { wch: 14 }, { wch: 18 }, { wch: 18 }];
+                        colWidths: [6, 32, 12, 14, 20, 20],
+                        alignments: ['center', 'left', 'center', 'right', 'right', 'right'],
+                        numFmts: ['#,##0', null, null, '#,##0', '"Rp "#,##0', '"Rp "#,##0'],
+                        totalRow: ['', 'TOTAL', '', totalQty, totalRev, totalProf],
+                    });
                     XLSX.utils.book_append_sheet(workbook, wsProducts, 'Produk Terlaris');
                     sheetAdded = true;
                 }
 
                 if (sheets.transactions) {
-                    const trxRows = [
-                        ['No. Nota', 'Waktu', 'Pelanggan', 'Metode', 'Jumlah Item', 'Total (Rp)'],
-                        ...(data.transactions || []).map(t => [
+                    const transactions = data.transactions || [];
+                    const totalItems = transactions.reduce((sum, t) => sum + Number(t.itemsCount || 0), 0);
+                    const totalNominal = transactions.reduce((sum, t) => sum + Number(t.total || 0), 0);
+
+                    const wsTrx = buildTableSheet({
+                        sheetTitle: 'RIWAYAT TRANSAKSI PENJUALAN',
+                        headers: ['No. Nota', 'Waktu Transaksi', 'Pelanggan', 'Metode Bayar', 'Jumlah Item', 'Total Belanja'],
+                        rows: transactions.map(t => [
                             t.id,
                             t.fullTime,
-                            t.customer,
+                            t.customer || 'Umum',
                             t.method,
-                            t.itemsCount,
-                            t.total,
+                            Number(t.itemsCount || 0),
+                            Number(t.total || 0),
                         ]),
-                    ];
-                    const wsTrx = XLSX.utils.aoa_to_sheet(trxRows);
-                    wsTrx['!cols'] = [{ wch: 14 }, { wch: 24 }, { wch: 22 }, { wch: 16 }, { wch: 14 }, { wch: 16 }];
+                        colWidths: [16, 22, 24, 16, 14, 20],
+                        alignments: ['center', 'left', 'left', 'center', 'right', 'right'],
+                        numFmts: [null, null, null, null, '#,##0', '"Rp "#,##0'],
+                        totalRow: ['TOTAL', `${transactions.length} Transaksi`, '', '', totalItems, totalNominal],
+                    });
                     XLSX.utils.book_append_sheet(workbook, wsTrx, 'Riwayat Transaksi');
                     sheetAdded = true;
                 }
 
                 if (sheets.payments) {
-                    const payRows = [
-                        ['Metode Pembayaran', 'Jumlah Transaksi', 'Total Nominal (Rp)', 'Persentase (%)'],
-                        ...(data.payments || []).map(pm => [
+                    const payments = data.payments || [];
+                    const totalPayTrx = payments.reduce((sum, pm) => sum + Number(pm.trx || 0), 0);
+                    const totalPayAmt = payments.reduce((sum, pm) => sum + Number(pm.amount || 0), 0);
+
+                    const wsPay = buildTableSheet({
+                        sheetTitle: 'REKAP METODE PEMBAYARAN',
+                        headers: ['Metode Pembayaran', 'Jumlah Transaksi', 'Total Nominal', 'Persentase'],
+                        rows: payments.map(pm => [
                             pm.method,
-                            pm.trx,
-                            pm.amount,
-                            pm.percent,
+                            Number(pm.trx || 0),
+                            Number(pm.amount || 0),
+                            Number(pm.percent || 0),
                         ]),
-                    ];
-                    const wsPay = XLSX.utils.aoa_to_sheet(payRows);
-                    wsPay['!cols'] = [{ wch: 22 }, { wch: 18 }, { wch: 20 }, { wch: 16 }];
+                        colWidths: [24, 18, 22, 14],
+                        alignments: ['left', 'right', 'right', 'right'],
+                        numFmts: [null, '#,##0', '"Rp "#,##0', '0.0"%"'],
+                        totalRow: ['TOTAL', totalPayTrx, totalPayAmt, 100],
+                    });
                     XLSX.utils.book_append_sheet(workbook, wsPay, 'Rekap Pembayaran');
                     sheetAdded = true;
                 }

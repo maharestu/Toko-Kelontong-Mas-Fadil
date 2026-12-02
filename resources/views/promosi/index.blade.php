@@ -200,6 +200,7 @@
             price: Number(p.current_selling_price || p.price || 0),
             unit: p.unit || 'pcs',
             categoryId: String(p.category_id),
+            imageUrl: p.image_url || null,
         }));
 
         // Default: Ramadan terpilih, kategori pertama (sembako) tercentang
@@ -381,6 +382,67 @@
             return lines.length * lineHeight;
         }
 
+        const posterImageCache = new Map();
+
+        function getCachedProductImage(url) {
+            if (!url) return null;
+            const cached = posterImageCache.get(url);
+            if (cached) {
+                return cached.status === 'loaded' ? cached.img : null;
+            }
+
+            const entry = { status: 'loading', img: new Image() };
+            entry.img.crossOrigin = 'anonymous';
+            entry.img.onload = () => {
+                entry.status = 'loaded';
+                renderPosterCanvas();
+            };
+            entry.img.onerror = () => {
+                entry.status = 'error';
+                renderPosterCanvas();
+            };
+            posterImageCache.set(url, entry);
+            entry.img.src = url;
+            return null;
+        }
+
+        function drawImageContain(ctx, img, boxX, boxY, boxW, boxH) {
+            const imgRatio = img.naturalWidth / img.naturalHeight;
+            const boxRatio = boxW / boxH;
+            let drawW, drawH, drawX, drawY;
+
+            if (imgRatio > boxRatio) {
+                drawW = boxW;
+                drawH = boxW / imgRatio;
+                drawX = boxX;
+                drawY = boxY + (boxH - drawH) / 2;
+            } else {
+                drawH = boxH;
+                drawW = boxH * imgRatio;
+                drawX = boxX + (boxW - drawW) / 2;
+                drawY = boxY;
+            }
+
+            ctx.drawImage(img, drawX, drawY, drawW, drawH);
+        }
+
+        function drawProductPlaceholder(ctx, boxX, boxY, boxW, boxH, isDarkCard) {
+            const cx = boxX + boxW / 2;
+            const cy = boxY + boxH / 2;
+            const size = Math.min(boxW, boxH) * 0.34;
+            ctx.save();
+            ctx.strokeStyle = isDarkCard ? '#D4AF37' : '#CBD5E1';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.rect(cx - size * 0.55, cy - size * 0.45, size * 1.1, size * 0.9);
+            ctx.moveTo(cx - size * 0.55, cy - size * 0.15);
+            ctx.lineTo(cx + size * 0.55, cy - size * 0.15);
+            ctx.stroke();
+            ctx.restore();
+        }
+
         function renderPosterCanvas() {
             const canvas = document.getElementById('poster-canvas');
             if (!canvas) return;
@@ -393,9 +455,19 @@
             ctx.clearRect(0, 0, W, H);
 
             const isRamadan = tpl.id === 'ramadan';
+            const isNewYear = tpl.id === 'new_year';
+            const isDark = isRamadan || isNewYear;
             const grad = ctx.createLinearGradient(0, 0, 0, H);
-            grad.addColorStop(0, isRamadan ? '#0D2E22' : '#F8F9FA');
-            grad.addColorStop(1, isRamadan ? '#173628' : '#FFFFFF');
+            if (isRamadan) {
+                grad.addColorStop(0, '#0D2E22');
+                grad.addColorStop(1, '#173628');
+            } else if (isNewYear) {
+                grad.addColorStop(0, '#0F172A');
+                grad.addColorStop(1, '#1E293B');
+            } else {
+                grad.addColorStop(0, '#F8F9FA');
+                grad.addColorStop(1, '#FFFFFF');
+            }
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, W, H);
 
@@ -403,59 +475,90 @@
             ctx.textAlign = 'center';
             ctx.font = '700 24px sans-serif';
             const badgeW = ctx.measureText(tpl.badge).width + 64;
-            drawRoundRect(ctx, (W - badgeW) / 2, 86, badgeW, 52, 26);
-            ctx.fillStyle = isRamadan ? '#D4AF37' : '#EBF3F0';
+            drawRoundRect(ctx, (W - badgeW) / 2, 76, badgeW, 50, 25);
+            ctx.fillStyle = isDark ? '#D4AF37' : '#EBF3F0';
             ctx.fill();
-            ctx.fillStyle = isRamadan ? '#0D2E22' : '#173628';
-            ctx.fillText(tpl.badge, W / 2, 121);
+            ctx.fillStyle = isDark ? '#0D2E22' : '#173628';
+            ctx.fillText(tpl.badge, W / 2, 110);
 
             // Judul
-            ctx.fillStyle = isRamadan ? '#FFFFFF' : '#173628';
-            ctx.font = '800 56px sans-serif';
-            const titleHeight = drawWrappedText(ctx, appState.promoTitle, W / 2, 210, W - 160, 68, 2);
+            ctx.fillStyle = isDark ? '#FFFFFF' : '#173628';
+            ctx.font = '800 54px sans-serif';
+            const titleHeight = drawWrappedText(ctx, appState.promoTitle, W / 2, 196, W - 160, 66, 2);
 
             // Deskripsi
-            ctx.fillStyle = isRamadan ? '#D1FAE5' : '#6B7280';
-            ctx.font = '500 28px sans-serif';
-            drawWrappedText(ctx, appState.promoDesc, W / 2, 210 + titleHeight + 14, W - 180, 38, 2);
+            ctx.fillStyle = isDark ? '#D1FAE5' : '#6B7280';
+            ctx.font = '500 26px sans-serif';
+            drawWrappedText(ctx, appState.promoDesc, W / 2, 196 + titleHeight + 12, W - 180, 36, 2);
 
-            // Grid Produk (2x2)
-            const gridTop = 380;
+            // Grid Produk (2 kolom, 2 atau 3 baris dinamis)
+            const gridTop = 360;
+            const footerTop = H - 110;
             const marginX = 68;
-            const gridWidth = W - marginX * 2;
-            const cardW = (gridWidth - 28) / 2;
-            const cardH = 360;
+            const gap = products.length > 4 ? 20 : 28;
+            const rowsCount = Math.max(1, Math.ceil(products.length / 2));
+            const availableH = footerTop - gridTop - 28;
+            const cardW = (W - marginX * 2 - gap) / 2;
+            const cardH = Math.min(380, Math.floor((availableH - gap * (rowsCount - 1)) / rowsCount));
 
             products.forEach((p, idx) => {
                 const col = idx % 2;
                 const row = Math.floor(idx / 2);
-                const x = marginX + col * (cardW + 28);
-                const y = gridTop + row * (cardH + 28);
+                const x = marginX + col * (cardW + gap);
+                const y = gridTop + row * (cardH + gap);
 
                 drawRoundRect(ctx, x, y, cardW, cardH, 20);
                 ctx.fillStyle = isRamadan ? '#FFFDF7' : '#FFFFFF';
                 ctx.fill();
-                ctx.strokeStyle = isRamadan ? '#D4AF37' : '#E5E7EB';
+                ctx.strokeStyle = isDark ? '#D4AF37' : '#E5E7EB';
                 ctx.lineWidth = 3;
                 ctx.stroke();
 
-                ctx.fillStyle = '#173628';
-                ctx.font = '700 28px sans-serif';
-                drawWrappedText(ctx, p.name, x + cardW / 2, y + 140, cardW - 32, 34, 2);
+                // Kotak Gambar Produk
+                const padX = 22;
+                const imgBoxX = x + padX;
+                const imgBoxY = y + 18;
+                const imgBoxW = cardW - padX * 2;
+                const priceBoxH = rowsCount >= 3 ? 44 : 50;
+                const nameSpaceH = rowsCount >= 3 ? 72 : 82;
+                const imgBoxH = Math.max(90, cardH - 18 - nameSpaceH - priceBoxH - 22);
 
-                drawRoundRect(ctx, x + 24, y + cardH - 74, cardW - 48, 52, 12);
+                ctx.save();
+                drawRoundRect(ctx, imgBoxX, imgBoxY, imgBoxW, imgBoxH, 14);
+                ctx.fillStyle = isRamadan ? '#F7F3E8' : '#F3F4F6';
+                ctx.fill();
+                ctx.clip();
+
+                const img = getCachedProductImage(p.imageUrl);
+                if (img) {
+                    drawImageContain(ctx, img, imgBoxX + 8, imgBoxY + 8, imgBoxW - 16, imgBoxH - 16);
+                } else {
+                    drawProductPlaceholder(ctx, imgBoxX, imgBoxY, imgBoxW, imgBoxH, isRamadan);
+                }
+                ctx.restore();
+
+                // Nama Produk
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#173628';
+                ctx.font = rowsCount >= 3 ? '700 24px sans-serif' : '700 26px sans-serif';
+                const nameY = imgBoxY + imgBoxH + (rowsCount >= 3 ? 30 : 34);
+                drawWrappedText(ctx, p.name, x + cardW / 2, nameY, cardW - 32, rowsCount >= 3 ? 28 : 32, 2);
+
+                // Harga Produk
+                const priceY = y + cardH - priceBoxH - 18;
+                drawRoundRect(ctx, x + 22, priceY, cardW - 44, priceBoxH, 12);
                 ctx.fillStyle = '#173628';
                 ctx.fill();
-                ctx.fillStyle = isRamadan ? '#FDE68A' : '#FFFFFF';
-                ctx.font = '700 30px monospace';
-                ctx.fillText(formatRupiah(p.price), x + cardW / 2, y + cardH - 38);
+                ctx.fillStyle = isDark ? '#FDE68A' : '#FFFFFF';
+                ctx.font = rowsCount >= 3 ? '700 26px monospace' : '700 28px monospace';
+                ctx.fillText(formatRupiah(p.price), x + cardW / 2, priceY + priceBoxH / 2 + 10);
             });
 
             // Footer
-            ctx.fillStyle = isRamadan ? '#092219' : '#173628';
+            ctx.fillStyle = isDark ? '#092219' : '#173628';
             ctx.fillRect(0, H - 110, W, 110);
             ctx.textAlign = 'left';
-            ctx.fillStyle = isRamadan ? '#FDE68A' : '#FFFFFF';
+            ctx.fillStyle = isDark ? '#FDE68A' : '#FFFFFF';
             ctx.font = '800 28px sans-serif';
             ctx.fillText(@js(strtoupper(config('app.name'))), 64, H - 56);
             ctx.fillStyle = '#C5DBD2';

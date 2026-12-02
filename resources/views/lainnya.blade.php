@@ -5,24 +5,8 @@
     </div>
 
     <div class="p-4 sm:p-5 space-y-6">
-        <!-- 1. Grid 2x2 Menu Fitur Utama -->
+        <!-- 1. Grid Menu Fitur Utama -->
         <div class="grid grid-cols-2 gap-3">
-            <!-- Restock -->
-            <a href="{{ route('restocks.index') }}" class="bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] flex flex-col justify-between min-h-[148px] hover:shadow-md hover:border-gray-200 transition-all group active:scale-[0.98]">
-                <div class="w-10 h-10 rounded-xl bg-[#eef5f0] text-[#1b4332] flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
-                    <!-- 3D Box / Package Icon -->
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="m21.12 6.4-6-3.4a2 2 0 0 0-2 0l-6 3.4a2 2 0 0 0-1 1.7v6.8a2 2 0 0 0 1 1.7l6 3.4a2 2 0 0 0 2 0l6-3.4a2 2 0 0 0 1-1.7V8.1a2 2 0 0 0-1-1.7z"/>
-                        <path d="m3.3 7 8.7 5 8.7-5"/>
-                        <path d="M12 22V12"/>
-                    </svg>
-                </div>
-                <div>
-                    <h3 class="font-bold text-sm text-gray-900 group-hover:text-[#1b4332] transition-colors">Restock</h3>
-                    <p class="text-[11px] text-gray-400 mt-1 leading-snug">Catat barang masuk &amp; kulakan</p>
-                </div>
-            </a>
-
             <!-- Laporan -->
             <a href="{{ route('laporan') }}" class="bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] flex flex-col justify-between min-h-[148px] hover:shadow-md hover:border-gray-200 transition-all group active:scale-[0.98]">
                 <div class="w-10 h-10 rounded-xl bg-[#eef5f0] text-[#1b4332] flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
@@ -36,21 +20,6 @@
                 <div>
                     <h3 class="font-bold text-sm text-gray-900 group-hover:text-[#1b4332] transition-colors">Laporan</h3>
                     <p class="text-[11px] text-gray-400 mt-1 leading-snug">Ringkasan omzet &amp; laba</p>
-                </div>
-            </a>
-
-            <!-- Promosi -->
-            <a href="{{ route('promosi.index') }}" class="bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] flex flex-col justify-between min-h-[148px] hover:shadow-md hover:border-gray-200 transition-all group active:scale-[0.98]">
-                <div class="w-10 h-10 rounded-xl bg-[#eef5f0] text-[#1b4332] flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
-                    <!-- Price Tag Icon -->
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/>
-                        <circle cx="7" cy="7" r="1.5" fill="currentColor"/>
-                    </svg>
-                </div>
-                <div>
-                    <h3 class="font-bold text-sm text-gray-900 group-hover:text-[#1b4332] transition-colors">Promosi</h3>
-                    <p class="text-[11px] text-gray-400 mt-1 leading-snug">Atur diskon &amp; promo toko</p>
                 </div>
             </a>
 
