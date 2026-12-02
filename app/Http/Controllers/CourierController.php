@@ -136,9 +136,56 @@ class CourierController extends Controller
             ->map(fn (Delivery $delivery): array => $this->mapDeliveryPayload($delivery))
             ->values();
 
-        $initialFilter = match ($request->query('status')) {
+        $filter = match ($request->query('status')) {
             'disiapkan', 'diantar', 'terkirim', 'gagal' => (string) $request->query('status'),
             default => 'all',
+        };
+
+        $search = trim($request->string('search')->toString());
+
+        $sortBy = match ($request->query('sort')) {
+            'newest', 'name' => (string) $request->query('sort'),
+            default => 'nearest',
+        };
+
+        $filteredDeliveries = $mappedDeliveries->filter(function (array $d) use ($search, $filter): bool {
+            if ($search !== '') {
+                $needle = mb_strtolower($search);
+                $hitResi = str_contains(mb_strtolower($d['resi_code']), $needle);
+                $hitName = str_contains(mb_strtolower($d['customer_name']), $needle);
+                $hitAddr = str_contains(mb_strtolower($d['address']), $needle);
+                if (! $hitResi && ! $hitName && ! $hitAddr) {
+                    return false;
+                }
+            }
+
+            if ($filter !== 'all' && $d['filter_key'] !== $filter) {
+                return false;
+            }
+
+            return true;
+        });
+
+        if ($sortBy === 'newest') {
+            $filteredDeliveries = $filteredDeliveries->sort(
+                fn (array $a, array $b): int => ($b['created_ts'] <=> $a['created_ts']) ?: ($b['id'] <=> $a['id'])
+            );
+        } elseif ($sortBy === 'name') {
+            $filteredDeliveries = $filteredDeliveries->sort(
+                fn (array $a, array $b): int => strnatcasecmp($a['customer_name'], $b['customer_name'])
+            );
+        }
+
+        $sortLabel = match ($sortBy) {
+            'newest' => 'Terbaru',
+            'name' => 'Nama A-Z',
+            default => 'Terdekat',
+        };
+
+        $nextSort = match ($sortBy) {
+            'nearest' => 'newest',
+            'newest' => 'name',
+            default => 'nearest',
         };
 
         $shortName = $this->extractShortName($user->name);
@@ -146,11 +193,14 @@ class CourierController extends Controller
         return view('courier.deliveries', [
             'user' => $user,
             'shortName' => $shortName,
-            'deliveries' => $mappedDeliveries,
+            'deliveries' => $filteredDeliveries->values(),
             'unassignedDeliveries' => $unassignedDeliveries,
             'counts' => $counts,
-            'initialFilter' => $initialFilter,
-            'initialSearch' => (string) $request->query('search', ''),
+            'filter' => $filter,
+            'search' => $search,
+            'sortBy' => $sortBy,
+            'sortLabel' => $sortLabel,
+            'nextSort' => $nextSort,
         ]);
     }
 

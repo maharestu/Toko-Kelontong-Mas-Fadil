@@ -1,13 +1,9 @@
 <x-app-layout :title="'Home Kasir - '.config('app.name')" active="home">
-    <div x-data="{
-        showNotifications: false,
-        showAccountMenu: false,
-        selectedSale: null,
-        hasAlerts: {{ ($overdueKasbonCount + $dueTodayKasbonCount + $lowStockCount) > 0 ? 'true' : 'false' }},
-        formatRupiah(amount) {
-            return new Intl.NumberFormat('id-ID').format(Number(amount) || 0);
-        }
-    }" class="p-4 sm:p-5 space-y-4">
+    @php
+        $hasAlerts = ($overdueKasbonCount + $dueTodayKasbonCount + $lowStockCount) > 0;
+    @endphp
+
+    <div class="p-4 sm:p-5 space-y-4">
 
         <!-- 1. Header Profil & Toko -->
         <div class="flex items-center justify-between pt-1 relative">
@@ -29,19 +25,21 @@
             <div class="flex items-center gap-2 shrink-0">
                 <!-- Tombol Notifikasi -->
                 <button type="button"
-                    @click="showNotifications = !showNotifications; showAccountMenu = false"
+                    onclick="toggleHeaderPopover('kasir-notifications-popover', 'kasir-account-menu')"
                     aria-label="Notifikasi"
                     class="relative w-8 h-8 rounded-full bg-white border border-gray-100 shadow-xs flex items-center justify-center text-gray-700 hover:bg-gray-50 transition focus:outline-none cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
                         <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
                     </svg>
-                    <span x-show="hasAlerts" class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-rose-500 ring-2 ring-white"></span>
+                    @if ($hasAlerts)
+                        <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-rose-500 ring-2 ring-white"></span>
+                    @endif
                 </button>
 
                 <!-- User Avatar & Menu Akun -->
                 <button type="button"
-                    @click="showAccountMenu = !showAccountMenu; showNotifications = false"
+                    onclick="toggleHeaderPopover('kasir-account-menu', 'kasir-notifications-popover')"
                     aria-label="Menu Akun"
                     class="w-8 h-8 rounded-full bg-[#173628] text-white flex items-center justify-center text-xs font-semibold shadow-sm hover:bg-[#10271c] transition cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -52,14 +50,11 @@
             </div>
 
             <!-- Popover Notifikasi -->
-            <div x-show="showNotifications"
-                x-cloak
-                @click.away="showNotifications = false"
-                x-transition
-                class="absolute right-0 top-12 w-72 bg-white rounded-2xl border border-gray-100 shadow-xl p-3.5 z-30 space-y-2.5">
+            <div id="kasir-notifications-popover"
+                class="js-header-popover hidden absolute right-0 top-12 w-72 bg-white rounded-2xl border border-gray-100 shadow-xl p-3.5 z-30 space-y-2.5">
                 <div class="flex items-center justify-between pb-1.5 border-b border-gray-100">
                     <span class="text-xs font-bold text-gray-900">Info Operasional</span>
-                    <button type="button" @click="showNotifications = false" class="text-[11px] text-gray-400 hover:text-gray-600 cursor-pointer">Tutup</button>
+                    <button type="button" onclick="closeAllHeaderPopovers()" class="text-[11px] text-gray-400 hover:text-gray-600 cursor-pointer">Tutup</button>
                 </div>
 
                 @if ($overdueKasbonCount > 0)
@@ -100,11 +95,8 @@
             </div>
 
             <!-- Popover Menu Akun & Keluar -->
-            <div x-show="showAccountMenu"
-                x-cloak
-                @click.away="showAccountMenu = false"
-                x-transition
-                class="absolute right-0 top-12 w-60 bg-white rounded-2xl border border-gray-100 shadow-xl p-2 z-30 divide-y divide-gray-100">
+            <div id="kasir-account-menu"
+                class="js-header-popover hidden absolute right-0 top-12 w-60 bg-white rounded-2xl border border-gray-100 shadow-xl p-2 z-30 divide-y divide-gray-100">
                 <div class="px-3 py-2">
                     <p class="text-xs font-bold text-gray-900 truncate">{{ $user->name }}</p>
                     <p class="text-[11px] text-gray-400 truncate">{{ $user->email }}</p>
@@ -261,12 +253,12 @@
                         };
                     @endphp
                     <button type="button"
-                        @click="selectedSale = {{ Js::from($trx) }}"
+                        onclick="openSaleDetailDrawer({{ $trx['id'] }})"
                         class="w-full py-2.5 flex items-center justify-between gap-3 first:pt-0 last:pb-0 text-left hover:bg-gray-50/70 -mx-1.5 px-1.5 rounded-xl transition cursor-pointer">
                         <div class="min-w-0">
                             <p class="text-xs font-bold text-gray-900 leading-tight truncate">{{ $trx['customer_display'] }}</p>
                             <p class="text-[10px] text-gray-400 mt-0.5 font-medium">
-                                {{ $trx['nota_code'] }} &bull; {{ $trx['time_label'] }}
+                                {{ $trx['nota_code'] }} &bull; {{ $trx['short_time_label'] }}
                             </p>
                         </div>
 
@@ -289,7 +281,30 @@
         </div>
 
         <!-- Modal Detail Nota Transaksi -->
-        @include('cashier.partials.sale-detail-drawer')
+        @include('cashier.partials.sale-detail-drawer', ['transactions' => $recentTransactions])
 
     </div>
+
+    @push('scripts')
+        <script>
+            function closeAllHeaderPopovers() {
+                document.querySelectorAll('.js-header-popover').forEach((el) => el.classList.add('hidden'));
+            }
+
+            function toggleHeaderPopover(targetId, otherId) {
+                const target = document.getElementById(targetId);
+                const other = document.getElementById(otherId);
+                if (other) other.classList.add('hidden');
+                if (target) target.classList.toggle('hidden');
+            }
+
+            document.addEventListener('click', (event) => {
+                const isButton = event.target.closest('button[aria-label="Notifikasi"], button[aria-label="Menu Akun"]');
+                const isInsidePopover = event.target.closest('.js-header-popover');
+                if (!isButton && !isInsidePopover) {
+                    closeAllHeaderPopovers();
+                }
+            });
+        </script>
+    @endpush
 </x-app-layout>

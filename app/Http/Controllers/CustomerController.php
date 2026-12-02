@@ -59,7 +59,7 @@ class CustomerController extends Controller
                 'name' => $customer->name,
                 'initials' => $customer->initials(),
                 'phone' => $customer->phone,
-                'formatted_phone' => $this->formatPhone($customer->phone),
+                'formatted_phone' => Customer::formatPhone($customer->phone),
                 'address' => $customer->address,
                 'notes' => $customer->notes,
                 'transactions_count' => $txCount,
@@ -74,11 +74,68 @@ class CustomerController extends Controller
             ];
         })->values();
 
+        $search = trim($request->string('search')->toString());
+        $filter = match ($request->query('filter')) {
+            'langganan', 'kasbon', 'baru' => (string) $request->query('filter'),
+            default => 'all',
+        };
+        $sortBy = match ($request->query('sort')) {
+            'spent', 'name' => (string) $request->query('sort'),
+            default => 'newest',
+        };
+
+        $filteredCustomers = $customersData->filter(function (array $c) use ($search, $filter): bool {
+            if ($search !== '') {
+                $needle = mb_strtolower($search);
+                $hitName = str_contains(mb_strtolower($c['name']), $needle);
+                $hitPhone = ($c['phone'] && str_contains(mb_strtolower($c['phone']), $needle))
+                    || str_contains(mb_strtolower($c['formatted_phone']), $needle);
+                if (! $hitName && ! $hitPhone) {
+                    return false;
+                }
+            }
+
+            return match ($filter) {
+                'langganan' => (bool) $c['is_langganan'],
+                'kasbon' => $c['unpaid_kasbon'] > 0,
+                'baru' => (bool) $c['is_new'],
+                default => true,
+            };
+        });
+
+        if ($sortBy === 'spent') {
+            $filteredCustomers = $filteredCustomers->sortByDesc('total_spent');
+        } elseif ($sortBy === 'name') {
+            $filteredCustomers = $filteredCustomers->sort(
+                fn (array $a, array $b): int => strnatcasecmp($a['name'], $b['name'])
+            );
+        } else {
+            $filteredCustomers = $filteredCustomers->sort(
+                fn (array $a, array $b): int => ($b['created_timestamp'] <=> $a['created_timestamp']) ?: ($b['id'] <=> $a['id'])
+            );
+        }
+
+        $sortLabel = match ($sortBy) {
+            'spent' => 'Belanja Terbanyak',
+            'name' => 'Nama A-Z',
+            default => 'Terbaru',
+        };
+
+        $nextSort = match ($sortBy) {
+            'newest' => 'spent',
+            'spent' => 'name',
+            default => 'newest',
+        };
+
         return view('customers.index', [
-            'customers' => $customersData,
+            'customers' => $filteredCustomers->values(),
             'totalCustomersCount' => $customersCollection->count(),
             'openCreateModal' => $request->query('action') === 'create',
-            'initialSearch' => (string) $request->query('search', ''),
+            'search' => $search,
+            'filter' => $filter,
+            'sortBy' => $sortBy,
+            'sortLabel' => $sortLabel,
+            'nextSort' => $nextSort,
         ]);
     }
 
@@ -87,7 +144,7 @@ class CustomerController extends Controller
      */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
-        $normalizedPhone = $this->normalizePhone($request->input('phone'));
+        $normalizedPhone = Customer::normalizePhone($request->input('phone'));
         $request->merge(['phone' => $normalizedPhone]);
 
         $validated = $request->validate([
@@ -125,7 +182,7 @@ class CustomerController extends Controller
      */
     public function update(Request $request, Customer $customer): RedirectResponse
     {
-        $normalizedPhone = $this->normalizePhone($request->input('phone'));
+        $normalizedPhone = Customer::normalizePhone($request->input('phone'));
         $request->merge(['phone' => $normalizedPhone]);
 
         $validated = $request->validate([
@@ -159,29 +216,5 @@ class CustomerController extends Controller
         return redirect()
             ->route('customers.index')
             ->with('success', "Pelanggan '{$name}' berhasil dihapus.");
-    }
-
-    private function normalizePhone(?string $phone): ?string
-    {
-        if ($phone === null) {
-            return null;
-        }
-
-        $cleaned = preg_replace('/[\s\-\.\(\)]+/', '', trim($phone)) ?? '';
-
-        return $cleaned === '' ? null : $cleaned;
-    }
-
-    private function formatPhone(?string $phone): string
-    {
-        if (! $phone) {
-            return 'Tanpa No. HP';
-        }
-
-        if (preg_match('/^\d{10,13}$/', $phone) === 1) {
-            return implode('-', str_split($phone, 4));
-        }
-
-        return $phone;
     }
 }

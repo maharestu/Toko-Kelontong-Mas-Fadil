@@ -193,21 +193,38 @@ class KasbonController extends Controller
 
         $customers = Customer::orderBy('name', 'asc')->get(['id', 'name', 'phone']);
 
-        $initialFilter = match ($request->query('filter')) {
-            'unpaid' => 'unpaid',
-            'overdue' => 'overdue',
-            'paid' => 'paid',
+        $filter = match ($request->query('filter')) {
+            'unpaid', 'overdue', 'paid' => (string) $request->query('filter'),
             default => 'all',
         };
+        $search = trim($request->string('search')->toString());
+
+        $filteredEntries = $allEntries->filter(function (array $entry) use ($search, $filter): bool {
+            if ($search !== '' && ! str_contains(mb_strtolower($entry['customer_name']), mb_strtolower($search))) {
+                return false;
+            }
+
+            if ($filter === 'unpaid') {
+                return in_array($entry['status'], ['unpaid', 'overdue'], true);
+            }
+
+            if ($filter !== 'all') {
+                return $entry['status'] === $filter;
+            }
+
+            return true;
+        })->values();
 
         return view('kasbon.index', [
-            'entries' => $allEntries,
+            'entries' => $filteredEntries,
             'totalUnpaidKasbon' => $totalUnpaidKasbon,
             'unpaidCustomersCount' => $unpaidCustomersCount,
             'overdueCustomersCount' => $overdueCustomersCount,
             'customers' => $customers,
-            'initialFilter' => $initialFilter,
-            'initialSearch' => (string) $request->query('search', ''),
+            'filter' => $filter,
+            'search' => $search,
+            'defaultRecordedAt' => Carbon::now()->format('Y-m-d\TH:i'),
+            'defaultDueDate' => $today->copy()->addDays(7)->toDateString(),
         ]);
     }
 

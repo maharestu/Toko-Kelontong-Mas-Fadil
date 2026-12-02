@@ -145,4 +145,44 @@ class Sale extends Model
             default => 'TUNAI',
         };
     }
+
+    /**
+     * Format ringkasan transaksi penjualan untuk tampilan kasir dan riwayat nota.
+     *
+     * @return array<string, mixed>
+     */
+    public function toSummaryPayload(): array
+    {
+        $badge = $this->paymentBadgeLabel();
+        $isToday = $this->created_at->isToday();
+
+        return [
+            'id' => $this->id,
+            'nota_code' => $this->notaCode(),
+            'customer_display' => $this->displayCustomerName(),
+            'time_label' => $isToday
+                ? $this->created_at->format('H:i').' WIB'
+                : $this->created_at->translatedFormat('d M Y').' • '.$this->created_at->format('H:i').' WIB',
+            'short_time_label' => $isToday
+                ? $this->created_at->format('H:i').' WIB'
+                : $this->created_at->translatedFormat('d M').' • '.$this->created_at->format('H:i').' WIB',
+            'full_time' => $this->created_at->translatedFormat('d M Y').' • '.$this->created_at->format('H:i').' WIB',
+            'is_today' => $isToday,
+            'total_amount' => (float) $this->total_amount,
+            'paid_amount' => $this->paidAmount(),
+            'remaining_debt' => $this->remainingDebt(),
+            'badge_label' => $badge,
+            'is_kasbon' => $this->isCredit(),
+            'is_overdue' => $this->isOverdue(),
+            'order_type' => $this->order_type === OrderType::Delivery ? 'Antar / Titip' : 'Langsung di Toko',
+            'items_count' => (int) $this->saleDetails->sum('quantity'),
+            'items' => $this->saleDetails->map(fn (SaleDetail $d): array => [
+                'name' => $d->product?->name ?? 'Produk',
+                'unit' => $d->product?->unit ?? 'pcs',
+                'qty' => (int) $d->quantity,
+                'price' => (float) $d->selling_price_snapshot,
+                'subtotal' => (float) $d->subtotal,
+            ])->values()->all(),
+        ];
+    }
 }

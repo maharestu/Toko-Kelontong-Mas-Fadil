@@ -1,13 +1,12 @@
 @if(session('sale_receipt'))
     <div
-        x-show="showReceiptModal"
-        x-cloak
+        id="sale-receipt-modal"
         class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-xs"
         role="dialog"
         aria-modal="true"
     >
         <div
-            @click.away="showReceiptModal = false"
+            onclick="event.stopPropagation()"
             class="bg-white rounded-3xl p-5 max-w-sm w-full shadow-2xl border border-gray-100 space-y-4 text-center"
         >
             <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center ring-8 ring-emerald-50">
@@ -73,7 +72,6 @@
                 </button>
                 <a
                     href="{{ route('cashier.index') }}"
-                    @click="showReceiptModal = false"
                     class="bg-[#173628] hover:bg-[#10271c] text-white font-bold text-xs py-2.5 rounded-xl transition flex items-center justify-center"
                 >
                     Transaksi Baru
@@ -81,4 +79,15 @@
             </div>
         </div>
     </div>
+
+    @pushOnce('scripts')
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const modal = document.getElementById('sale-receipt-modal');
+                if (modal) {
+                    modal.addEventListener('click', () => modal.classList.add('hidden'));
+                }
+            });
+        </script>
+    @endPushOnce
 @endif

@@ -15,39 +15,75 @@ use App\Models\Product;
 use App\Models\Sale;
 use App\Models\SaleDetail;
 use App\Models\StockMovement;
+use App\Services\CashierCartService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
 
 class CashierController extends Controller
 {
+    public function __construct(private CashierCartService $cartService) {}
+
     /**
      * Tampilkan halaman utama kasir (POS katalog produk).
      */
     public function index(Request $request): View
     {
-        $products = Product::with('category')
+        $userId = $request->user()?->id;
+
+        if (session('sale_receipt')) {
+            $this->cartService->clear($userId);
+        }
+
+        $this->cartService->applyPreselection(
+            $userId,
+            $request->integer('customer_id') ?: null,
+            $request->string('payment')->toString(),
+        );
+
+        $allActiveProducts = Product::with('category')
             ->where('is_active', true)
             ->orderBy('name', 'asc')
             ->get();
+
+        $cartSummary = $this->cartService->buildSummary($userId, $allActiveProducts);
+
+        $search = trim($request->string('search')->toString());
+        $selectedCategory = $request->string('category_id')->toString() ?: 'all';
+
+        $filteredProducts = $allActiveProducts->filter(function (Product $product) use ($search, $selectedCategory): bool {
+            if ($selectedCategory !== 'all' && (string) ($product->category_id ?? 0) !== $selectedCategory) {
+                return false;
+            }
+
+            if ($search !== '') {
+                $needle = mb_strtolower($search);
+                $nameMatch = str_contains(mb_strtolower($product->name), $needle);
+                $categoryMatch = str_contains(mb_strtolower($product->category?->name ?? 'Umum'), $needle);
+
+                return $nameMatch || $categoryMatch;
+            }
+
+            return true;
+        })->values();
 
         $categories = Category::withCount(['products' => fn ($query) => $query->where('is_active', true)])
             ->orderBy('name', 'asc')
             ->get();
 
-        $customers = Customer::orderBy('name', 'asc')->get();
-        $totalActiveProducts = $products->count();
-
         return view('cashier.index', [
-            'products' => $products,
+            'products' => $filteredProducts,
             'categories' => $categories,
-            'customers' => $customers,
-            'totalActiveProducts' => $totalActiveProducts,
-            'preselectedCustomerId' => $request->integer('customer_id') ?: null,
-            'preselectedPayment' => $request->string('payment')->toString(),
+            'search' => $search,
+            'selectedCategory' => $selectedCategory,
+            'cartQtyByProduct' => $cartSummary['cartQtyByProduct'],
+            'totalItemCount' => $cartSummary['totalItemCount'],
+            'totalUniqueCount' => $cartSummary['totalUniqueCount'],
+            'totalCartPrice' => $cartSummary['totalCartPrice'],
         ]);
     }
 
@@ -56,10 +92,19 @@ class CashierController extends Controller
      */
     public function cart(Request $request): View
     {
-        $products = Product::with('category')
+        $userId = $request->user()?->id;
+
+        if (session('sale_receipt')) {
+            $this->cartService->clear($userId);
+        }
+
+        $allActiveProducts = Product::with('category')
             ->where('is_active', true)
             ->orderBy('name', 'asc')
             ->get();
+
+        $cartSummary = $this->cartService->buildSummary($userId, $allActiveProducts);
+        $cartState = $this->cartService->getState($userId);
 
         $customers = Customer::with(['sales.payments'])
             ->orderBy('name', 'asc')
@@ -84,14 +129,142 @@ class CashierController extends Controller
             })
             ->values();
 
+        $selectedCustomer = null;
+        if ($cartState['customer_type'] === 'registered' && ! empty($cartState['customer_id'])) {
+            $selectedCustomer = $customers->firstWhere('id', (int) $cartState['customer_id']);
+        }
+
+        $customerDisplayTitle = 'Pelanggan Umum';
+        $customerDisplayInitials = 'UM';
+
+        if ($selectedCustomer) {
+            $customerDisplayTitle = $selectedCustomer['name'];
+            $customerDisplayInitials = $selectedCustomer['initials'];
+        } elseif (trim((string) $cartState['customer_name']) !== '') {
+            $customerDisplayTitle = trim((string) $cartState['customer_name']);
+            $customerDisplayInitials = Customer::makeInitials($customerDisplayTitle);
+        }
+
+        if ($selectedCustomer) {
+            $segment = $selectedCustomer['is_langganan'] ? 'Langganan' : 'Terdaftar';
+            $customerDisplaySubtitle = $selectedCustomer['unpaid_kasbon'] > 0
+                ? $segment.' • Kasbon Rp '.number_format($selectedCustomer['unpaid_kasbon'], 0, ',', '.')
+                : $segment.' • Tanpa kasbon';
+        } else {
+            $customerDisplaySubtitle = $cartState['order_type'] === 'delivery'
+                ? 'Walk-in • Antar / Titip'
+                : 'Walk-in • Langsung di Toko';
+        }
+
         $nextSaleId = ((int) (Sale::max('id') ?? 0)) + 1;
         $nextNotaCode = '#KSR-'.str_pad((string) $nextSaleId, 4, '0', STR_PAD_LEFT);
 
         return view('cashier.cart', [
-            'products' => $products,
+            'cartItems' => $cartSummary['cartItems'],
+            'totalItemCount' => $cartSummary['totalItemCount'],
+            'totalUniqueCount' => $cartSummary['totalUniqueCount'],
+            'totalCartPrice' => $cartSummary['totalCartPrice'],
+            'cartState' => $cartState,
             'customers' => $customers,
+            'selectedCustomer' => $selectedCustomer,
+            'customerDisplayTitle' => $customerDisplayTitle,
+            'customerDisplayInitials' => $customerDisplayInitials,
+            'customerDisplaySubtitle' => $customerDisplaySubtitle,
             'nextNotaCode' => $nextNotaCode,
+            'quickCashNominals' => [20000, 50000, 100000, 150000, 200000],
         ]);
+    }
+
+    /**
+     * Tambahkan 1 item produk ke keranjang sesi kasir.
+     */
+    public function addCartItem(Request $request, Product $product): RedirectResponse
+    {
+        $this->cartService->addItem($request->user()?->id, $product);
+
+        return $this->redirectToCartOrigin($request);
+    }
+
+    /**
+     * Kurangi 1 item produk dari keranjang sesi kasir.
+     */
+    public function decreaseCartItem(Request $request, Product $product): RedirectResponse
+    {
+        $this->cartService->decreaseItem($request->user()?->id, $product);
+
+        return $this->redirectToCartOrigin($request);
+    }
+
+    /**
+     * Kosongkan seluruh item di keranjang sesi kasir.
+     */
+    public function clearCart(Request $request): RedirectResponse
+    {
+        $this->cartService->clearItems($request->user()?->id);
+
+        return redirect()->route('cashier.cart');
+    }
+
+    /**
+     * Simpan pilihan pelanggan, tipe pesanan, dan metode pembayaran ke keranjang sesi.
+     */
+    public function updateCartPreferences(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'customer_type' => ['nullable', 'string', 'in:umum,registered'],
+            'customer_id' => ['nullable', 'integer', 'exists:customers,id'],
+            'customer_name' => ['nullable', 'string', 'max:255'],
+            'order_type' => ['nullable', 'string', 'in:direct,delivery'],
+            'delivery_address' => ['nullable', 'string', 'max:500'],
+            'payment_mode' => ['nullable', 'string', 'in:tunai,nontunai,kasbon'],
+            'non_tunai_method' => ['nullable', 'string', 'in:qris,transfer'],
+            'due_date' => ['nullable', 'date'],
+        ]);
+
+        $this->cartService->updatePreferences($request->user()?->id, $validated);
+
+        $redirect = redirect()->route('cashier.cart');
+
+        if ($request->boolean('keep_drawer_open')) {
+            $redirect->with('open_customer_drawer', true);
+        }
+
+        return $redirect;
+    }
+
+    /**
+     * Simpan pelanggan baru langsung dari drawer keranjang dan pilih untuk transaksi aktif.
+     */
+    public function storeQuickCustomer(Request $request): RedirectResponse
+    {
+        $normalizedPhone = Customer::normalizePhone($request->input('phone'));
+        $request->merge(['phone' => $normalizedPhone]);
+
+        $validator = Validator::make($request->all(), [
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:13'],
+            'address' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()
+                ->route('cashier.cart')
+                ->withErrors($validator)
+                ->withInput()
+                ->with('open_customer_drawer', true)
+                ->with('open_quick_add', true);
+        }
+
+        $customer = Customer::create($validator->validated());
+
+        $this->cartService->updatePreferences($request->user()?->id, [
+            'customer_type' => 'registered',
+            'customer_id' => $customer->id,
+        ]);
+
+        return redirect()
+            ->route('cashier.cart')
+            ->with('success', "Pelanggan '{$customer->name}' berhasil ditambahkan dan dipilih.");
     }
 
     /**
@@ -101,54 +274,86 @@ class CashierController extends Controller
     {
         Carbon::setLocale('id');
         $user = $request->user();
+        $search = trim($request->string('search')->toString());
+        $filter = match ($request->query('filter')) {
+            'today', 'direct', 'kasbon' => (string) $request->query('filter'),
+            default => 'all',
+        };
 
-        $query = Sale::with(['customer', 'payments', 'saleDetails.product'])
+        $baseQuery = Sale::query();
+        if ($user?->isKasir()) {
+            $baseQuery->where('user_id', $user->id);
+        }
+
+        $todaySalesQuery = (clone $baseQuery)->whereDate('created_at', Carbon::today());
+        $todayCount = (clone $todaySalesQuery)->count();
+        $todayTotal = (float) (clone $todaySalesQuery)->sum('total_amount');
+
+        $filteredQuery = (clone $baseQuery)
+            ->with(['customer', 'payments', 'saleDetails.product'])
             ->orderByDesc('created_at')
             ->orderByDesc('id');
 
-        if ($user?->isKasir()) {
-            $query->where('user_id', $user->id);
+        if ($filter === 'today') {
+            $filteredQuery->whereDate('created_at', Carbon::today());
+        } elseif ($filter === 'direct') {
+            $filteredQuery->where('payment_type', PaymentType::Langsung);
+        } elseif ($filter === 'kasbon') {
+            $filteredQuery->where('payment_type', PaymentType::Kredit);
         }
 
-        $sales = $query->take(100)->get();
+        if ($search !== '') {
+            $term = '%'.mb_strtolower($search).'%';
+            $numericDigits = ltrim((string) preg_replace('/\D+/', '', $search), '0');
 
-        $transactions = $sales->map(function (Sale $sale): array {
-            $badge = $sale->paymentBadgeLabel();
+            $filteredQuery->where(function ($query) use ($term, $numericDigits): void {
+                $query->whereRaw('LOWER(customer_name) LIKE ?', [$term])
+                    ->orWhereHas('customer', function ($customerQuery) use ($term): void {
+                        $customerQuery->whereRaw('LOWER(name) LIKE ?', [$term]);
+                    });
 
-            return [
-                'id' => $sale->id,
-                'nota_code' => $sale->notaCode(),
-                'customer_display' => $sale->displayCustomerName(),
-                'time_label' => $sale->created_at->isToday()
-                    ? $sale->created_at->format('H:i').' WIB'
-                    : $sale->created_at->translatedFormat('d M Y').' • '.$sale->created_at->format('H:i').' WIB',
-                'full_time' => $sale->created_at->translatedFormat('d M Y').' • '.$sale->created_at->format('H:i').' WIB',
-                'is_today' => $sale->created_at->isToday(),
-                'total_amount' => (float) $sale->total_amount,
-                'paid_amount' => $sale->paidAmount(),
-                'remaining_debt' => $sale->remainingDebt(),
-                'badge_label' => $badge,
-                'is_kasbon' => $sale->isCredit(),
-                'is_overdue' => $sale->isOverdue(),
-                'order_type' => $sale->order_type === OrderType::Delivery ? 'Antar / Titip' : 'Langsung di Toko',
-                'items_count' => (int) $sale->saleDetails->sum('quantity'),
-                'items' => $sale->saleDetails->map(fn (SaleDetail $d): array => [
-                    'name' => $d->product?->name ?? 'Produk',
-                    'unit' => $d->product?->unit ?? 'pcs',
-                    'qty' => $d->quantity,
-                    'price' => (float) $d->selling_price_snapshot,
-                    'subtotal' => (float) $d->subtotal,
-                ])->values()->all(),
-            ];
-        })->values();
+                if ($numericDigits !== '') {
+                    $query->orWhere('id', (int) $numericDigits);
+                }
+            });
+        }
 
-        $todaySales = $sales->filter(fn (Sale $sale): bool => $sale->created_at->isToday());
+        $transactions = $filteredQuery
+            ->paginate(15)
+            ->withQueryString()
+            ->through(fn (Sale $sale): array => $sale->toSummaryPayload());
 
         return view('cashier.history', [
             'transactions' => $transactions,
-            'todayCount' => $todaySales->count(),
-            'todayTotal' => (float) $todaySales->sum('total_amount'),
+            'todayCount' => $todayCount,
+            'todayTotal' => $todayTotal,
+            'search' => $search,
+            'filter' => $filter,
         ]);
+    }
+
+    /**
+     * Arahkan kembali ke halaman asal (katalog kasir atau keranjang) setelah ubah keranjang.
+     */
+    private function redirectToCartOrigin(Request $request): RedirectResponse
+    {
+        if ($request->input('redirect_to') === 'cart') {
+            return redirect()->route('cashier.cart');
+        }
+
+        $params = [];
+        $search = trim($request->string('search')->toString());
+        $categoryId = $request->string('category_id')->toString();
+
+        if ($search !== '') {
+            $params['search'] = $search;
+        }
+
+        if ($categoryId !== '' && $categoryId !== 'all') {
+            $params['category_id'] = $categoryId;
+        }
+
+        return redirect()->route('cashier.index', $params);
     }
 
     /**
@@ -320,6 +525,8 @@ class CashierController extends Controller
                 'due_date' => $sale->due_date?->translatedFormat('d M Y'),
             ];
         });
+
+        $this->cartService->clear($request->user()?->id);
 
         $redirectRoute = ($validated['redirect_to'] ?? 'index') === 'cart'
             ? 'cashier.cart'

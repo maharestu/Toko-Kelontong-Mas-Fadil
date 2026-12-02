@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\OrderType;
 use App\Enums\PaymentType;
 use App\Models\Product;
 use App\Models\Sale;
@@ -174,33 +173,10 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        $recentTransactionsData = $recentSales->map(function (Sale $sale): array {
-            $badge = $sale->paymentBadgeLabel();
-
-            return [
-                'id' => $sale->id,
-                'nota_code' => $sale->notaCode(),
-                'customer_display' => $sale->displayCustomerName(),
-                'time_label' => $sale->created_at->isToday()
-                    ? $sale->created_at->format('H:i').' WIB'
-                    : $sale->created_at->translatedFormat('d M').' • '.$sale->created_at->format('H:i').' WIB',
-                'full_time' => $sale->created_at->translatedFormat('d M Y').' • '.$sale->created_at->format('H:i').' WIB',
-                'total_amount' => (float) $sale->total_amount,
-                'paid_amount' => $sale->paidAmount(),
-                'remaining_debt' => $sale->remainingDebt(),
-                'badge_label' => $badge,
-                'is_kasbon' => $sale->isCredit(),
-                'is_overdue' => $sale->isOverdue(),
-                'order_type' => $sale->order_type === OrderType::Delivery ? 'Antar / Titip' : 'Langsung di Toko',
-                'items' => $sale->saleDetails->map(fn (SaleDetail $d): array => [
-                    'name' => $d->product?->name ?? 'Produk',
-                    'unit' => $d->product?->unit ?? 'pcs',
-                    'qty' => $d->quantity,
-                    'price' => (float) $d->selling_price_snapshot,
-                    'subtotal' => (float) $d->subtotal,
-                ])->values()->all(),
-            ];
-        })->values()->all();
+        $recentTransactions = $recentSales
+            ->map(fn (Sale $sale): array => $sale->toSummaryPayload())
+            ->values()
+            ->all();
 
         $creditSales = Sale::with(['customer', 'payments'])
             ->where('payment_type', PaymentType::Kredit)
@@ -221,7 +197,7 @@ class DashboardController extends Controller
             'myTodayAvg' => $myTodayAvg,
             'myTodayDirectTotal' => $myTodayDirectTotal,
             'myTodayKasbonTotal' => $myTodayKasbonTotal,
-            'recentTransactions' => $recentTransactionsData,
+            'recentTransactions' => $recentTransactions,
             'overdueKasbonCount' => $overdueKasbonCount,
             'dueTodayKasbonCount' => $dueTodayKasbonCount,
             'lowStockCount' => $lowStockCount,

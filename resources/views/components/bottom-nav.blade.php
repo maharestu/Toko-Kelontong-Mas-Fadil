@@ -7,7 +7,7 @@
     $canManageProducts = $user?->isAdmin() ?? false;
     $isKasirUser = $user?->isKasir() ?? false;
     $isKurirUser = $user?->isKurir() ?? false;
-    $cartStorageKey = 'tma_kasir_cart_'.($user?->id ?? 0);
+    $kasirCartCount = $isKasirUser ? \App\Services\CashierCartService::totalItemCount($user?->id) : 0;
 
     $isHome = $active
         ? $active === 'home'
@@ -29,32 +29,7 @@
 <nav aria-label="Navigasi Utama" class="fixed bottom-0 left-0 right-0 z-40 pointer-events-none">
     <div class="pointer-events-auto max-w-[500px] mx-auto bg-white/95 backdrop-blur-md border-t border-x border-gray-100 px-3 py-2.5 sm:rounded-t-2xl shadow-[0_-4px_20px_-4px_rgba(0,0,0,0.06)]">
         @if ($isKasirUser)
-            <div x-data="{
-                cartCount: 0,
-                storageKey: @js($cartStorageKey),
-                init() {
-                    this.refreshCount();
-                    window.addEventListener('kasir-cart-updated', (e) => {
-                        this.cartCount = e.detail?.count ?? this.readCount();
-                    });
-                    window.addEventListener('storage', (e) => {
-                        if (e.key === this.storageKey) this.refreshCount();
-                    });
-                },
-                readCount() {
-                    try {
-                        const raw = localStorage.getItem(this.storageKey);
-                        if (!raw) return 0;
-                        const data = JSON.parse(raw);
-                        return Object.values(data.items || {}).reduce((sum, q) => sum + (parseInt(q, 10) || 0), 0);
-                    } catch (e) {
-                        return 0;
-                    }
-                },
-                refreshCount() {
-                    this.cartCount = this.readCount();
-                }
-            }" class="grid grid-cols-5 items-center justify-items-center">
+            <div class="grid grid-cols-5 items-center justify-items-center">
                 <!-- Home -->
                 <a href="{{ route('dashboard') }}" class="flex flex-col items-center gap-1 {{ $isHome ? 'text-[#173628]' : 'text-gray-400 hover:text-gray-700 transition' }}">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ $isHome ? '2.2' : '2' }}" stroke-linecap="round" stroke-linejoin="round">
@@ -84,11 +59,11 @@
                             <circle cx="19" cy="21" r="1"/>
                             <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
                         </svg>
-                        <span x-show="cartCount > 0"
-                              x-cloak
-                              x-text="cartCount > 99 ? '99+' : cartCount"
-                              class="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white tabular-nums">
-                        </span>
+                        @if ($kasirCartCount > 0)
+                            <span class="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white tabular-nums">
+                                {{ $kasirCartCount > 99 ? '99+' : $kasirCartCount }}
+                            </span>
+                        @endif
                     </div>
                     <span class="text-[10px] {{ $isKeranjang ? 'font-semibold text-[#173628]' : 'font-medium' }} tracking-tight">Keranjang</span>
                 </a>

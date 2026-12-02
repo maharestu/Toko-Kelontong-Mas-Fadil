@@ -45,4 +45,34 @@ class Customer extends Model
     {
         return self::makeInitials($this->name);
     }
+
+    /**
+     * Bersihkan format nomor telepon agar hanya berisi angka.
+     */
+    public static function normalizePhone(?string $phone): ?string
+    {
+        if ($phone === null) {
+            return null;
+        }
+
+        $cleaned = preg_replace('/[\s\-\.\(\)]+/', '', trim($phone)) ?? '';
+
+        return $cleaned === '' ? null : $cleaned;
+    }
+
+    /**
+     * Format nomor telepon pelanggan untuk ditampilkan di antarmuka.
+     */
+    public static function formatPhone(?string $phone): string
+    {
+        if (! $phone) {
+            return 'Tanpa No. HP';
+        }
+
+        if (preg_match('/^\d{10,13}$/', $phone) === 1) {
+            return implode('-', str_split($phone, 4));
+        }
+
+        return $phone;
+    }
 }

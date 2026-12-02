@@ -168,38 +168,14 @@
                 };
             }
             $initialAction = old('action', $defaultAction);
+            $initialHeading = match ($initialAction) {
+                'gagal' => 'Keterangan Gagal Kirim',
+                'terkirim' => 'Bukti Pengiriman',
+                default => 'Catatan Pengiriman',
+            };
         @endphp
 
-        <div x-data="{
-            selectedAction: @js($initialAction),
-            selectedFileName: '',
-            deliveryNotes: @js(old('delivery_notes', '')),
-            showSwitchModal: false,
-            switchSearch: '',
-            deliveriesList: {{ Js::from($allDeliveries) }},
-
-            get filteredSwitchList() {
-                const q = this.switchSearch.toLowerCase().trim();
-                if (!q) return this.deliveriesList;
-                return this.deliveriesList.filter(d =>
-                    d.resi_code.toLowerCase().includes(q) ||
-                    d.customer_name.toLowerCase().includes(q) ||
-                    d.address.toLowerCase().includes(q)
-                );
-            },
-
-            handleFileChange(event) {
-                const file = event.target.files && event.target.files[0];
-                this.selectedFileName = file ? file.name : '';
-            },
-
-            badgeClasses(filterKey) {
-                if (filterKey === 'diantar') return 'bg-amber-50 text-amber-800 border-amber-200/70';
-                if (filterKey === 'terkirim') return 'bg-emerald-50 text-emerald-700 border-emerald-100';
-                if (filterKey === 'gagal') return 'bg-rose-50 text-rose-700 border-rose-100';
-                return 'bg-gray-100 text-gray-700 border-gray-200';
-            }
-        }" class="p-4 sm:p-5 space-y-4">
+        <div class="p-4 sm:p-5 space-y-4">
 
             <!-- Header -->
             <div class="flex items-center justify-between gap-3 pt-0.5">
@@ -271,7 +247,7 @@
                         <span class="px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider border {{ $selectedBadgeClasses }}">
                             {{ $selectedDelivery['status_label'] }}
                         </span>
-                        <button type="button" @click="showSwitchModal = true"
+                        <button type="button" onclick="openSwitchDeliveryModal()"
                             class="text-xs font-bold text-[#173628] hover:underline cursor-pointer">
                             Ganti
                         </button>
@@ -325,13 +301,10 @@
                             <h3 class="text-xs sm:text-sm font-bold text-gray-900">Pilih Status Baru</h3>
 
                             @if ($selectedDelivery['status_value'] === 'menunggu')
-                                <label @click="selectedAction = 'diantar'"
-                                    :class="selectedAction === 'diantar' ? 'border-[#173628] bg-emerald-50/40 ring-1 ring-[#173628]' : 'border-gray-100 bg-gray-50/80 hover:bg-gray-100/70'"
-                                    class="flex items-center gap-3 p-3.5 rounded-2xl border transition cursor-pointer">
-                                    <input type="radio" name="action" value="diantar" x-model="selectedAction" class="sr-only">
-                                    <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0"
-                                        :class="selectedAction === 'diantar' ? 'border-[#173628] bg-[#173628]' : 'border-gray-300 bg-white'">
-                                        <span x-show="selectedAction === 'diantar'" class="w-2 h-2 rounded-full bg-white"></span>
+                                <label class="js-action-label flex items-center gap-3 p-3.5 rounded-2xl border transition cursor-pointer {{ $initialAction === 'diantar' ? 'border-[#173628] bg-emerald-50/40 ring-1 ring-[#173628]' : 'border-gray-100 bg-gray-50/80 hover:bg-gray-100/70' }}">
+                                    <input type="radio" name="action" value="diantar" class="sr-only js-action-radio" @checked($initialAction === 'diantar')>
+                                    <span class="js-action-circle w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 {{ $initialAction === 'diantar' ? 'border-[#173628] bg-[#173628]' : 'border-gray-300 bg-white' }}">
+                                        <span class="js-action-dot w-2 h-2 rounded-full bg-white {{ $initialAction === 'diantar' ? '' : 'hidden' }}"></span>
                                     </span>
                                     <div class="min-w-0">
                                         <p class="text-xs sm:text-sm font-bold text-gray-900">Dalam Perjalanan</p>
@@ -341,13 +314,10 @@
                             @endif
 
                             @if (! $selectedDelivery['is_arrived'])
-                                <label @click="selectedAction = 'tiba_di_lokasi'"
-                                    :class="selectedAction === 'tiba_di_lokasi' ? 'border-[#173628] bg-emerald-50/40 ring-1 ring-[#173628]' : 'border-gray-100 bg-gray-50/80 hover:bg-gray-100/70'"
-                                    class="flex items-center gap-3 p-3.5 rounded-2xl border transition cursor-pointer">
-                                    <input type="radio" name="action" value="tiba_di_lokasi" x-model="selectedAction" class="sr-only">
-                                    <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0"
-                                        :class="selectedAction === 'tiba_di_lokasi' ? 'border-[#173628] bg-[#173628]' : 'border-gray-300 bg-white'">
-                                        <span x-show="selectedAction === 'tiba_di_lokasi'" class="w-2 h-2 rounded-full bg-white"></span>
+                                <label class="js-action-label flex items-center gap-3 p-3.5 rounded-2xl border transition cursor-pointer {{ $initialAction === 'tiba_di_lokasi' ? 'border-[#173628] bg-emerald-50/40 ring-1 ring-[#173628]' : 'border-gray-100 bg-gray-50/80 hover:bg-gray-100/70' }}">
+                                    <input type="radio" name="action" value="tiba_di_lokasi" class="sr-only js-action-radio" @checked($initialAction === 'tiba_di_lokasi')>
+                                    <span class="js-action-circle w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 {{ $initialAction === 'tiba_di_lokasi' ? 'border-[#173628] bg-[#173628]' : 'border-gray-300 bg-white' }}">
+                                        <span class="js-action-dot w-2 h-2 rounded-full bg-white {{ $initialAction === 'tiba_di_lokasi' ? '' : 'hidden' }}"></span>
                                     </span>
                                     <div class="min-w-0">
                                         <p class="text-xs sm:text-sm font-bold text-gray-900">Tiba di Lokasi</p>
@@ -356,13 +326,10 @@
                                 </label>
                             @endif
 
-                            <label @click="selectedAction = 'terkirim'"
-                                :class="selectedAction === 'terkirim' ? 'border-[#173628] bg-emerald-50/40 ring-1 ring-[#173628]' : 'border-gray-100 bg-gray-50/80 hover:bg-gray-100/70'"
-                                class="flex items-center gap-3 p-3.5 rounded-2xl border transition cursor-pointer">
-                                <input type="radio" name="action" value="terkirim" x-model="selectedAction" class="sr-only">
-                                <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0"
-                                    :class="selectedAction === 'terkirim' ? 'border-[#173628] bg-[#173628]' : 'border-gray-300 bg-white'">
-                                    <span x-show="selectedAction === 'terkirim'" class="w-2 h-2 rounded-full bg-white"></span>
+                            <label class="js-action-label flex items-center gap-3 p-3.5 rounded-2xl border transition cursor-pointer {{ $initialAction === 'terkirim' ? 'border-[#173628] bg-emerald-50/40 ring-1 ring-[#173628]' : 'border-gray-100 bg-gray-50/80 hover:bg-gray-100/70' }}">
+                                <input type="radio" name="action" value="terkirim" class="sr-only js-action-radio" @checked($initialAction === 'terkirim')>
+                                <span class="js-action-circle w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 {{ $initialAction === 'terkirim' ? 'border-[#173628] bg-[#173628]' : 'border-gray-300 bg-white' }}">
+                                    <span class="js-action-dot w-2 h-2 rounded-full bg-white {{ $initialAction === 'terkirim' ? '' : 'hidden' }}"></span>
                                 </span>
                                 <div class="min-w-0">
                                     <p class="text-xs sm:text-sm font-bold text-gray-900">Terkirim</p>
@@ -370,13 +337,10 @@
                                 </div>
                             </label>
 
-                            <label @click="selectedAction = 'gagal'"
-                                :class="selectedAction === 'gagal' ? 'border-rose-500 bg-rose-50/40 ring-1 ring-rose-500' : 'border-gray-100 bg-gray-50/80 hover:bg-gray-100/70'"
-                                class="flex items-center gap-3 p-3.5 rounded-2xl border transition cursor-pointer">
-                                <input type="radio" name="action" value="gagal" x-model="selectedAction" class="sr-only">
-                                <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0"
-                                    :class="selectedAction === 'gagal' ? 'border-rose-600 bg-rose-600' : 'border-gray-300 bg-white'">
-                                    <span x-show="selectedAction === 'gagal'" class="w-2 h-2 rounded-full bg-white"></span>
+                            <label class="js-action-label flex items-center gap-3 p-3.5 rounded-2xl border transition cursor-pointer {{ $initialAction === 'gagal' ? 'border-rose-500 bg-rose-50/40 ring-1 ring-rose-500' : 'border-gray-100 bg-gray-50/80 hover:bg-gray-100/70' }}" data-danger="1">
+                                <input type="radio" name="action" value="gagal" class="sr-only js-action-radio" @checked($initialAction === 'gagal')>
+                                <span class="js-action-circle w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 {{ $initialAction === 'gagal' ? 'border-rose-600 bg-rose-600' : 'border-gray-300 bg-white' }}">
+                                    <span class="js-action-dot w-2 h-2 rounded-full bg-white {{ $initialAction === 'gagal' ? '' : 'hidden' }}"></span>
                                 </span>
                                 <div class="min-w-0">
                                     <p class="text-xs sm:text-sm font-bold text-gray-900">Gagal Dikirim</p>
@@ -387,11 +351,10 @@
 
                         <!-- 4. Bukti Pengiriman / Catatan -->
                         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-3.5">
-                            <h3 class="text-xs sm:text-sm font-bold text-gray-900"
-                                x-text="selectedAction === 'gagal' ? 'Keterangan Gagal Kirim' : (selectedAction === 'terkirim' ? 'Bukti Pengiriman' : 'Catatan Pengiriman')"></h3>
+                            <h3 id="status-section-heading" class="text-xs sm:text-sm font-bold text-gray-900">{{ $initialHeading }}</h3>
 
                             <!-- Form Khusus Terkirim -->
-                            <div x-show="selectedAction === 'terkirim'" class="space-y-3.5">
+                            <div id="panel-terkirim" class="space-y-3.5 {{ $initialAction === 'terkirim' ? '' : 'hidden' }}">
                                 <div>
                                     <label for="recipient_name" class="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">
                                         DITERIMA OLEH
@@ -413,19 +376,21 @@
                                                 <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
                                                 <circle cx="12" cy="13" r="3"/>
                                             </svg>
-                                            <span class="text-xs font-medium text-gray-700 truncate"
-                                                x-text="selectedFileName || 'Pilih / ambil foto bukti ({{ $selectedDelivery['resi_filename'] }})'"></span>
+                                            <span id="proof-photo-label" class="text-xs font-medium text-gray-700 truncate"
+                                                data-default="Pilih / ambil foto bukti ({{ $selectedDelivery['resi_filename'] }})">
+                                                Pilih / ambil foto bukti ({{ $selectedDelivery['resi_filename'] }})
+                                            </span>
                                         </div>
-                                        <span x-show="selectedFileName" x-cloak
-                                            class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100 shrink-0">
+                                        <span id="proof-badge-attached"
+                                            class="hidden px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100 shrink-0">
                                             TERLAMPIR
                                         </span>
-                                        <span x-show="!selectedFileName"
+                                        <span id="proof-badge-upload"
                                             class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-white text-gray-600 border border-gray-200 shrink-0">
                                             UNGGAH
                                         </span>
                                     </label>
-                                    <input type="file" id="proof_photo" name="proof_photo" accept="image/*" @change="handleFileChange($event)" class="sr-only">
+                                    <input type="file" id="proof_photo" name="proof_photo" accept="image/*" class="sr-only">
                                 </div>
 
                                 @if ($selectedDelivery['requires_cash_collection'])
@@ -449,30 +414,31 @@
                             </div>
 
                             <!-- Form Khusus Gagal -->
-                            <div x-show="selectedAction === 'gagal'" x-cloak class="space-y-3">
+                            <div id="panel-gagal" class="space-y-3 {{ $initialAction === 'gagal' ? '' : 'hidden' }}">
                                 <div class="flex flex-wrap gap-1.5">
-                                    <button type="button" @click="deliveryNotes = 'Penerima tidak ada di rumah'" class="text-[10px] font-semibold px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 cursor-pointer">Penerima tidak ada</button>
-                                    <button type="button" @click="deliveryNotes = 'Alamat tidak ditemukan'" class="text-[10px] font-semibold px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 cursor-pointer">Alamat tidak ditemukan</button>
-                                    <button type="button" @click="deliveryNotes = 'Pelanggan meminta batal'" class="text-[10px] font-semibold px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 cursor-pointer">Dibatalkan pelanggan</button>
+                                    <button type="button" onclick="setFailNote('Penerima tidak ada di rumah')" class="text-[10px] font-semibold px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 cursor-pointer">Penerima tidak ada</button>
+                                    <button type="button" onclick="setFailNote('Alamat tidak ditemukan')" class="text-[10px] font-semibold px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 cursor-pointer">Alamat tidak ditemukan</button>
+                                    <button type="button" onclick="setFailNote('Pelanggan meminta batal')" class="text-[10px] font-semibold px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 cursor-pointer">Dibatalkan pelanggan</button>
                                 </div>
                                 <div>
                                     <label for="gagal_notes" class="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">
                                         ALASAN GAGAL KIRIM
                                     </label>
-                                    <textarea id="gagal_notes" rows="2" x-model="deliveryNotes"
-                                        :name="selectedAction === 'gagal' ? 'delivery_notes' : ''"
+                                    <textarea id="gagal_notes" rows="2"
+                                        @if ($initialAction === 'gagal') name="delivery_notes" @endif
                                         placeholder="Jelaskan kendala pengiriman..."
-                                        class="w-full bg-gray-50 border border-gray-200/80 rounded-xl px-3.5 py-2.5 text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#173628]/10 focus:border-[#173628]"></textarea>
+                                        class="w-full bg-gray-50 border border-gray-200/80 rounded-xl px-3.5 py-2.5 text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#173628]/10 focus:border-[#173628]">{{ old('delivery_notes', '') }}</textarea>
                                 </div>
                             </div>
 
                             <!-- Form Khusus Dalam Perjalanan / Tiba di Lokasi -->
-                            <div x-show="selectedAction === 'diantar' || selectedAction === 'tiba_di_lokasi'" x-cloak class="space-y-2">
+                            <div id="panel-transit" class="space-y-2 {{ in_array($initialAction, ['diantar', 'tiba_di_lokasi'], true) ? '' : 'hidden' }}">
                                 <label for="transit_notes" class="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">
                                     CATATAN PERJALANAN (OPSIONAL)
                                 </label>
-                                <input type="text" id="transit_notes" x-model="deliveryNotes"
-                                    :name="(selectedAction === 'diantar' || selectedAction === 'tiba_di_lokasi') ? 'delivery_notes' : ''"
+                                <input type="text" id="transit_notes"
+                                    value="{{ old('delivery_notes', '') }}"
+                                    @if (in_array($initialAction, ['diantar', 'tiba_di_lokasi'], true)) name="delivery_notes" @endif
                                     placeholder="Contoh: Menuju Jl. Mawar, estimasi 10 menit"
                                     class="w-full bg-gray-50 border border-gray-200/80 rounded-xl px-3.5 py-2.5 text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#173628]/10 focus:border-[#173628]">
                             </div>
@@ -505,7 +471,7 @@
                         @if ($selectedDelivery['proof_photo_url'])
                             <img src="{{ $selectedDelivery['proof_photo_url'] }}" alt="Bukti Pengiriman" class="w-full max-h-48 object-cover rounded-xl border border-gray-100">
                         @endif
-                        <button type="button" @click="showSwitchModal = true"
+                        <button type="button" onclick="openSwitchDeliveryModal()"
                             class="w-full bg-[#173628] hover:bg-[#10271c] text-white font-bold text-xs py-3 rounded-xl transition cursor-pointer">
                             Pilih Pengiriman Lainnya
                         </button>
@@ -514,8 +480,8 @@
             @endif
 
             <!-- Drawer: Ganti Pengiriman -->
-            <div x-show="showSwitchModal" x-cloak class="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true">
-                <div x-show="showSwitchModal" x-transition.opacity @click="showSwitchModal = false" class="fixed inset-0 bg-gray-900/60 backdrop-blur-xs"></div>
+            <div id="switch-delivery-modal" class="fixed inset-0 z-50 overflow-hidden hidden" role="dialog" aria-modal="true">
+                <div onclick="closeSwitchDeliveryModal()" class="fixed inset-0 bg-gray-900/60 backdrop-blur-xs"></div>
 
                 <div class="fixed inset-x-0 bottom-0 max-w-[500px] mx-auto bg-white rounded-t-3xl shadow-2xl max-h-[82vh] flex flex-col overflow-hidden">
                     <div class="px-4 py-3.5 border-b border-gray-100 flex items-center justify-between">
@@ -523,7 +489,7 @@
                             <h3 class="text-sm font-bold text-gray-900">Pilih Pengiriman</h3>
                             <p class="text-[11px] text-gray-400">Pilih resi pengiriman yang ingin diperbarui</p>
                         </div>
-                        <button type="button" @click="showSwitchModal = false" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer">
+                        <button type="button" onclick="closeSwitchDeliveryModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                                 <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                             </svg>
@@ -531,23 +497,32 @@
                     </div>
 
                     <div class="p-4 space-y-3 overflow-y-auto no-scrollbar">
-                        <input type="text" x-model="switchSearch" placeholder="Cari resi atau nama penerima..."
+                        <input type="text" id="switch-delivery-search" placeholder="Cari resi atau nama penerima..."
                             class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-xs text-gray-800 focus:outline-none focus:border-[#173628]">
 
                         <div class="space-y-2">
-                            <template x-for="d in filteredSwitchList" :key="d.id">
-                                <a :href="'{{ route('courier.status.index') }}?delivery=' + d.id"
-                                    class="block p-3.5 rounded-2xl border border-gray-100 hover:border-[#173628]/40 hover:bg-emerald-50/20 transition">
+                            @foreach ($allDeliveries as $d)
+                                @php
+                                    $itemBadgeClasses = match ($d['filter_key']) {
+                                        'diantar' => 'bg-amber-50 text-amber-800 border-amber-200/70',
+                                        'terkirim' => 'bg-emerald-50 text-emerald-700 border-emerald-100',
+                                        'gagal' => 'bg-rose-50 text-rose-700 border-rose-100',
+                                        default => 'bg-gray-100 text-gray-700 border-gray-200',
+                                    };
+                                @endphp
+                                <a href="{{ route('courier.status.index', ['delivery' => $d['id']]) }}"
+                                    class="js-switch-delivery-item block p-3.5 rounded-2xl border border-gray-100 hover:border-[#173628]/40 hover:bg-emerald-50/20 transition"
+                                    data-search="{{ mb_strtolower($d['resi_code'].' '.$d['customer_name'].' '.$d['address']) }}">
                                     <div class="flex items-center justify-between gap-2">
-                                        <span class="text-xs font-bold text-[#173628]" x-text="d.resi_code + ' • ' + d.customer_name"></span>
-                                        <span class="px-2 py-0.5 rounded-full text-[9px] font-bold border"
-                                            :class="badgeClasses(d.filter_key)"
-                                            x-text="d.status_label"></span>
+                                        <span class="text-xs font-bold text-[#173628]">{{ $d['resi_code'] }} &bull; {{ $d['customer_name'] }}</span>
+                                        <span class="px-2 py-0.5 rounded-full text-[9px] font-bold border {{ $itemBadgeClasses }}">
+                                            {{ $d['status_label'] }}
+                                        </span>
                                     </div>
-                                    <p class="text-[11px] text-gray-500 truncate mt-1" x-text="d.address"></p>
+                                    <p class="text-[11px] text-gray-500 truncate mt-1">{{ $d['address'] }}</p>
                                 </a>
-                            </template>
-                            <div x-show="filteredSwitchList.length === 0" class="py-6 text-center text-xs text-gray-400">
+                            @endforeach
+                            <div id="switch-delivery-empty" class="py-6 text-center text-xs text-gray-400 {{ count($allDeliveries) === 0 ? '' : 'hidden' }}">
                                 Tidak ada pengiriman ditemukan.
                             </div>
                         </div>
@@ -555,5 +530,135 @@
                 </div>
             </div>
         </div>
+
+        @push('scripts')
+            <script>
+                function openSwitchDeliveryModal() {
+                    const modal = document.getElementById('switch-delivery-modal');
+                    if (modal) modal.classList.remove('hidden');
+                }
+
+                function closeSwitchDeliveryModal() {
+                    const modal = document.getElementById('switch-delivery-modal');
+                    if (modal) modal.classList.add('hidden');
+                }
+
+                function setFailNote(text) {
+                    const textarea = document.getElementById('gagal_notes');
+                    if (textarea) textarea.value = text;
+                }
+
+                function syncStatusActionPanels(action) {
+                    const heading = document.getElementById('status-section-heading');
+                    const panelTerkirim = document.getElementById('panel-terkirim');
+                    const panelGagal = document.getElementById('panel-gagal');
+                    const panelTransit = document.getElementById('panel-transit');
+                    const gagalNotes = document.getElementById('gagal_notes');
+                    const transitNotes = document.getElementById('transit_notes');
+
+                    if (heading) {
+                        heading.textContent = action === 'gagal'
+                            ? 'Keterangan Gagal Kirim'
+                            : (action === 'terkirim' ? 'Bukti Pengiriman' : 'Catatan Pengiriman');
+                    }
+
+                    if (panelTerkirim) panelTerkirim.classList.toggle('hidden', action !== 'terkirim');
+                    if (panelGagal) panelGagal.classList.toggle('hidden', action !== 'gagal');
+                    if (panelTransit) panelTransit.classList.toggle('hidden', action !== 'diantar' && action !== 'tiba_di_lokasi');
+
+                    if (gagalNotes) {
+                        if (action === 'gagal') {
+                            gagalNotes.setAttribute('name', 'delivery_notes');
+                        } else {
+                            gagalNotes.removeAttribute('name');
+                        }
+                    }
+
+                    if (transitNotes) {
+                        if (action === 'diantar' || action === 'tiba_di_lokasi') {
+                            transitNotes.setAttribute('name', 'delivery_notes');
+                        } else {
+                            transitNotes.removeAttribute('name');
+                        }
+                    }
+
+                    document.querySelectorAll('.js-action-label').forEach((label) => {
+                        const radio = label.querySelector('.js-action-radio');
+                        const circle = label.querySelector('.js-action-circle');
+                        const dot = label.querySelector('.js-action-dot');
+                        const isDanger = label.dataset.danger === '1';
+                        const isChecked = radio ? radio.checked : false;
+
+                        if (isDanger) {
+                            label.className = 'js-action-label flex items-center gap-3 p-3.5 rounded-2xl border transition cursor-pointer ' + (
+                                isChecked ? 'border-rose-500 bg-rose-50/40 ring-1 ring-rose-500' : 'border-gray-100 bg-gray-50/80 hover:bg-gray-100/70'
+                            );
+                            if (circle) {
+                                circle.className = 'js-action-circle w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ' + (
+                                    isChecked ? 'border-rose-600 bg-rose-600' : 'border-gray-300 bg-white'
+                                );
+                            }
+                        } else {
+                            label.className = 'js-action-label flex items-center gap-3 p-3.5 rounded-2xl border transition cursor-pointer ' + (
+                                isChecked ? 'border-[#173628] bg-emerald-50/40 ring-1 ring-[#173628]' : 'border-gray-100 bg-gray-50/80 hover:bg-gray-100/70'
+                            );
+                            if (circle) {
+                                circle.className = 'js-action-circle w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ' + (
+                                    isChecked ? 'border-[#173628] bg-[#173628]' : 'border-gray-300 bg-white'
+                                );
+                            }
+                        }
+
+                        if (dot) {
+                            dot.classList.toggle('hidden', !isChecked);
+                        }
+                    });
+                }
+
+                document.addEventListener('DOMContentLoaded', () => {
+                    document.querySelectorAll('.js-action-radio').forEach((radio) => {
+                        radio.addEventListener('change', () => syncStatusActionPanels(radio.value));
+                    });
+
+                    const proofInput = document.getElementById('proof_photo');
+                    if (proofInput) {
+                        proofInput.addEventListener('change', (event) => {
+                            const file = event.target.files && event.target.files[0];
+                            const label = document.getElementById('proof-photo-label');
+                            const attached = document.getElementById('proof-badge-attached');
+                            const upload = document.getElementById('proof-badge-upload');
+
+                            if (label) {
+                                label.textContent = file ? file.name : (label.dataset.default || '');
+                            }
+                            if (attached) attached.classList.toggle('hidden', !file);
+                            if (upload) upload.classList.toggle('hidden', Boolean(file));
+                        });
+                    }
+
+                    const switchSearch = document.getElementById('switch-delivery-search');
+                    if (switchSearch) {
+                        switchSearch.addEventListener('input', () => {
+                            const q = switchSearch.value.toLowerCase().trim();
+                            let visibleCount = 0;
+                            document.querySelectorAll('.js-switch-delivery-item').forEach((item) => {
+                                const hay = item.dataset.search || '';
+                                const match = !q || hay.includes(q);
+                                item.classList.toggle('hidden', !match);
+                                if (match) visibleCount++;
+                            });
+                            const emptyEl = document.getElementById('switch-delivery-empty');
+                            if (emptyEl) emptyEl.classList.toggle('hidden', visibleCount > 0);
+                        });
+                    }
+
+                    document.addEventListener('keydown', (event) => {
+                        if (event.key === 'Escape') {
+                            closeSwitchDeliveryModal();
+                        }
+                    });
+                });
+            </script>
+        @endpush
     @endif
 </x-app-layout>
