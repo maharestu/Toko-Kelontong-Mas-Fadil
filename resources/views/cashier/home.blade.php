@@ -86,7 +86,7 @@
 
                 @if ($overdueKasbonCount === 0 && $dueTodayKasbonCount === 0 && $lowStockCount === 0)
                     <div class="py-3 text-center text-[11px] text-gray-400">
-                        Semua aman, belum ada pengingat baru.
+                        Belum ada pengingat baru.
                     </div>
                 @endif
             </div>
@@ -172,7 +172,6 @@
                 </div>
                 <div class="min-w-0">
                     <p class="text-sm font-bold leading-tight">Mulai Transaksi Baru</p>
-                    <p class="text-[11px] text-emerald-200/80 mt-0.5">Buka katalog kasir</p>
                 </div>
             </div>
             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white/90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -228,13 +227,6 @@
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-3">
             <div class="flex items-center justify-between">
                 <h3 class="text-xs sm:text-sm font-bold text-gray-900">Transaksi Terbaru</h3>
-                <a href="{{ route('cashier.history') }}" class="text-[11px] font-semibold text-[#173628] hover:text-black flex items-center gap-1 transition">
-                    <span>Lihat Semua</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M5 12h14"/>
-                        <path d="m12 5 7 7-7 7"/>
-                    </svg>
-                </a>
             </div>
 
             <div class="divide-y divide-gray-50 pt-1">

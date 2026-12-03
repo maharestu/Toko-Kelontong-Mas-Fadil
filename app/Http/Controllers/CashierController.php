@@ -323,7 +323,7 @@ class CashierController extends Controller
             ->withQueryString()
             ->through(fn (Sale $sale): array => $sale->toSummaryPayload());
 
-        return view('cashier.history', [
+        return view('history.index', [
             'transactions' => $transactions,
             'todayCount' => $todayCount,
             'todayTotal' => $todayTotal,

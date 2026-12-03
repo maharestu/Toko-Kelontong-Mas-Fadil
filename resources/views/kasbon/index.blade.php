@@ -4,8 +4,7 @@
         <!-- 1. Header Kasbon -->
         <div class="flex items-start justify-between gap-3 pt-0.5">
             <div class="min-w-0">
-                <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">Kasbon</h1>
-                <p class="text-xs text-gray-500 font-medium mt-0.5">Catatan utang pelanggan</p>
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900"> Kelola Kasbon</h1>
             </div>
             <button
                 type="button"

@@ -301,6 +301,7 @@ class CashierTest extends TestCase
         $response = $this->actingAs($kasirA)->get(route('cashier.history'));
 
         $response->assertOk();
+        $response->assertViewIs('history.index');
         $response->assertSee('Riwayat Nota');
         $response->assertSee('Pembeli Kasir A');
         $response->assertDontSee('Pembeli Kasir B');
@@ -360,6 +361,7 @@ class CashierTest extends TestCase
         $response = $this->actingAs($kasir)->get(route('cashier.history'));
 
         $response->assertOk();
+        $response->assertViewIs('history.index');
         $response->assertSee('id="receipt-print-root"', false);
         $response->assertSee('data-receipt-printable', false);
         $response->assertSee('data-receipt-scroll', false);
