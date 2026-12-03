@@ -1,7 +1,7 @@
 <x-app-layout :title="'Kasir - '.config('app.name')" active="kasir">
-    <div class="min-h-full flex flex-col justify-between">
+    <div class="min-h-full">
         <!-- Konten Utama Halaman Kasir -->
-        <div class="p-4 sm:p-5 space-y-3.5">
+        <div class="px-4 pt-4 sm:px-5 sm:pt-5 {{ $totalItemCount > 0 ? 'pb-20' : 'pb-4 sm:pb-5' }} space-y-3.5">
 
             <!-- 1. Header Judul & Status Kasir -->
             <div class="flex items-center justify-between pt-0.5">
@@ -230,37 +230,39 @@
             @endif
         </div>
 
-        <!-- 6. Floating Cart Bar (Sticky di atas Bottom Navigation) -->
+        <!-- 6. Floating Cart Bar (Fixed di atas Bottom Navigation) -->
         @if ($totalItemCount > 0)
-            <div class="sticky bottom-16 sm:bottom-18 z-30 px-3.5 pb-2 pt-1">
-                <div class="bg-[#173628] text-white rounded-2xl p-3 sm:p-3.5 shadow-[0_8px_25px_-5px_rgba(23,54,40,0.6)] border border-emerald-950/40 flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="relative w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0 border border-white/10">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="8" cy="21" r="1"/>
-                                <circle cx="19" cy="21" r="1"/>
-                                <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+            <div class="fixed bottom-16 left-0 right-0 z-30 pointer-events-none">
+                <div class="max-w-[500px] mx-auto px-3.5 pb-2 pt-1">
+                    <div class="pointer-events-auto bg-[#173628] text-white rounded-2xl p-3 sm:p-3.5 shadow-[0_8px_25px_-5px_rgba(23,54,40,0.6)] border border-emerald-950/40 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="relative w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0 border border-white/10">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="8" cy="21" r="1"/>
+                                    <circle cx="19" cy="21" r="1"/>
+                                    <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                                </svg>
+                                <span class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-amber-500 text-white font-black text-[10px] flex items-center justify-center ring-2 ring-[#173628] shadow-xs tabular-nums">
+                                    {{ $totalItemCount }}
+                                </span>
+                            </div>
+
+                            <div class="min-w-0">
+                                <p class="text-[10px] sm:text-[11px] text-emerald-200/90 font-medium truncate">Total:</p>
+                                <p class="text-base sm:text-lg font-black tracking-tight text-white leading-tight tabular-nums">Rp {{ number_format($totalCartPrice, 0, ',', '.') }}</p>
+                            </div>
+                        </div>
+
+                        <a
+                            href="{{ route('cashier.cart') }}"
+                            class="bg-white hover:bg-gray-100 active:scale-95 text-[#173628] text-xs font-bold px-4 py-2.5 rounded-xl inline-flex items-center gap-1.5 shadow-sm transition-all shrink-0 cursor-pointer"
+                        >
+                            <span>Keranjang</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                             </svg>
-                            <span class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-amber-500 text-white font-black text-[10px] flex items-center justify-center ring-2 ring-[#173628] shadow-xs tabular-nums">
-                                {{ $totalItemCount }}
-                            </span>
-                        </div>
-
-                        <div class="min-w-0">
-                            <p class="text-[10px] sm:text-[11px] text-emerald-200/90 font-medium truncate">Total:</p>
-                            <p class="text-base sm:text-lg font-black tracking-tight text-white leading-tight tabular-nums">Rp {{ number_format($totalCartPrice, 0, ',', '.') }}</p>
-                        </div>
+                        </a>
                     </div>
-
-                    <a
-                        href="{{ route('cashier.cart') }}"
-                        class="bg-white hover:bg-gray-100 active:scale-95 text-[#173628] text-xs font-bold px-4 py-2.5 rounded-xl inline-flex items-center gap-1.5 shadow-sm transition-all shrink-0 cursor-pointer"
-                    >
-                        <span>Keranjang</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                        </svg>
-                    </a>
                 </div>
             </div>
         @endif

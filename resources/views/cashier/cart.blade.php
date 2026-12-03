@@ -69,11 +69,6 @@
             <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-2.5">
                 <div class="flex items-center justify-between">
                     <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">PELANGGAN</span>
-                    @if ($orderType === 'delivery')
-                        <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                            ANTAR / TITIP
-                        </span>
-                    @endif
                 </div>
 
                 <div class="flex items-center justify-between gap-3">
@@ -83,7 +78,6 @@
                         </div>
                         <div class="min-w-0">
                             <p class="text-sm font-bold text-gray-900 truncate">{{ $customerDisplayTitle }}</p>
-                            <p class="text-[11px] text-gray-500 truncate">{{ $customerDisplaySubtitle }}</p>
                         </div>
                     </div>
 
@@ -249,8 +243,7 @@
             <div class="fixed inset-x-0 bottom-0 max-w-[500px] mx-auto bg-white rounded-t-3xl shadow-2xl max-h-[88vh] flex flex-col overflow-hidden">
                 <div class="px-4 py-3.5 border-b border-gray-100 flex items-center justify-between">
                     <div>
-                        <h3 class="text-sm font-bold text-gray-900">Pelanggan &amp; Layanan</h3>
-                        <p class="text-[11px] text-gray-400">Pilih pelanggan dan jenis pengambilan pesanan</p>
+                        <h3 class="text-sm font-bold text-gray-900">Pelanggan</h3>
                     </div>
                     <button type="button" onclick="closeCartDrawer('customer-drawer')" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -260,77 +253,11 @@
                 </div>
 
                 <div class="p-4 overflow-y-auto no-scrollbar space-y-4">
-                    <!-- Tipe Pesanan -->
-                    <form method="POST" action="{{ route('cashier.cart.preferences') }}" class="space-y-1.5">
-                        @csrf
-                        <input type="hidden" name="keep_drawer_open" value="1">
-                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">TIPE PESANAN</span>
-                        <div class="grid grid-cols-2 gap-2">
-                            <label class="cursor-pointer">
-                                <input type="radio" name="order_type" value="direct" class="sr-only js-order-type-radio" @checked($orderType === 'direct')>
-                                <div class="js-order-type-pill p-2.5 rounded-xl border text-xs font-bold text-center transition {{ $orderType === 'direct' ? 'bg-[#173628] text-white border-[#173628]' : 'bg-white text-gray-700 border-gray-200' }}">
-                                    Langsung di Toko
-                                </div>
-                            </label>
-                            <label class="cursor-pointer">
-                                <input type="radio" name="order_type" value="delivery" class="sr-only js-order-type-radio" @checked($orderType === 'delivery')>
-                                <div class="js-order-type-pill p-2.5 rounded-xl border text-xs font-bold text-center transition {{ $orderType === 'delivery' ? 'bg-[#173628] text-white border-[#173628]' : 'bg-white text-gray-700 border-gray-200' }}">
-                                    Antar / Titip
-                                </div>
-                            </label>
-                        </div>
-                        <div id="delivery-address-wrapper" class="pt-1 space-y-2 {{ $orderType === 'delivery' ? '' : 'hidden' }}">
-                            <input type="text" name="delivery_address" value="{{ $cartState['delivery_address'] }}" placeholder="Alamat pengantaran..."
-                                class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-900 focus:outline-none focus:border-[#173628]">
-                        </div>
-                        <button type="submit" class="w-full py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold rounded-xl transition cursor-pointer">
-                            Simpan Tipe Pesanan
-                        </button>
-                    </form>
-
-                    <!-- Pelanggan Umum (Walk-in) -->
-                    <form method="POST" action="{{ route('cashier.cart.preferences') }}" class="space-y-2">
-                        @csrf
-                        <input type="hidden" name="customer_type" value="umum">
-                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">PEMBELI UMUM</span>
-                        <div class="p-3 rounded-2xl border transition {{ $customerType === 'umum' ? 'border-[#173628] bg-emerald-50/40' : 'border-gray-200 bg-white' }}">
-                            <div class="flex items-center justify-between gap-2 mb-2">
-                                <span class="text-xs font-bold text-gray-900">Pelanggan Umum (Walk-in)</span>
-                                <button type="submit"
-                                    class="text-[11px] font-bold px-2.5 py-1 rounded-lg cursor-pointer {{ $customerType === 'umum' ? 'bg-[#173628] text-white' : 'bg-gray-100 text-gray-700' }}">
-                                    {{ $customerType === 'umum' ? 'Dipilih' : 'Pilih' }}
-                                </button>
-                            </div>
-                            <input type="text" name="customer_name" value="{{ $customerType === 'umum' ? $cartState['customer_name'] : '' }}"
-                                placeholder="Nama pembeli opsional (misal: Mas Joko)"
-                                class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-900 focus:outline-none focus:border-[#173628]">
-                        </div>
-                    </form>
-
                     <!-- Pelanggan Terdaftar -->
                     <div class="space-y-2">
                         <div class="flex items-center justify-between">
                             <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">PELANGGAN TERDAFTAR</span>
-                            <button type="button" id="toggle-quick-add-btn" onclick="toggleQuickAddForm()" class="text-xs font-bold text-[#173628] hover:underline cursor-pointer">
-                                {{ $openQuickAdd ? 'Batal' : '+ Pelanggan Baru' }}
-                            </button>
                         </div>
-
-                        <!-- Quick Add Form -->
-                        <form id="quick-add-customer-form" method="POST" action="{{ route('cashier.cart.quick-customer') }}"
-                            class="p-3 rounded-2xl bg-gray-50 border border-gray-200 space-y-2 {{ $openQuickAdd ? '' : 'hidden' }}">
-                            @csrf
-                            @if ($errors->any() && $openQuickAdd)
-                                <p class="text-[11px] text-rose-600 font-semibold">{{ $errors->first() }}</p>
-                            @endif
-                            <input type="text" name="name" value="{{ old('name') }}" required placeholder="Nama pelanggan *" class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs">
-                            <input type="text" name="phone" value="{{ old('phone') }}" placeholder="No. HP (opsional, maks 13 digit)" maxlength="13" class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs">
-                            <input type="text" name="address" value="{{ old('address') }}" placeholder="Alamat (opsional)" class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs">
-                            <button type="submit"
-                                class="w-full py-2 bg-[#173628] text-white text-xs font-bold rounded-xl cursor-pointer">
-                                Simpan &amp; Pilih Pelanggan
-                            </button>
-                        </form>
 
                         <input type="text" id="customer-drawer-search" placeholder="Cari nama atau no. HP..."
                             class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-800 focus:outline-none focus:border-[#173628]">
