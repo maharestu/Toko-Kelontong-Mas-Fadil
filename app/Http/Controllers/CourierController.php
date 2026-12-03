@@ -190,7 +190,7 @@ class CourierController extends Controller
 
         $shortName = $this->extractShortName($user->name);
 
-        return view('courier.deliveries', [
+        return view('deliveries.index', [
             'user' => $user,
             'shortName' => $shortName,
             'deliveries' => $filteredDeliveries->values(),
@@ -273,7 +273,7 @@ class CourierController extends Controller
 
         $receipt = session('updated_delivery_receipt');
 
-        return view('courier.status', [
+        return view('status.index', [
             'user' => $user,
             'selectedDelivery' => $selectedModel ? $this->mapDeliveryPayload($selectedModel) : null,
             'allDeliveries' => $allDeliveries->map(fn (Delivery $d): array => $this->mapDeliveryPayload($d))->values()->all(),

@@ -440,6 +440,88 @@ class CourierWorkflowTest extends TestCase
         );
     }
 
+    public function test_courier_deliveries_page_renders_deliveries_view_with_detail_drawer(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 3, 10, 0, 0));
+        $kasir = User::factory()->create(['role' => UserRole::Kasir]);
+        $kurir = User::factory()->create(['role' => UserRole::Kurir, 'name' => 'Rudi Hartono']);
+        $delivery = $this->createDeliveryOrder($kasir, $kurir, 'Bu Siti', 'Jl. Mawar No. 12', DeliveryStatus::Diantar);
+
+        $response = $this->actingAs($kurir)->get(route('courier.deliveries.index'));
+
+        $response->assertOk();
+        $response->assertViewIs('deliveries.index');
+        $response->assertSee('Daftar Pengiriman');
+        $response->assertSee('id="delivery-detail-drawer-'.$delivery->id.'"', false);
+        $response->assertSee('Detail '.$delivery->resiCode());
+        $response->assertSee(route('courier.status.index', ['delivery' => $delivery->id]), false);
+    }
+
+    public function test_courier_status_page_renders_empty_state_from_status_view(): void
+    {
+        $kurir = User::factory()->create(['role' => UserRole::Kurir, 'name' => 'Rudi Hartono']);
+
+        $response = $this->actingAs($kurir)->get(route('courier.status.index'));
+
+        $response->assertOk();
+        $response->assertViewIs('status.index');
+        $response->assertSee('Belum Ada Pengiriman Ditugaskan');
+        $response->assertSee('id="switch-delivery-modal"', false);
+    }
+
+    public function test_courier_status_page_renders_form_and_switch_modal_from_status_view(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 3, 10, 0, 0));
+        $kasir = User::factory()->create(['role' => UserRole::Kasir]);
+        $kurir = User::factory()->create(['role' => UserRole::Kurir, 'name' => 'Rudi Hartono']);
+        $delivery = $this->createDeliveryOrder($kasir, $kurir, 'Bu Siti', 'Jl. Mawar No. 12', DeliveryStatus::Diantar);
+
+        $response = $this->actingAs($kurir)->get(route('courier.status.index', ['delivery' => $delivery->id]));
+
+        $response->assertOk();
+        $response->assertViewIs('status.index');
+        $response->assertSee('Perbarui Status Pengiriman');
+        $response->assertSee('Pilih Status Baru');
+        $response->assertSee('Simpan Status');
+        $response->assertSee('id="switch-delivery-modal"', false);
+        $response->assertSee($delivery->resiCode());
+    }
+
+    public function test_courier_status_page_renders_receipt_confirmation_from_status_partial(): void
+    {
+        $kurir = User::factory()->create(['role' => UserRole::Kurir, 'name' => 'Rudi Hartono']);
+
+        $response = $this->actingAs($kurir)
+            ->withSession([
+                'updated_delivery_receipt' => [
+                    'delivery_id' => 1,
+                    'resi_code' => '#KRM-0001',
+                    'action' => 'terkirim',
+                    'headline' => 'Pengiriman Terkirim',
+                    'status_label' => 'TERKIRIM',
+                    'status_value' => 'selesai',
+                    'time_label' => '3 Des 2026, 10:00 WIB',
+                    'courier_name' => 'Rudi Hartono',
+                    'recipient_name' => 'Bu Siti',
+                    'address' => 'Jl. Mawar No. 12',
+                    'has_photo' => false,
+                    'photo_url' => null,
+                    'notes' => null,
+                    'cash_received' => 182000.0,
+                    'payment_status_label' => 'Sudah Lunas',
+                    'total_amount' => 182000.0,
+                ],
+            ])
+            ->get(route('courier.status.index'));
+
+        $response->assertOk();
+        $response->assertViewIs('status.index');
+        $response->assertSee('Status Diperbarui');
+        $response->assertSee('Pengiriman Terkirim');
+        $response->assertSee('Ringkasan Setoran Hari Ini');
+        $response->assertSee('Kembali ke Daftar Pengiriman');
+    }
+
     private function createHtmlXpath(string $html): \DOMXPath
     {
         $dom = new \DOMDocument;
