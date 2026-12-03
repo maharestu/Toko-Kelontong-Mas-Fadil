@@ -186,6 +186,49 @@ class CashierTest extends TestCase
         $response->assertSee('Bu Siti');
     }
 
+    public function test_cart_page_renders_customer_and_payment_drawers_from_cart_views(): void
+    {
+        $kasir = User::factory()->create(['role' => UserRole::Kasir]);
+        $customer = Customer::create(['name' => 'Pak Joko', 'phone' => '081234567891']);
+        $category = Category::create(['name' => 'Minuman']);
+        $product = Product::create([
+            'category_id' => $category->id,
+            'name' => 'Air Mineral 600ml',
+            'unit' => 'btl',
+            'stock' => 20,
+            'current_purchase_price' => 2000,
+            'current_selling_price' => 3500,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($kasir)->post(route('cashier.cart.add', $product), ['redirect_to' => 'cart']);
+        $this->actingAs($kasir)->post(route('cashier.cart.preferences'), [
+            'customer_type' => 'registered',
+            'customer_id' => $customer->id,
+            'payment_mode' => 'nontunai',
+        ]);
+
+        $nonTunaiResponse = $this->actingAs($kasir)->get(route('cashier.cart'));
+
+        $nonTunaiResponse->assertOk();
+        $nonTunaiResponse->assertViewIs('cart.index');
+        $nonTunaiResponse->assertSee('id="customer-drawer"', false);
+        $nonTunaiResponse->assertSee('id="payment-drawer"', false);
+        $nonTunaiResponse->assertSee('METODE PEMBAYARAN NON-TUNAI');
+        $nonTunaiResponse->assertSee('Transfer Bank');
+
+        $this->actingAs($kasir)->post(route('cashier.cart.preferences'), [
+            'payment_mode' => 'kasbon',
+        ]);
+
+        $kasbonResponse = $this->actingAs($kasir)->get(route('cashier.cart'));
+
+        $kasbonResponse->assertOk();
+        $kasbonResponse->assertViewIs('cart.index');
+        $kasbonResponse->assertSee('Jatuh Tempo Kasbon');
+        $kasbonResponse->assertSee('Catat Sebagai Kasbon');
+    }
+
     public function test_checkout_from_cart_redirects_to_cart_and_creates_delivery_record(): void
     {
         $user = User::factory()->create(['role' => UserRole::Kasir]);

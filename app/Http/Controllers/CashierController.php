@@ -159,7 +159,7 @@ class CashierController extends Controller
         $nextSaleId = ((int) (Sale::max('id') ?? 0)) + 1;
         $nextNotaCode = '#KSR-'.str_pad((string) $nextSaleId, 4, '0', STR_PAD_LEFT);
 
-        return view('cashier.cart', [
+        return view('cart.index', [
             'cartItems' => $cartSummary['cartItems'],
             'totalItemCount' => $cartSummary['totalItemCount'],
             'totalUniqueCount' => $cartSummary['totalUniqueCount'],

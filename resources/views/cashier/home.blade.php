@@ -14,11 +14,8 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
                         <h2 class="text-sm font-bold text-gray-900 leading-tight truncate">{{ config('app.name') }}</h2>
-                        <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100 uppercase tracking-wider shrink-0">
-                            BUKA
-                        </span>
                     </div>
-                    <p class="text-[11px] text-gray-400 font-normal truncate">Kasir &bull; {{ $shiftName }}</p>
+                    <p class="text-[11px] text-gray-400 font-normal truncate">Kasir</p>
                 </div>
             </div>
 
@@ -137,9 +134,6 @@
                 <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
                     PENJUALAN SAYA HARI INI
                 </span>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100 shrink-0">
-                    HANYA TRANSAKSI ANDA
-                </span>
             </div>
 
             <div>
@@ -233,7 +227,7 @@
         <!-- 6. Card: Transaksi Terkini -->
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-3">
             <div class="flex items-center justify-between">
-                <h3 class="text-xs sm:text-sm font-bold text-gray-900">Transaksi Terkini</h3>
+                <h3 class="text-xs sm:text-sm font-bold text-gray-900">Transaksi Terbaru</h3>
                 <a href="{{ route('cashier.history') }}" class="text-[11px] font-semibold text-[#173628] hover:text-black flex items-center gap-1 transition">
                     <span>Lihat Semua</span>
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
