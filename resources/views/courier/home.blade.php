@@ -14,9 +14,6 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
                         <h2 class="text-sm font-bold text-gray-900 leading-tight truncate">{{ config('app.name') }}</h2>
-                        <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100 uppercase tracking-wider shrink-0">
-                            BERTUGAS
-                        </span>
                     </div>
                     <p class="text-[11px] text-gray-400 font-normal truncate">Kurir &bull; {{ $user->name }}</p>
                 </div>
@@ -138,7 +135,7 @@
 
         <!-- 2. Tanggal & Nama Kurir -->
         <div class="text-[11px] text-gray-500 px-0.5">
-            <span>{{ $currentDateFormatted }} &bull; <span class="font-semibold text-gray-800">{{ $user->name }}</span></span>
+            <span>{{ $currentDateFormatted }}</span>
         </div>
 
         <!-- 3. Hero Card: Pengiriman Saya Hari Ini -->
@@ -146,9 +143,6 @@
             <div class="flex items-center justify-between gap-2">
                 <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
                     PENGIRIMAN SAYA HARI INI
-                </span>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100 shrink-0">
-                    HANYA TUGAS ANDA
                 </span>
             </div>
 
@@ -181,33 +175,8 @@
             </div>
         </div>
 
-        <!-- 4. CTA Utama: Lanjutkan Pengiriman -->
-        @if ($primaryDelivery)
-            <a href="{{ route('courier.status.index', ['delivery' => $primaryDelivery['id']]) }}"
-                class="bg-[#173628] hover:bg-[#10271c] active:scale-[0.99] text-white rounded-2xl p-4 shadow-[0_6px_20px_-6px_rgba(23,54,40,0.45)] flex items-center justify-between gap-3 transition-all">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center shrink-0">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
-                            <path d="M15 18H9"/>
-                            <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>
-                            <circle cx="17" cy="18" r="2"/>
-                            <circle cx="7" cy="18" r="2"/>
-                        </svg>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-sm font-bold leading-tight">Lanjutkan Pengiriman</p>
-                        <p class="text-[11px] text-emerald-200/80 mt-0.5 truncate">
-                            {{ $primaryDelivery['resi_code'] }} &bull; {{ $primaryDelivery['customer_name'] }} &bull; {{ $primaryDelivery['address'] }}
-                        </p>
-                    </div>
-                </div>
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white/90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M5 12h14"/>
-                    <path d="m12 5 7 7-7 7"/>
-                </svg>
-            </a>
-        @else
+        <!-- 4. CTA Utama: Lihat Daftar Pengiriman & Perbarui Status Pengiriman -->
+        <div class="space-y-2.5">
             <a href="{{ route('courier.deliveries.index') }}"
                 class="bg-[#173628] hover:bg-[#10271c] active:scale-[0.99] text-white rounded-2xl p-4 shadow-[0_6px_20px_-6px_rgba(23,54,40,0.45)] flex items-center justify-between gap-3 transition-all">
                 <div class="flex items-center gap-3 min-w-0">
@@ -222,9 +191,6 @@
                     </div>
                     <div class="min-w-0">
                         <p class="text-sm font-bold leading-tight">Lihat Daftar Pengiriman</p>
-                        <p class="text-[11px] text-emerald-200/80 mt-0.5 truncate">
-                            {{ $unassignedCount > 0 ? $unassignedCount.' pengiriman baru tersedia untuk diambil' : 'Tidak ada pengiriman aktif saat ini' }}
-                        </p>
                     </div>
                 </div>
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white/90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -232,12 +198,36 @@
                     <path d="m12 5 7 7-7 7"/>
                 </svg>
             </a>
-        @endif
 
-        <!-- 5. Ringkasan Status (3 Kolom) -->
+            <a href="{{ route('courier.status.index', $primaryDelivery ? ['delivery' => $primaryDelivery['id']] : []) }}"
+                class="bg-white hover:bg-gray-50 active:scale-[0.99] text-gray-900 rounded-2xl p-4 border border-gray-200/80 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] flex items-center justify-between gap-3 transition-all">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-[#173628] border border-emerald-100 flex items-center justify-center shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
+                            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                            <path d="m9 14 2 2 4-4"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-sm font-bold leading-tight text-gray-900">Perbarui Status Pengiriman</p>
+                        @if ($primaryDelivery)
+                            <p class="text-[11px] text-gray-500 mt-0.5 truncate">
+                                {{ $primaryDelivery['resi_code'] }} &bull; {{ $primaryDelivery['customer_name'] }} &bull; {{ $primaryDelivery['address'] }}
+                            </p>
+                        @endif
+                    </div>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"/>
+                    <path d="m12 5 7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+
+        <!-- 5. Ringkasan Status (Info Saja, 3 Kolom) -->
         <div class="grid grid-cols-3 gap-2.5">
-            <a href="{{ route('courier.deliveries.index', ['status' => 'disiapkan']) }}"
-                class="bg-white rounded-2xl p-3 border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] flex flex-col items-center justify-center gap-1.5 hover:bg-gray-50 active:scale-95 transition-all text-center">
+            <div class="bg-white rounded-2xl p-3 border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] flex flex-col items-center justify-center gap-1.5 text-center">
                 <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-700">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="m21.12 6.4-6-3.4a2 2 0 0 0-2 0l-6 3.4a2 2 0 0 0-1 1.7v6.8a2 2 0 0 0 1 1.7l6 3.4a2 2 0 0 0 2 0l6-3.4a2 2 0 0 0 1-1.7V8.1a2 2 0 0 0-1-1.7z"/>
@@ -247,10 +237,9 @@
                 </div>
                 <span class="text-base font-extrabold text-gray-900 leading-none tabular-nums">{{ $disiapkanCount }}</span>
                 <span class="text-[11px] font-semibold text-gray-600 leading-tight">Disiapkan</span>
-            </a>
+            </div>
 
-            <a href="{{ route('courier.deliveries.index', ['status' => 'diantar']) }}"
-                class="bg-white rounded-2xl p-3 border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] flex flex-col items-center justify-center gap-1.5 hover:bg-gray-50 active:scale-95 transition-all text-center">
+            <div class="bg-white rounded-2xl p-3 border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] flex flex-col items-center justify-center gap-1.5 text-center">
                 <div class="w-8 h-8 rounded-full bg-amber-50 text-amber-800 flex items-center justify-center">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
@@ -262,10 +251,9 @@
                 </div>
                 <span class="text-base font-extrabold text-gray-900 leading-none tabular-nums">{{ $diantarCount }}</span>
                 <span class="text-[11px] font-semibold text-gray-600 leading-tight">Diantar</span>
-            </a>
+            </div>
 
-            <a href="{{ route('courier.deliveries.index', ['status' => 'terkirim']) }}"
-                class="bg-white rounded-2xl p-3 border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] flex flex-col items-center justify-center gap-1.5 hover:bg-gray-50 active:scale-95 transition-all text-center">
+            <div class="bg-white rounded-2xl p-3 border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] flex flex-col items-center justify-center gap-1.5 text-center">
                 <div class="w-8 h-8 rounded-full bg-emerald-50 text-[#173628] flex items-center justify-center">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="20 6 9 17 4 12"/>
@@ -273,20 +261,13 @@
                 </div>
                 <span class="text-base font-extrabold text-gray-900 leading-none tabular-nums">{{ $terkirimCount }}</span>
                 <span class="text-[11px] font-semibold text-gray-600 leading-tight">Terkirim</span>
-            </a>
+            </div>
         </div>
 
         <!-- 6. Card: Antrean Pengiriman -->
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-3">
             <div class="flex items-center justify-between">
                 <h3 class="text-xs sm:text-sm font-bold text-gray-900">Antrean Pengiriman</h3>
-                <a href="{{ route('courier.deliveries.index') }}" class="text-[11px] font-semibold text-[#173628] hover:text-black flex items-center gap-1 transition">
-                    <span>Lihat Semua</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M5 12h14"/>
-                        <path d="m12 5 7 7-7 7"/>
-                    </svg>
-                </a>
             </div>
 
             <div class="divide-y divide-gray-50 pt-1">
@@ -318,7 +299,6 @@
                 @empty
                     <div class="py-6 text-center space-y-1.5">
                         <p class="text-xs font-semibold text-gray-600">Belum ada antrean pengiriman</p>
-                        <p class="text-[11px] text-gray-400">Tugas pengiriman yang ditugaskan kepada Anda akan muncul di sini.</p>
                     </div>
                 @endforelse
             </div>

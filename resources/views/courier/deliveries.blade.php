@@ -9,58 +9,12 @@
     @endphp
 
     <div class="p-4 sm:p-5 space-y-4">
-
-        <!-- 1. Sesi & Role Header -->
-        <div class="flex items-center justify-between gap-2 pt-0.5">
-            <div class="inline-flex items-center gap-2 bg-white border border-gray-200/80 rounded-full px-3 py-1.5 text-[11px] shadow-xs min-w-0">
-                <span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
-                <span class="text-gray-500 truncate">
-                    Sesi: <span class="font-bold text-gray-900">{{ $shortName }}</span> <span class="text-gray-400">(Hanya tugas Anda)</span>
-                </span>
-            </div>
-
-            <div class="inline-flex items-center gap-1.5 bg-white border border-gray-200/80 rounded-full px-3 py-1.5 text-[11px] font-bold text-gray-800 shadow-xs shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-[#173628]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
-                    <path d="M15 18H9"/>
-                    <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>
-                    <circle cx="17" cy="18" r="2"/>
-                    <circle cx="7" cy="18" r="2"/>
-                </svg>
-                <span>Role Kurir</span>
-            </div>
-        </div>
-
-        <!-- Order Baru Belum Diambil (jika kasir membuat order antar tanpa kurir) -->
-        @if ($unassignedDeliveries->isNotEmpty())
-            <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-3.5 space-y-2.5">
-                <div class="flex items-center justify-between">
-                    <span class="text-[10px] font-bold text-emerald-900 uppercase tracking-wider">
-                        ORDER ANTAR BARU ({{ $unassignedDeliveries->count() }})
-                    </span>
-                    <span class="text-[10px] font-semibold text-emerald-700">Siap diambil</span>
-                </div>
-                <div class="space-y-2">
-                    @foreach ($unassignedDeliveries as $unassigned)
-                        <div class="bg-white rounded-xl p-3 border border-emerald-100 flex items-center justify-between gap-2.5">
-                            <div class="min-w-0">
-                                <p class="text-xs font-bold text-gray-900 truncate">
-                                    {{ $unassigned['resi_code'] }} &bull; {{ $unassigned['customer_name'] }}
-                                </p>
-                                <p class="text-[11px] text-gray-500 truncate mt-0.5">{{ $unassigned['address'] }}</p>
-                            </div>
-                            <form method="POST" action="{{ route('courier.deliveries.claim', $unassigned['id']) }}" class="shrink-0">
-                                @csrf
-                                <button type="submit"
-                                    class="bg-[#173628] hover:bg-[#10271c] active:scale-95 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl transition cursor-pointer">
-                                    Ambil Tugas
-                                </button>
-                            </form>
-                        </div>
-                    @endforeach
+        <!-- 1. Header Judul & Status Kurir -->
+            <div class="flex items-center justify-between pt-0.5">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight text-gray-900">Daftar Pengiriman</h1>
                 </div>
             </div>
-        @endif
 
         <!-- 2. Search Bar -->
         <form action="{{ route('courier.deliveries.index') }}" method="GET" class="relative">
@@ -87,33 +41,6 @@
             @endif
         </form>
 
-        <!-- 3. Filter Chips -->
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-            @php
-                $deliveryFilters = [
-                    'all' => "Semua ({$counts['all']})",
-                    'disiapkan' => "Disiapkan ({$counts['disiapkan']})",
-                    'diantar' => "Diantar ({$counts['diantar']})",
-                    'terkirim' => "Terkirim ({$counts['terkirim']})",
-                    'gagal' => "Gagal ({$counts['gagal']})",
-                ];
-            @endphp
-            @foreach ($deliveryFilters as $key => $label)
-                @php
-                    $isActive = $filter === $key;
-                    $params = array_filter([
-                        'status' => $key !== 'all' ? $key : null,
-                        'search' => $search !== '' ? $search : null,
-                        'sort' => $sortBy !== 'nearest' ? $sortBy : null,
-                    ]);
-                @endphp
-                <a href="{{ route('courier.deliveries.index', $params) }}"
-                    class="text-xs px-3.5 py-2 rounded-xl shrink-0 transition cursor-pointer {{ $isActive ? 'bg-[#173628] text-white shadow-xs font-semibold' : 'bg-white border border-gray-200/70 text-gray-600 hover:bg-gray-50 font-medium' }}">
-                    {{ $label }}
-                </a>
-            @endforeach
-        </div>
-
         <!-- 4. Subheader & Sort -->
         @php
             $sortParams = array_filter([
@@ -126,9 +53,6 @@
             <span>
                 Menampilkan <span class="font-bold text-gray-800">{{ $deliveries->count() }}</span> dari {{ $counts['all'] }} pengiriman
             </span>
-            <a href="{{ route('courier.deliveries.index', $sortParams) }}" class="font-semibold text-gray-500 hover:text-gray-900 cursor-pointer">
-                Urutan: <span class="text-gray-800">{{ $sortLabel }}</span>
-            </a>
         </div>
 
         <!-- 5. Daftar Kartu Pengiriman -->

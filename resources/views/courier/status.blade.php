@@ -180,12 +180,7 @@
             <!-- Header -->
             <div class="flex items-center justify-between gap-3 pt-0.5">
                 <div class="flex items-center gap-2 min-w-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-[#173628] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
-                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
-                        <path d="m9 14 2 2 4-4"/>
-                    </svg>
-                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-gray-900 truncate">Perbarui Status</h1>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-gray-900 truncate">Perbarui Status Pengiriman</h1>
                 </div>
 
                 @if ($selectedDelivery)
@@ -487,7 +482,6 @@
                     <div class="px-4 py-3.5 border-b border-gray-100 flex items-center justify-between">
                         <div>
                             <h3 class="text-sm font-bold text-gray-900">Pilih Pengiriman</h3>
-                            <p class="text-[11px] text-gray-400">Pilih resi pengiriman yang ingin diperbarui</p>
                         </div>
                         <button type="button" onclick="closeSwitchDeliveryModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">

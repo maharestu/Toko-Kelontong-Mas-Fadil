@@ -387,4 +387,66 @@ class CourierWorkflowTest extends TestCase
             'status' => DeliveryStatus::Diantar->value,
         ]);
     }
+
+    public function test_courier_home_displays_info_only_status_cards_and_both_ctas_when_no_active_delivery(): void
+    {
+        $kurir = User::factory()->create(['role' => UserRole::Kurir, 'name' => 'Budi Santoso']);
+
+        $response = $this->actingAs($kurir)->get(route('dashboard'));
+
+        $response->assertOk();
+        $response->assertSee('Lihat Daftar Pengiriman');
+        $response->assertSee('Perbarui Status Pengiriman');
+        $response->assertDontSee('Lanjutkan Pengiriman');
+
+        $xpath = $this->createHtmlXpath($response->getContent());
+        $this->assertSame(0, $xpath->query('//main//div[contains(@class,"grid-cols-3")]//a')->length);
+        $this->assertSame(3, $xpath->query('//main//div[contains(@class,"grid-cols-3")]/div')->length);
+        $this->assertSame(
+            route('courier.deliveries.index'),
+            $xpath->query('//main//a[contains(., "Lihat Daftar Pengiriman")]')->item(0)?->attributes?->getNamedItem('href')?->nodeValue
+        );
+        $this->assertSame(
+            route('courier.status.index'),
+            $xpath->query('//main//a[contains(., "Perbarui Status Pengiriman")]')->item(0)?->attributes?->getNamedItem('href')?->nodeValue
+        );
+    }
+
+    public function test_courier_home_keeps_lihat_daftar_pengiriman_cta_and_links_perbarui_status_when_delivery_active(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 3, 10, 0, 0));
+        $kasir = User::factory()->create(['role' => UserRole::Kasir]);
+        $kurir = User::factory()->create(['role' => UserRole::Kurir, 'name' => 'Budi Santoso']);
+        $activeDelivery = $this->createDeliveryOrder($kasir, $kurir, 'Bu Siti', 'Jl. Mawar No. 12', DeliveryStatus::Diantar);
+
+        $response = $this->actingAs($kurir)->get(route('dashboard'));
+
+        $response->assertOk();
+        $response->assertSee('Lihat Daftar Pengiriman');
+        $response->assertSee('Perbarui Status Pengiriman');
+        $response->assertSee($activeDelivery->resiCode());
+        $response->assertSee('Bu Siti');
+        $response->assertDontSee('Lanjutkan Pengiriman');
+
+        $xpath = $this->createHtmlXpath($response->getContent());
+        $this->assertSame(0, $xpath->query('//main//div[contains(@class,"grid-cols-3")]//a')->length);
+        $this->assertSame(
+            route('courier.deliveries.index'),
+            $xpath->query('//main//a[contains(., "Lihat Daftar Pengiriman")]')->item(0)?->attributes?->getNamedItem('href')?->nodeValue
+        );
+        $this->assertSame(
+            route('courier.status.index', ['delivery' => $activeDelivery->id]),
+            $xpath->query('//main//a[contains(., "Perbarui Status Pengiriman")]')->item(0)?->attributes?->getNamedItem('href')?->nodeValue
+        );
+    }
+
+    private function createHtmlXpath(string $html): \DOMXPath
+    {
+        $dom = new \DOMDocument;
+        libxml_use_internal_errors(true);
+        $dom->loadHTML($html);
+        libxml_clear_errors();
+
+        return new \DOMXPath($dom);
+    }
 }
