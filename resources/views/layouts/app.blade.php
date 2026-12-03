@@ -33,6 +33,8 @@
         <!-- Fixed Bottom Navigation Component -->
         <x-bottom-nav :active="$active ?? null" />
 
+        <div id="receipt-print-root" class="hidden" aria-hidden="true"></div>
+
         @stack('scripts')
     </body>
 </html>

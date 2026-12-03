@@ -6,19 +6,14 @@
         aria-modal="true"
     >
         <div
+            data-receipt-printable
             onclick="event.stopPropagation()"
             class="bg-white rounded-3xl p-5 max-w-sm w-full shadow-2xl border border-gray-100 space-y-4 text-center"
         >
-            <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center ring-8 ring-emerald-50">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <polyline points="20 6 9 17 4 12"/>
-                </svg>
-            </div>
-
             <div>
                 <h3 class="text-lg font-black text-gray-900">Transaksi Berhasil!</h3>
                 <p class="text-xs text-gray-500 mt-0.5">
-                    Nota Penjualan {{ session('sale_receipt.nota_code', '#'.session('sale_receipt.sale_id')) }} telah dicatat.
+                    Nota {{ session('sale_receipt.nota_code', '#'.session('sale_receipt.sale_id')) }} telah dicatat.
                 </p>
             </div>
 
@@ -29,7 +24,7 @@
                 </div>
                 <div class="flex justify-between text-gray-500">
                     <span>Total Item</span>
-                    <span class="font-bold text-gray-800">{{ session('sale_receipt.total_qty') }} pcs ({{ session('sale_receipt.item_count') }} produk)</span>
+                    <span class="font-bold text-gray-800">{{ session('sale_receipt.total_qty') }} Item</span>
                 </div>
                 <div class="flex justify-between text-gray-500">
                     <span>Pembayaran</span>
@@ -62,10 +57,10 @@
                 @endif
             </div>
 
-            <div class="grid grid-cols-2 gap-2 pt-1">
+            <div data-receipt-ignore class="grid grid-cols-2 gap-2 pt-1 print:hidden">
                 <button
                     type="button"
-                    onclick="window.print()"
+                    onclick="printReceipt(this)"
                     class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-xs py-2.5 rounded-xl transition cursor-pointer"
                 >
                     Cetak Struk

@@ -262,4 +262,67 @@ class CashierTest extends TestCase
         $response->assertSee('Pembeli Kasir A');
         $response->assertDontSee('Pembeli Kasir B');
     }
+
+    public function test_receipt_modal_marks_receipt_data_printable_and_excludes_action_buttons(): void
+    {
+        $kasir = User::factory()->create(['role' => UserRole::Kasir]);
+
+        $response = $this->actingAs($kasir)
+            ->withSession([
+                'sale_receipt' => [
+                    'sale_id' => 12,
+                    'nota_code' => '#KSR-0012',
+                    'customer_name' => 'Bu Sari',
+                    'total_amount' => 35000,
+                    'paid_amount' => 50000,
+                    'change' => 15000,
+                    'item_count' => 2,
+                    'total_qty' => 3,
+                    'payment_type' => 'langsung',
+                    'payment_method_label' => 'Tunai',
+                    'due_date' => null,
+                ],
+            ])
+            ->get(route('cashier.index'));
+
+        $response->assertOk();
+        $response->assertSee('id="receipt-print-root"', false);
+        $response->assertSee('data-receipt-printable', false);
+        $response->assertSee('Nota #KSR-0012 telah dicatat.');
+        $response->assertSee('Bu Sari');
+        $response->assertSee('data-receipt-ignore class="grid grid-cols-2 gap-2 pt-1 print:hidden"', false);
+        $response->assertSee('onclick="printReceipt(this)"', false);
+    }
+
+    public function test_sale_detail_drawer_marks_receipt_data_printable_and_excludes_buttons(): void
+    {
+        $kasir = User::factory()->create(['role' => UserRole::Kasir]);
+
+        Sale::create([
+            'user_id' => $kasir->id,
+            'customer_name' => 'Pak Budi',
+            'order_type' => OrderType::Direct,
+            'total_amount' => 45000,
+            'payment_type' => PaymentType::Langsung,
+        ]);
+
+        Sale::create([
+            'user_id' => $kasir->id,
+            'customer_name' => 'Bu Tini',
+            'order_type' => OrderType::Direct,
+            'total_amount' => 60000,
+            'payment_type' => PaymentType::Kredit,
+        ]);
+
+        $response = $this->actingAs($kasir)->get(route('cashier.history'));
+
+        $response->assertOk();
+        $response->assertSee('id="receipt-print-root"', false);
+        $response->assertSee('data-receipt-printable', false);
+        $response->assertSee('data-receipt-scroll', false);
+        $response->assertSee('data-receipt-summary', false);
+        $response->assertSee('data-receipt-summary-label', false);
+        $response->assertSee('data-receipt-ignore class="print:hidden', false);
+        $response->assertSee('onclick="printReceipt(this)"', false);
+    }
 }

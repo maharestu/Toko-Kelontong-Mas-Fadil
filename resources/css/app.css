@@ -14,3 +14,61 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
 }
+
+@media print {
+    body.is-printing-receipt {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    body.is-printing-receipt > *:not(#receipt-print-root) {
+        display: none !important;
+    }
+
+    body.is-printing-receipt #receipt-print-root {
+        display: block !important;
+        width: 100% !important;
+        max-width: 380px !important;
+        margin: 0 auto !important;
+        padding: 16px !important;
+        background: #ffffff !important;
+    }
+
+    body.is-printing-receipt #receipt-print-root [data-receipt-printable] {
+        display: block !important;
+        position: static !important;
+        inset: auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        border-radius: 16px !important;
+        box-shadow: none !important;
+        border: 1px solid #e5e7eb !important;
+        background: #ffffff !important;
+    }
+
+    body.is-printing-receipt #receipt-print-root [data-receipt-scroll] {
+        overflow: visible !important;
+        max-height: none !important;
+    }
+
+    body.is-printing-receipt #receipt-print-root [data-receipt-ignore] {
+        display: none !important;
+    }
+
+    body.is-printing-receipt #receipt-print-root [data-receipt-summary] {
+        background: #f9fafb !important;
+        color: #111827 !important;
+        border: 1px solid #d1d5db !important;
+    }
+
+    body.is-printing-receipt #receipt-print-root [data-receipt-summary-label] {
+        color: #4b5563 !important;
+    }
+}

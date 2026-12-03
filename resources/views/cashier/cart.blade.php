@@ -17,7 +17,7 @@
             <div class="min-w-0">
                 <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">Keranjang</h1>
                 <p class="text-xs text-gray-500 font-medium mt-0.5">
-                    Nota {{ $nextNotaCode }} &bull; <span>{{ $totalItemCount }} Item</span>
+                    Nota {{ $nextNotaCode }}
                 </p>
             </div>
 
@@ -304,7 +304,6 @@
                 <div class="px-4 py-3.5 border-b border-gray-100 flex items-center justify-between">
                     <div>
                         <h3 class="text-sm font-bold text-gray-900">Konfirmasi Pembayaran</h3>
-                        <p class="text-[11px] text-gray-400">Pelanggan: {{ $customerDisplayTitle }}</p>
                     </div>
                     <button type="button" onclick="closeCartDrawer('payment-drawer')" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -378,7 +377,7 @@
                     @elseif ($paymentMode === 'nontunai')
                         <!-- Panel NON-TUNAI -->
                         <div class="space-y-2.5">
-                            <span class="text-[10px] font-bold text-gray-500 uppercase block">PILIH KANAL NON-TUNAI</span>
+                            <span class="text-[10px] font-bold text-gray-500 uppercase block">METODE PEMBAYARAN NON-TUNAI</span>
                             <div class="grid grid-cols-2 gap-2">
                                 <button type="button" data-nontunai-method="qris" onclick="selectNonTunaiMethod('qris')"
                                     class="js-nontunai-btn p-3 rounded-xl border text-xs font-bold transition cursor-pointer {{ $nonTunaiMethod === 'qris' ? 'bg-[#173628] text-white border-[#173628]' : 'bg-white text-gray-700 border-gray-200' }}">
@@ -389,9 +388,6 @@
                                     Transfer Bank
                                 </button>
                             </div>
-                            <p class="text-[11px] text-gray-500 bg-gray-50 rounded-xl p-2.5 border border-gray-100">
-                                Pastikan dana sudah diterima lunas sebelum menyelesaikan transaksi.
-                            </p>
                         </div>
                     @else
                         <!-- Panel KASBON -->
@@ -420,9 +416,6 @@
                         @disabled($totalItemCount === 0)
                         class="w-full bg-[#173628] hover:bg-[#10271c] active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
                     >
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                            <polyline points="20 6 9 17 4 12"/>
-                        </svg>
                         <span>{{ $paymentMode === 'kasbon' ? 'Catat Sebagai Kasbon' : 'Selesaikan Transaksi' }}</span>
                     </button>
                 </form>

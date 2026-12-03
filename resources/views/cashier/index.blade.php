@@ -248,7 +248,7 @@
                             </div>
 
                             <div class="min-w-0">
-                                <p class="text-[10px] sm:text-[11px] text-emerald-200/90 font-medium truncate">Total:</p>
+                                <p class="text-[10px] sm:text-[11px] text-emerald-200/90 font-medium truncate">TOTAL TAGIHAN</p>
                                 <p class="text-base sm:text-lg font-black tracking-tight text-white leading-tight tabular-nums">Rp {{ number_format($totalCartPrice, 0, ',', '.') }}</p>
                             </div>
                         </div>

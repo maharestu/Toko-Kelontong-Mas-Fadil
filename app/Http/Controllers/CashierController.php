@@ -171,7 +171,7 @@ class CashierController extends Controller
             'customerDisplayInitials' => $customerDisplayInitials,
             'customerDisplaySubtitle' => $customerDisplaySubtitle,
             'nextNotaCode' => $nextNotaCode,
-            'quickCashNominals' => [20000, 50000, 100000, 150000, 200000],
+            'quickCashNominals' => [5000, 10000, 20000, 50000, 100000],
         ]);
     }
 
@@ -242,7 +242,7 @@ class CashierController extends Controller
 
         $validator = Validator::make($request->all(), [
             'name' => ['required', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:13'],
+            'phone' => ['nullable', 'numeric', 'max:12', 'unique:customers,phone'],
             'address' => ['nullable', 'string', 'max:500'],
         ]);
 
@@ -496,7 +496,7 @@ class CashierController extends Controller
                 };
 
                 $paymentMethodLabel = match ($paymentMethod) {
-                    PaymentMethod::Transfer => 'Transfer',
+                    PaymentMethod::Transfer => 'Transfer Bank',
                     PaymentMethod::Qris => 'QRIS',
                     default => 'Tunai',
                 };
