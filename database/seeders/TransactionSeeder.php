@@ -392,6 +392,53 @@ class TransactionSeeder extends Seeder
                     'notes' => 'Pembeli jajan siang',
                 ]
             );
+
+            $sampleTransactions = [
+                ['Beras Rojolele 5kg' => 1],
+                ['Minyak Goreng Bimoli 1L' => 1],
+                ['Gula Pasir Gulaku 1kg' => 2],
+                ['Telur Ayam 1kg' => 1],
+                ['Indomie Goreng' => 5],
+                ['Indomie Ayam Bawang' => 5],
+                ['Le Minerale 600ml' => 2],
+                ['Teh Botol Sosro Kotak 250ml' => 2],
+                ['Kopi Kapal Api Spesial Mix' => 3],
+                ['Sabun Mandi Lifebuoy Total 10' => 1],
+                ['Deterjen Daia 850g' => 1],
+                ['Beras Rojolele 5kg' => 1],
+                ['Minyak Goreng Bimoli 1L' => 1],
+                ['Gula Pasir Gulaku 1kg' => 2],
+                ['Telur Ayam 1kg' => 1],
+                ['Indomie Goreng' => 5],
+                ['Indomie Ayam Bawang' => 5],
+                ['Le Minerale 600ml' => 2],
+                ['Teh Botol Sosro Kotak 250ml' => 2],
+                ['Kopi Kapal Api Spesial Mix' => 3],
+            ];
+
+            foreach ($sampleTransactions as $index => $items) {
+                $saleTime = Carbon::now()
+                    ->subDays(20 - $index)
+                    ->setTime(9 + ($index % 8), ($index * 3) % 60);
+
+                $createSaleWithItems(
+                    [
+                        'customer_name' => sprintf('Pelanggan Contoh %02d', $index + 11),
+                        'order_type' => OrderType::Direct,
+                        'payment_type' => PaymentType::Langsung,
+                        'created_at' => $saleTime,
+                    ],
+                    $items,
+                    null,
+                    [
+                        'payment_method' => $index % 2 === 0
+                            ? PaymentMethod::Cash
+                            : PaymentMethod::Qris,
+                        'paid_at' => $saleTime,
+                        'notes' => 'Transaksi contoh untuk pengujian dan demo.',
+                    ]
+                );
+            }
         });
     }
 }
