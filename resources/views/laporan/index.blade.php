@@ -359,7 +359,6 @@
     <!-- Toast -->
     <div id="toast-container" class="pointer-events-none fixed bottom-20 inset-x-0 z-50 flex justify-center px-4 transition-all duration-200 opacity-0 translate-y-2">
         <div class="bg-gray-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
             <span id="toast-message">Notifikasi</span>
         </div>
     </div>

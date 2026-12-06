@@ -61,10 +61,10 @@ class CategoryController extends Controller
     {
         abort_unless($request->user()?->isAdmin() ?? false, 403);
 
-        // Proteksi integritas relasi foreign key (restrictOnDelete)
-        if ($category->products()->exists()) {
-            $productCount = $category->products()->count();
+        // Proteksi integritas relasi foreign key (restrictOnDelete), termasuk produk ter-soft-delete
+        $productCount = $category->products()->withTrashed()->count();
 
+        if ($productCount > 0) {
             return redirect()
                 ->route('categories.index')
                 ->with('error', "Kategori '{$category->name}' tidak dapat dihapus karena masih digunakan oleh {$productCount} produk.");

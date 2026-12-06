@@ -55,8 +55,7 @@
                 </div>
 
                 @if ($unassignedCount > 0)
-                    <a href="{{ route('courier.deliveries.index') }}" class="flex items-start gap-2.5 p-2 rounded-xl bg-emerald-50/70 border border-emerald-100 hover:bg-emerald-50 transition">
-                        <span class="w-2 h-2 rounded-full bg-emerald-600 mt-1 shrink-0"></span>
+                    <a href="{{ route('courier.deliveries.index') }}" class="block p-2 rounded-xl bg-emerald-50/70 border border-emerald-100 hover:bg-emerald-50 transition">
                         <div class="text-[11px] leading-snug">
                             <p class="font-bold text-emerald-900">{{ $unassignedCount }} Order Pengiriman Baru</p>
                             <p class="text-emerald-700 mt-0.5">Tap untuk ambil tugas pengiriman dari kasir.</p>
@@ -65,8 +64,7 @@
                 @endif
 
                 @if ($diantarCount > 0)
-                    <a href="{{ route('courier.deliveries.index', ['status' => 'diantar']) }}" class="flex items-start gap-2.5 p-2 rounded-xl bg-amber-50/80 border border-amber-100 hover:bg-amber-50 transition">
-                        <span class="w-2 h-2 rounded-full bg-amber-500 mt-1 shrink-0"></span>
+                    <a href="{{ route('courier.deliveries.index', ['status' => 'diantar']) }}" class="block p-2 rounded-xl bg-amber-50/80 border border-amber-100 hover:bg-amber-50 transition">
                         <div class="text-[11px] leading-snug">
                             <p class="font-bold text-amber-900">{{ $diantarCount }} Paket Sedang Diantar</p>
                             <p class="text-amber-700 mt-0.5">Perbarui status saat paket diterima pelanggan.</p>
@@ -75,8 +73,7 @@
                 @endif
 
                 @if ($disiapkanCount > 0)
-                    <a href="{{ route('courier.deliveries.index', ['status' => 'disiapkan']) }}" class="flex items-start gap-2.5 p-2 rounded-xl bg-gray-50 border border-gray-100 hover:bg-gray-100/70 transition">
-                        <span class="w-2 h-2 rounded-full bg-gray-500 mt-1 shrink-0"></span>
+                    <a href="{{ route('courier.deliveries.index', ['status' => 'disiapkan']) }}" class="block p-2 rounded-xl bg-gray-50 border border-gray-100 hover:bg-gray-100/70 transition">
                         <div class="text-[11px] leading-snug">
                             <p class="font-bold text-gray-800">{{ $disiapkanCount }} Paket Siap Diambil</p>
                             <p class="text-gray-500 mt-0.5">Segera ambil dan mulai pengantaran.</p>
@@ -85,8 +82,7 @@
                 @endif
 
                 @if ($todayCashPendingDeposit > 0)
-                    <div class="flex items-start gap-2.5 p-2 rounded-xl bg-amber-50/70 border border-amber-100">
-                        <span class="w-2 h-2 rounded-full bg-amber-600 mt-1 shrink-0"></span>
+                    <div class="p-2 rounded-xl bg-amber-50/70 border border-amber-100">
                         <div class="text-[11px] leading-snug">
                             <p class="font-bold text-amber-900">Setoran Tunai Rp {{ number_format($todayCashPendingDeposit, 0, ',', '.') }}</p>
                             <p class="text-amber-700 mt-0.5">Belum disetor ke kasir toko hari ini.</p>

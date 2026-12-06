@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Enums\UserRole;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Restock;
+use App\Models\RestockDetail;
 use App\Models\Sale;
 use App\Models\SaleDetail;
 use App\Models\User;
@@ -388,10 +390,16 @@ class ProductManagementTest extends TestCase
         Storage::disk('public')->assertMissing($imagePath);
     }
 
-    public function test_prevents_deleting_product_with_sale_history(): void
+    public function test_soft_deletes_product_with_sale_history_while_preserving_sales_and_reports(): void
     {
-        $user = User::factory()->create(['role' => 'kasir']);
+        Storage::fake('public');
+
+        $admin = $this->createAdmin();
+        $kasir = User::factory()->create(['role' => UserRole::Kasir]);
         $category = Category::create(['name' => 'Sembako']);
+        $fakeImage = $this->createFakeImage('beras.png');
+        $imagePath = $fakeImage->store('products', 'public');
+
         $product = Product::create([
             'category_id' => $category->id,
             'name' => 'Beras Ramos',
@@ -400,16 +408,17 @@ class ProductManagementTest extends TestCase
             'current_purchase_price' => 13000,
             'current_selling_price' => 15000,
             'is_active' => true,
+            'image' => $imagePath,
         ]);
 
         $sale = Sale::create([
-            'user_id' => $user->id,
+            'user_id' => $kasir->id,
             'order_type' => 'direct',
             'total_amount' => 30000,
             'payment_type' => 'langsung',
         ]);
 
-        SaleDetail::create([
+        $saleDetail = SaleDetail::create([
             'sale_id' => $sale->id,
             'product_id' => $product->id,
             'quantity' => 2,
@@ -418,14 +427,78 @@ class ProductManagementTest extends TestCase
             'subtotal' => 30000,
         ]);
 
-        $response = $this->actingAs($this->createAdmin())->delete(route('products.destroy', $product));
+        $response = $this->actingAs($admin)->delete(route('products.destroy', $product));
 
         $response->assertRedirect(route('products.index'));
-        $response->assertSessionHas('error');
+        $response->assertSessionHas('success');
 
-        $this->assertDatabaseHas('products', [
+        $this->assertSoftDeleted('products', [
             'id' => $product->id,
         ]);
+        Storage::disk('public')->assertExists($imagePath);
+
+        $productsIndex = $this->actingAs($admin)->get(route('products.index'));
+        $productsIndex->assertOk();
+        $this->assertFalse($productsIndex->viewData('products')->contains('id', $product->id));
+
+        $this->actingAs($admin)->get(route('products.index'))
+            ->assertOk()
+            ->assertDontSee('Beras Ramos');
+
+        $this->actingAs($kasir)->get(route('cashier.index'))
+            ->assertOk()
+            ->assertDontSee('Beras Ramos');
+
+        $this->assertSame('Beras Ramos', $saleDetail->fresh()->product?->name);
+
+        $this->actingAs($kasir)->get(route('cashier.history'))
+            ->assertOk()
+            ->assertSee('Beras Ramos');
+
+        $this->actingAs($admin)->get(route('laporan'))
+            ->assertOk()
+            ->assertSee('Beras Ramos');
+    }
+
+    public function test_soft_deletes_product_with_restock_history_while_preserving_restock_details(): void
+    {
+        $admin = $this->createAdmin();
+        $category = Category::create(['name' => 'Minuman']);
+        $product = Product::create([
+            'category_id' => $category->id,
+            'name' => 'Air Mineral 600ml',
+            'unit' => 'botol',
+            'stock' => 24,
+            'current_purchase_price' => 2000,
+            'current_selling_price' => 3500,
+            'is_active' => true,
+        ]);
+
+        $restock = Restock::create([
+            'user_id' => $admin->id,
+            'restock_date' => now()->toDateString(),
+            'notes' => 'Kulakan rutin',
+            'total_cost' => 48000,
+        ]);
+
+        $restockDetail = RestockDetail::create([
+            'restock_id' => $restock->id,
+            'product_id' => $product->id,
+            'quantity' => 24,
+            'purchase_price' => 2000,
+            'selling_price' => 3500,
+            'subtotal' => 48000,
+        ]);
+
+        $response = $this->actingAs($admin)->delete(route('products.destroy', $product));
+
+        $response->assertRedirect(route('products.index'));
+        $response->assertSessionHas('success');
+
+        $this->assertSoftDeleted('products', [
+            'id' => $product->id,
+        ]);
+        $this->assertSame('Air Mineral 600ml', $restockDetail->fresh()->product?->name);
     }
 
     public function test_stores_updates_and_deletes_product_image_on_supabase_disk(): void

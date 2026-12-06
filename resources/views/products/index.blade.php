@@ -8,8 +8,7 @@
                     <span>{{ $totalProductsCount }} total produk</span>
                     <span>&bull;</span>
                     @if ($lowStockCount > 0)
-                        <span class="text-rose-600 font-semibold flex items-center gap-1">
-                            <span class="w-1.5 h-1.5 rounded-full bg-rose-600 inline-block"></span>
+                        <span class="text-rose-600 font-semibold">
                             {{ $lowStockCount }} perlu restock
                         </span>
                     @else
@@ -143,13 +142,11 @@
                                     Rp {{ number_format($product->current_selling_price, 0, ',', '.') }}
                                 </span>
                                 @if ($isLowStock)
-                                    <span class="bg-rose-50 text-rose-700 text-[11px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-600 inline-block"></span>
+                                    <span class="bg-rose-50 text-rose-700 text-[11px] font-bold px-2 py-0.5 rounded-full inline-flex items-center">
                                         {{ $product->stock }} {{ $product->unit }}
                                     </span>
                                 @else
-                                    <span class="bg-gray-100 text-gray-700 text-[11px] font-medium px-2 py-0.5 rounded-full inline-flex items-center gap-1">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 inline-block"></span>
+                                    <span class="bg-gray-100 text-gray-700 text-[11px] font-medium px-2 py-0.5 rounded-full inline-flex items-center">
                                         {{ $product->stock }} {{ $product->unit }}
                                     </span>
                                 @endif
@@ -202,15 +199,15 @@
         @endif
     </div>
 
-    <!-- Modal Konfirmasi Hapus Produk (Presisi Sesuai Desain Figma) -->
+    <!-- Overlay Konfirmasi Hapus Produk -->
     <x-modal name="modal-delete-product" maxWidth="sm">
         <form id="form-delete-product" method="POST" action="" class="p-6">
             @csrf
             @method('DELETE')
             <div class="py-1">
-                <h3 class="text-xl font-bold text-gray-900 mb-2">Hapus Produk?</h3>
-                <p class="text-sm text-gray-500 leading-relaxed mb-6">
-                    Hapus <span id="delete_product_name" class="font-medium text-gray-800">“Nama Produk”</span> dari produk? Tindakan ini tidak dapat dibatalkan.
+                <h3 class="text-lg font-bold text-gray-900 mb-2">Hapus Produk?</h3>
+                <p class="text-sm text-gray-600 leading-relaxed mb-6">
+                    Apakah Anda yakin ingin menghapus produk <span id="delete_product_name" class="font-semibold text-gray-900">“Nama Produk”</span>? Produk akan hilang dari daftar aktif dan katalog kasir, sedangkan riwayat transaksi yang sudah ada tetap aman.
                 </p>
                 <div class="flex items-center gap-3 w-full">
                     <button 
@@ -224,7 +221,7 @@
                         type="submit" 
                         class="flex-1 py-3 px-4 bg-[#b91c1c] hover:bg-[#991b1b] rounded-2xl text-sm font-semibold text-white transition-colors text-center cursor-pointer shadow-xs"
                     >
-                        Hapus Produk
+                        Ya, Hapus
                     </button>
                 </div>
             </div>
