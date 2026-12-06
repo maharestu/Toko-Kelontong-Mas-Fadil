@@ -10,13 +10,13 @@
             <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">Tambah Kustomer Baru</h1>
         </div>
 
-        <form action="{{ route('customers.store') }}" method="POST" class="space-y-4">
+        <form action="{{ route('customers.store') }}" method="POST" class="js-customer-form space-y-4">
             @csrf
 
             @include('customers.partials.form-fields', ['customer' => null])
 
             <button type="submit"
-                class="w-full bg-[#173628] hover:bg-[#10271c] active:scale-[0.99] text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-xs transition cursor-pointer">
+                class="js-customer-submit-btn w-full bg-[#173628] hover:bg-[#10271c] disabled:opacity-60 active:scale-[0.99] text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-xs transition cursor-pointer">
                 Simpan Kustomer
             </button>
         </form>

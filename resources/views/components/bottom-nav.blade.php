@@ -59,11 +59,10 @@
                             <circle cx="19" cy="21" r="1"/>
                             <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
                         </svg>
-                        @if ($kasirCartCount > 0)
-                            <span class="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white tabular-nums">
-                                {{ $kasirCartCount > 99 ? '99+' : $kasirCartCount }}
-                            </span>
-                        @endif
+                        <span id="bottom-nav-cart-badge"
+                            class="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white tabular-nums {{ $kasirCartCount > 0 ? '' : 'hidden' }}">
+                            {{ $kasirCartCount > 99 ? '99+' : $kasirCartCount }}
+                        </span>
                     </div>
                     <span class="text-[10px] {{ $isKeranjang ? 'font-semibold text-[#173628]' : 'font-medium' }} tracking-tight">Keranjang</span>
                 </a>

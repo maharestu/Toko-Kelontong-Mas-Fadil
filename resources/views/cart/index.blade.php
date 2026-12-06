@@ -7,63 +7,69 @@
         $backendPaymentType = $paymentMode === 'kasbon' ? 'kredit' : 'langsung';
         $backendPaymentMethod = $paymentMode === 'nontunai' ? $nonTunaiMethod : 'cash';
         $openCustomerDrawer = (bool) session('open_customer_drawer', false);
-        $openQuickAdd = (bool) session('open_quick_add', false);
     @endphp
 
-    <div class="p-4 sm:p-5 space-y-4">
+    <div
+        id="kasir-cart-page"
+        data-page="kasir-cart"
+        data-total-price="{{ (float) $totalCartPrice }}"
+        data-total-items="{{ (int) $totalItemCount }}"
+        data-payment-mode="{{ $paymentMode }}"
+        data-non-tunai-method="{{ $nonTunaiMethod }}"
+        data-customer-type="{{ $customerType }}"
+        data-customer-id="{{ $cartState['customer_id'] ?? '' }}"
+        data-preferences-url="{{ route('cashier.cart.preferences') }}"
+        class="p-4 sm:p-5 space-y-4"
+    >
 
         <!-- 1. Header Keranjang -->
         <div class="flex items-start justify-between gap-3 pt-0.5">
             <div class="min-w-0">
                 <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">Keranjang</h1>
-                <p class="text-xs text-gray-500 font-medium mt-0.5">
+                <p id="cart-nota-code" class="text-xs text-gray-500 font-medium mt-0.5">
                     Nota {{ $nextNotaCode }}
                 </p>
             </div>
 
-            @if ($totalItemCount > 0)
-                <form method="POST" action="{{ route('cashier.cart.clear') }}">
-                    @csrf
-                    <button
-                        type="submit"
-                        class="bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-700 border border-rose-200/70 text-xs font-semibold px-3 py-2 rounded-xl inline-flex items-center gap-1.5 transition cursor-pointer shrink-0"
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M3 6h18"/>
-                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
-                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
-                        </svg>
-                        <span>Kosongkan</span>
-                    </button>
-                </form>
-            @endif
+            <form id="cart-clear-form" method="POST" action="{{ route('cashier.cart.clear') }}" class="{{ $totalItemCount > 0 ? '' : 'hidden' }}">
+                @csrf
+                <button
+                    type="submit"
+                    class="bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-700 border border-rose-200/70 text-xs font-semibold px-3 py-2 rounded-xl inline-flex items-center gap-1.5 transition cursor-pointer shrink-0"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 6h18"/>
+                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                    </svg>
+                    <span>Kosongkan</span>
+                </button>
+            </form>
         </div>
 
-        @if ($totalItemCount === 0)
-            <!-- Empty State saat Keranjang Kosong -->
-            <div class="bg-white rounded-2xl p-8 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] text-center space-y-3 my-4">
-                <div class="w-12 h-12 rounded-2xl bg-gray-100 text-gray-400 flex items-center justify-center mx-auto">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="8" cy="21" r="1"/>
-                        <circle cx="19" cy="21" r="1"/>
-                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
-                    </svg>
-                </div>
-                <div>
-                    <h2 class="text-sm font-bold text-gray-900">Keranjang Masih Kosong</h2>
-                </div>
-                <a href="{{ route('cashier.index') }}"
-                    class="inline-flex items-center justify-center gap-2 bg-[#173628] hover:bg-[#10271c] text-white text-xs font-bold px-5 py-3 rounded-xl shadow-xs transition">
-                    <span>Buka Katalog Kasir</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                        <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
-                    </svg>
-                </a>
+        <!-- Empty State saat Keranjang Kosong -->
+        <div id="cart-empty-state" class="bg-white rounded-2xl p-8 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] text-center space-y-3 my-4 {{ $totalItemCount === 0 ? '' : 'hidden' }}">
+            <div class="w-12 h-12 rounded-2xl bg-gray-100 text-gray-400 flex items-center justify-center mx-auto">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="8" cy="21" r="1"/>
+                    <circle cx="19" cy="21" r="1"/>
+                    <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                </svg>
             </div>
-        @endif
+            <div>
+                <h2 class="text-sm font-bold text-gray-900">Keranjang Masih Kosong</h2>
+            </div>
+            <a href="{{ route('cashier.index') }}"
+                class="inline-flex items-center justify-center gap-2 bg-[#173628] hover:bg-[#10271c] text-white text-xs font-bold px-5 py-3 rounded-xl shadow-xs transition">
+                <span>Buka Katalog Kasir</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
 
         <!-- Konten Keranjang -->
-        <div class="{{ $totalItemCount === 0 ? 'hidden' : 'space-y-4' }}">
+        <div id="cart-filled-content" class="{{ $totalItemCount === 0 ? 'hidden' : 'space-y-4' }}">
 
             <!-- 2. Card PELANGGAN -->
             <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-2.5">
@@ -73,17 +79,17 @@
 
                 <div class="flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-10 h-10 rounded-full bg-emerald-50 text-[#173628] border border-emerald-100 font-bold text-xs flex items-center justify-center shrink-0">
+                        <div id="cart-customer-initials" class="w-10 h-10 rounded-full bg-emerald-50 text-[#173628] border border-emerald-100 font-bold text-xs flex items-center justify-center shrink-0">
                             {{ $customerDisplayInitials }}
                         </div>
                         <div class="min-w-0">
-                            <p class="text-sm font-bold text-gray-900 truncate">{{ $customerDisplayTitle }}</p>
+                            <p id="cart-customer-title" class="text-sm font-bold text-gray-900 truncate">{{ $customerDisplayTitle }}</p>
                         </div>
                     </div>
 
                     <button
                         type="button"
-                        onclick="openCartDrawer('customer-drawer')"
+                        data-open-drawer="customer-drawer"
                         class="bg-gray-100 hover:bg-gray-200 active:scale-95 text-gray-700 text-xs font-semibold px-3 py-1.5 rounded-xl transition cursor-pointer shrink-0"
                     >
                         Ganti
@@ -100,9 +106,15 @@
                 </div>
 
                 <!-- Item Cards -->
-                <div class="space-y-2.5">
+                <div id="cart-items-list" class="space-y-2.5">
                     @foreach ($cartItems as $item)
-                        <div class="bg-white rounded-2xl p-3.5 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] flex items-start gap-3">
+                        <div
+                            class="js-cart-item-card bg-white rounded-2xl p-3.5 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] flex items-start gap-3"
+                            data-product-id="{{ $item['id'] }}"
+                            data-stock="{{ (int) $item['stock'] }}"
+                            data-price="{{ (float) $item['price'] }}"
+                            data-qty="{{ (int) $item['qty'] }}"
+                        >
                             <!-- Thumbnail atau Inisial -->
                             <div class="w-12 h-12 rounded-xl bg-gray-100 border border-gray-100 flex items-center justify-center overflow-hidden shrink-0 text-gray-600 font-bold text-xs">
                                 @if ($item['image_url'])
@@ -123,13 +135,13 @@
                                     </div>
                                     <div class="text-right shrink-0">
                                         <span class="text-[10px] text-gray-400 block leading-tight">Subtotal</span>
-                                        <span class="text-xs sm:text-sm font-extrabold text-gray-900 tabular-nums">Rp {{ number_format($item['subtotal'], 0, ',', '.') }}</span>
+                                        <span class="js-cart-item-subtotal text-xs sm:text-sm font-extrabold text-gray-900 tabular-nums">Rp {{ number_format($item['subtotal'], 0, ',', '.') }}</span>
                                     </div>
                                 </div>
 
                                 <div class="flex items-center gap-2">
                                     <div class="inline-flex items-center gap-1.5 bg-gray-50 p-0.5 rounded-xl border border-gray-100">
-                                        <form method="POST" action="{{ route('cashier.cart.decrease', $item['id']) }}" class="js-preserve-scroll">
+                                        <form method="POST" action="{{ route('cashier.cart.decrease', $item['id']) }}" class="js-cart-page-item-form" data-action="decrease" data-product-id="{{ $item['id'] }}">
                                             @csrf
                                             <input type="hidden" name="redirect_to" value="cart">
                                             <button
@@ -141,14 +153,14 @@
                                                 </svg>
                                             </button>
                                         </form>
-                                        <span class="text-xs font-bold text-gray-900 px-1.5 min-w-[18px] text-center tabular-nums">{{ $item['qty'] }}</span>
-                                        <form method="POST" action="{{ route('cashier.cart.add', $item['id']) }}" class="js-preserve-scroll">
+                                        <span class="js-cart-item-qty text-xs font-bold text-gray-900 px-1.5 min-w-[18px] text-center tabular-nums">{{ $item['qty'] }}</span>
+                                        <form method="POST" action="{{ route('cashier.cart.add', $item['id']) }}" class="js-cart-page-item-form" data-action="add" data-product-id="{{ $item['id'] }}">
                                             @csrf
                                             <input type="hidden" name="redirect_to" value="cart">
                                             <button
                                                 type="submit"
                                                 @disabled($item['qty'] >= $item['stock'])
-                                                class="w-7 h-7 rounded-lg bg-[#173628] hover:bg-[#10271c] active:scale-90 disabled:opacity-40 text-white flex items-center justify-center font-bold text-xs shadow-xs transition cursor-pointer"
+                                                class="js-cart-item-add-btn w-7 h-7 rounded-lg bg-[#173628] hover:bg-[#10271c] active:scale-90 disabled:opacity-40 text-white flex items-center justify-center font-bold text-xs shadow-xs transition cursor-pointer"
                                             >
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
@@ -177,56 +189,57 @@
                 <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">METODE PEMBAYARAN</span>
 
                 <div class="grid grid-cols-3 gap-2">
-                    <form method="POST" action="{{ route('cashier.cart.preferences') }}" class="js-preserve-scroll">
+                    <form method="POST" action="{{ route('cashier.cart.preferences') }}" class="js-payment-mode-form" data-payment-mode="tunai">
                         @csrf
                         <input type="hidden" name="payment_mode" value="tunai">
                         <button type="submit"
-                            class="w-full py-2.5 px-2 rounded-xl text-xs font-bold transition cursor-pointer {{ $paymentMode === 'tunai' ? 'bg-[#173628] text-white shadow-xs' : 'bg-gray-100 text-gray-700 hover:bg-gray-200/70' }}">
+                            class="js-payment-mode-btn w-full py-2.5 px-2 rounded-xl text-xs font-bold transition cursor-pointer {{ $paymentMode === 'tunai' ? 'bg-[#173628] text-white shadow-xs' : 'bg-gray-100 text-gray-700 hover:bg-gray-200/70' }}"
+                            data-mode="tunai">
                             Tunai
                         </button>
                     </form>
-                    <form method="POST" action="{{ route('cashier.cart.preferences') }}" class="js-preserve-scroll">
+                    <form method="POST" action="{{ route('cashier.cart.preferences') }}" class="js-payment-mode-form" data-payment-mode="nontunai">
                         @csrf
                         <input type="hidden" name="payment_mode" value="nontunai">
                         <button type="submit"
-                            class="w-full py-2.5 px-2 rounded-xl text-xs font-bold transition cursor-pointer {{ $paymentMode === 'nontunai' ? 'bg-[#173628] text-white shadow-xs' : 'bg-gray-100 text-gray-700 hover:bg-gray-200/70' }}">
+                            class="js-payment-mode-btn w-full py-2.5 px-2 rounded-xl text-xs font-bold transition cursor-pointer {{ $paymentMode === 'nontunai' ? 'bg-[#173628] text-white shadow-xs' : 'bg-gray-100 text-gray-700 hover:bg-gray-200/70' }}"
+                            data-mode="nontunai">
                             Non-tunai
                         </button>
                     </form>
-                    <form method="POST" action="{{ route('cashier.cart.preferences') }}" class="js-preserve-scroll">
+                    <form method="POST" action="{{ route('cashier.cart.preferences') }}" class="js-payment-mode-form" data-payment-mode="kasbon">
                         @csrf
                         <input type="hidden" name="payment_mode" value="kasbon">
                         <button type="submit"
-                            class="w-full py-2.5 px-2 rounded-xl text-xs font-bold transition cursor-pointer {{ $paymentMode === 'kasbon' ? 'bg-[#173628] text-white shadow-xs' : 'bg-gray-100 text-gray-700 hover:bg-gray-200/70' }}">
+                            class="js-payment-mode-btn w-full py-2.5 px-2 rounded-xl text-xs font-bold transition cursor-pointer {{ $paymentMode === 'kasbon' ? 'bg-[#173628] text-white shadow-xs' : 'bg-gray-100 text-gray-700 hover:bg-gray-200/70' }}"
+                            data-mode="kasbon">
                             Kasbon
                         </button>
                     </form>
                 </div>
 
-                @if ($paymentMode === 'kasbon' && ! $selectedCustomer)
-                    <div class="bg-amber-50 border border-amber-200/70 rounded-xl p-2.5 flex items-center justify-between gap-2 text-[11px] text-amber-900">
-                        <span>Pilih pelanggan terdaftar agar kasbon rapi tercatat.</span>
-                        <button type="button" onclick="openCartDrawer('customer-drawer')" class="font-bold underline shrink-0 cursor-pointer">Pilih</button>
-                    </div>
-                @endif
+                <div id="cart-kasbon-customer-warning" class="bg-amber-50 border border-amber-200/70 rounded-xl p-2.5 flex items-center justify-between gap-2 text-[11px] text-amber-900 {{ ($paymentMode === 'kasbon' && ! $selectedCustomer) ? '' : 'hidden' }}">
+                    <span>Pilih pelanggan terdaftar agar kasbon rapi tercatat.</span>
+                    <button type="button" data-open-drawer="customer-drawer" class="font-bold underline shrink-0 cursor-pointer">Pilih</button>
+                </div>
             </div>
 
             <!-- 5. Card Ringkasan Tagihan -->
             <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-2.5">
                 <div class="flex items-center justify-between text-xs">
                     <span class="text-gray-500">Total Jumlah Barang</span>
-                    <span class="font-bold text-gray-900">{{ $totalItemCount }} Item</span>
+                    <span id="cart-summary-item-count" class="font-bold text-gray-900">{{ $totalItemCount }} Item</span>
                 </div>
                 <div class="pt-2.5 border-t border-gray-100 flex items-baseline justify-between">
                     <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">TOTAL TAGIHAN</span>
-                    <span class="text-xl font-black text-gray-900 tabular-nums">Rp {{ number_format($totalCartPrice, 0, ',', '.') }}</span>
+                    <span id="cart-summary-total-price" class="text-xl font-black text-gray-900 tabular-nums">Rp {{ number_format($totalCartPrice, 0, ',', '.') }}</span>
                 </div>
             </div>
 
             <!-- 6. Tombol Lanjut ke Pembayaran -->
             <button
                 type="button"
-                onclick="openCartDrawer('payment-drawer')"
+                data-open-drawer="payment-drawer"
                 class="w-full bg-[#173628] hover:bg-[#10271c] active:scale-[0.99] text-white font-bold text-sm py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
             >
                 <span>Lanjut ke Pembayaran</span>
@@ -260,146 +273,4 @@
 
         @include('cashier.partials.receipt-modal')
     </div>
-
-    @push('scripts')
-        <script>
-            const TOTAL_CART_PRICE = {{ (float) $totalCartPrice }};
-            const PAYMENT_MODE = @js($paymentMode);
-
-            function openCartDrawer(id) {
-                const el = document.getElementById(id);
-                if (el) {
-                    el.classList.remove('hidden');
-                }
-            }
-
-            function closeCartDrawer(id) {
-                const el = document.getElementById(id);
-                if (el) {
-                    el.classList.add('hidden');
-                }
-            }
-
-            function toggleQuickAddForm() {
-                const form = document.getElementById('quick-add-customer-form');
-                const btn = document.getElementById('toggle-quick-add-btn');
-                if (!form || !btn) return;
-                const willShow = form.classList.contains('hidden');
-                form.classList.toggle('hidden');
-                btn.textContent = willShow ? 'Batal' : '+ Pelanggan Baru';
-            }
-
-            function formatRupiahNumber(amount) {
-                return new Intl.NumberFormat('id-ID').format(Math.max(0, Number(amount) || 0));
-            }
-
-            function updateCashChange() {
-                if (PAYMENT_MODE !== 'tunai') return;
-                const input = document.getElementById('paid_amount_input');
-                const label = document.getElementById('change-amount-label');
-                const submitBtn = document.getElementById('checkout-submit-btn');
-                if (!input || !label) return;
-
-                const paid = parseFloat(input.value) || 0;
-                if (paid >= TOTAL_CART_PRICE) {
-                    label.textContent = 'Rp ' + formatRupiahNumber(paid - TOTAL_CART_PRICE);
-                    label.className = 'font-black text-base tabular-nums text-emerald-700';
-                    if (submitBtn) submitBtn.disabled = {{ $totalItemCount === 0 ? 'true' : 'false' }};
-                } else {
-                    label.textContent = 'Uang kurang';
-                    label.className = 'font-black text-base tabular-nums text-rose-600';
-                    if (submitBtn) submitBtn.disabled = true;
-                }
-            }
-
-            function setPaidAmount(nominal) {
-                const input = document.getElementById('paid_amount_input');
-                if (!input) return;
-                input.value = nominal;
-                updateCashChange();
-            }
-
-            function selectNonTunaiMethod(method) {
-                const hiddenInput = document.getElementById('checkout-payment-method');
-                if (hiddenInput) hiddenInput.value = method;
-
-                document.querySelectorAll('.js-nontunai-btn').forEach((btn) => {
-                    const isActive = btn.dataset.nontunaiMethod === method;
-                    btn.className = 'js-nontunai-btn p-3 rounded-xl border text-xs font-bold transition cursor-pointer ' + (
-                        isActive ? 'bg-[#173628] text-white border-[#173628]' : 'bg-white text-gray-700 border-gray-200'
-                    );
-                });
-            }
-
-            function setKasbonDueDays(days) {
-                const input = document.getElementById('kasbon_due_date');
-                if (!input) return;
-                const d = new Date();
-                d.setDate(d.getDate() + days);
-                input.value = d.toISOString().slice(0, 10);
-            }
-
-            document.addEventListener('DOMContentLoaded', () => {
-                const scrollKey = 'scroll_kasir_cart';
-                const savedScroll = sessionStorage.getItem(scrollKey);
-                if (savedScroll !== null) {
-                    window.scrollTo(0, parseInt(savedScroll, 10) || 0);
-                    sessionStorage.removeItem(scrollKey);
-                }
-
-                document.querySelectorAll('.js-preserve-scroll').forEach((form) => {
-                    form.addEventListener('submit', () => {
-                        sessionStorage.setItem(scrollKey, String(window.scrollY));
-                    });
-                });
-
-                document.querySelectorAll('.js-order-type-radio').forEach((radio) => {
-                    radio.addEventListener('change', () => {
-                        const addrWrapper = document.getElementById('delivery-address-wrapper');
-                        if (addrWrapper) {
-                            addrWrapper.classList.toggle('hidden', radio.value !== 'delivery');
-                        }
-                        document.querySelectorAll('.js-order-type-radio').forEach((item) => {
-                            const pill = item.parentElement?.querySelector('.js-order-type-pill');
-                            if (!pill) return;
-                            pill.className = 'js-order-type-pill p-2.5 rounded-xl border text-xs font-bold text-center transition ' + (
-                                item.checked ? 'bg-[#173628] text-white border-[#173628]' : 'bg-white text-gray-700 border-gray-200'
-                            );
-                        });
-                    });
-                });
-
-                const customerSearch = document.getElementById('customer-drawer-search');
-                if (customerSearch) {
-                    customerSearch.addEventListener('input', () => {
-                        const q = customerSearch.value.toLowerCase().trim();
-                        let visibleCount = 0;
-                        document.querySelectorAll('.js-customer-option').forEach((row) => {
-                            const hay = row.dataset.search || '';
-                            const match = !q || hay.includes(q);
-                            row.classList.toggle('hidden', !match);
-                            if (match) visibleCount++;
-                        });
-                        const emptyEl = document.getElementById('customer-drawer-empty');
-                        if (emptyEl) {
-                            emptyEl.classList.toggle('hidden', visibleCount > 0);
-                        }
-                    });
-                }
-
-                const paidInput = document.getElementById('paid_amount_input');
-                if (paidInput) {
-                    paidInput.addEventListener('input', updateCashChange);
-                    updateCashChange();
-                }
-
-                document.addEventListener('keydown', (e) => {
-                    if (e.key === 'Escape') {
-                        closeCartDrawer('customer-drawer');
-                        closeCartDrawer('payment-drawer');
-                    }
-                });
-            });
-        </script>
-    @endpush
 </x-app-layout>

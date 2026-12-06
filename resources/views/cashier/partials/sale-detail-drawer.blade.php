@@ -71,27 +71,3 @@
         </div>
     </div>
 @endforeach
-
-@pushOnce('scripts')
-    <script>
-        function openSaleDetailDrawer(saleId) {
-            const drawer = document.getElementById(`sale-detail-drawer-${saleId}`);
-            if (drawer) {
-                drawer.classList.remove('hidden');
-            }
-        }
-
-        function closeSaleDetailDrawer(saleId) {
-            const drawer = document.getElementById(`sale-detail-drawer-${saleId}`);
-            if (drawer) {
-                drawer.classList.add('hidden');
-            }
-        }
-
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape') {
-                document.querySelectorAll('.js-sale-detail-drawer').forEach((el) => el.classList.add('hidden'));
-            }
-        });
-    </script>
-@endPushOnce

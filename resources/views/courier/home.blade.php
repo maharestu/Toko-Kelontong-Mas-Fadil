@@ -304,27 +304,4 @@
             </div>
         </div>
     </div>
-
-    @push('scripts')
-        <script>
-            function closeCourierHeaderPopovers() {
-                document.querySelectorAll('.js-courier-popover').forEach((el) => el.classList.add('hidden'));
-            }
-
-            function toggleCourierHeaderPopover(targetId, otherId) {
-                const target = document.getElementById(targetId);
-                const other = document.getElementById(otherId);
-                if (other) other.classList.add('hidden');
-                if (target) target.classList.toggle('hidden');
-            }
-
-            document.addEventListener('click', (event) => {
-                const isButton = event.target.closest('button[aria-label="Notifikasi"], button[aria-label="Menu Akun"]');
-                const isInsidePopover = event.target.closest('.js-courier-popover');
-                if (!isButton && !isInsidePopover) {
-                    closeCourierHeaderPopovers();
-                }
-            });
-        </script>
-    @endpush
 </x-app-layout>

@@ -10,6 +10,7 @@ use App\Models\Payment;
 use App\Models\Sale;
 use App\Models\SaleDetail;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -24,6 +25,22 @@ class KasbonController extends Controller
      * Tampilkan daftar kasbon pelanggan (belum lunas, jatuh tempo, dan lunas).
      */
     public function index(Request $request): View
+    {
+        $viewData = $this->buildIndexViewData($request);
+
+        if ($request->header('X-Partial-Content') === '1') {
+            return view('kasbon.partials.content', $viewData);
+        }
+
+        return view('kasbon.index', $viewData);
+    }
+
+    /**
+     * Bangun seluruh data ringkasan dan daftar kasbon untuk halaman penuh maupun partial.
+     *
+     * @return array<string, mixed>
+     */
+    private function buildIndexViewData(Request $request, bool $ignoreFilters = false): array
     {
         Carbon::setLocale('id');
         $today = Carbon::today();
@@ -193,11 +210,13 @@ class KasbonController extends Controller
 
         $customers = Customer::orderBy('name', 'asc')->get(['id', 'name', 'phone']);
 
-        $filter = match ($request->query('filter')) {
-            'unpaid', 'overdue', 'paid' => (string) $request->query('filter'),
-            default => 'all',
-        };
-        $search = trim($request->string('search')->toString());
+        $filter = $ignoreFilters
+            ? 'all'
+            : match ($request->query('filter')) {
+                'unpaid', 'overdue', 'paid' => (string) $request->query('filter'),
+                default => 'all',
+            };
+        $search = $ignoreFilters ? '' : trim($request->string('search')->toString());
 
         $filteredEntries = $allEntries->filter(function (array $entry) use ($search, $filter): bool {
             if ($search !== '' && ! str_contains(mb_strtolower($entry['customer_name']), mb_strtolower($search))) {
@@ -215,7 +234,7 @@ class KasbonController extends Controller
             return true;
         })->values();
 
-        return view('kasbon.index', [
+        return [
             'entries' => $filteredEntries,
             'totalUnpaidKasbon' => $totalUnpaidKasbon,
             'unpaidCustomersCount' => $unpaidCustomersCount,
@@ -225,13 +244,13 @@ class KasbonController extends Controller
             'search' => $search,
             'defaultRecordedAt' => Carbon::now()->format('Y-m-d\TH:i'),
             'defaultDueDate' => $today->copy()->addDays(7)->toDateString(),
-        ]);
+        ];
     }
 
     /**
      * Catat kasbon baru secara langsung (nominal utang pelanggan).
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'customer_type' => ['required', 'string', 'in:registered,umum'],
@@ -267,15 +286,26 @@ class KasbonController extends Controller
             ]);
         });
 
+        $message = 'Catatan kasbon Rp '.number_format((float) $validated['amount'], 0, ',', '.').' berhasil disimpan.';
+
+        if ($request->expectsJson()) {
+            $html = view('kasbon.partials.content', $this->buildIndexViewData($request, ignoreFilters: true))->render();
+
+            return response()->json([
+                'message' => $message,
+                'html' => $html,
+            ], 201);
+        }
+
         return redirect()
             ->route('kasbon.index')
-            ->with('success', 'Catatan kasbon Rp '.number_format((float) $validated['amount'], 0, ',', '.').' berhasil disimpan.');
+            ->with('success', $message);
     }
 
     /**
      * Catat pembayaran cicilan atau pelunasan kasbon (alokasi FIFO pada nota terpilih).
      */
-    public function storePayment(Request $request): RedirectResponse
+    public function storePayment(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'sale_ids' => ['required', 'array', 'min:1'],
@@ -363,6 +393,15 @@ class KasbonController extends Controller
         $message = $paymentResult['paid_off']
             ? 'Kasbon berhasil dilunasi sebesar Rp '.number_format($payAmount, 0, ',', '.').'!'
             : 'Pembayaran cicilan Rp '.number_format($payAmount, 0, ',', '.').' berhasil dicatat.';
+
+        if ($request->expectsJson()) {
+            $html = view('kasbon.partials.content', $this->buildIndexViewData($request, ignoreFilters: true))->render();
+
+            return response()->json([
+                'message' => $message,
+                'html' => $html,
+            ]);
+        }
 
         return redirect()
             ->route('kasbon.index')

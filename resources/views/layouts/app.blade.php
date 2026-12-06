@@ -33,6 +33,8 @@
         <!-- Fixed Bottom Navigation Component -->
         <x-bottom-nav :active="$active ?? null" />
 
+        <div id="app-toast-root" class="fixed top-3 left-1/2 -translate-x-1/2 z-[60] w-full max-w-[468px] px-4 pointer-events-none space-y-2" aria-live="polite"></div>
+
         <div id="receipt-print-root" class="hidden" aria-hidden="true"></div>
 
         @stack('scripts')

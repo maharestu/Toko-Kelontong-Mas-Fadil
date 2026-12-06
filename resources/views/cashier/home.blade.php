@@ -270,27 +270,4 @@
         @include('cashier.partials.sale-detail-drawer', ['transactions' => $recentTransactions])
 
     </div>
-
-    @push('scripts')
-        <script>
-            function closeAllHeaderPopovers() {
-                document.querySelectorAll('.js-header-popover').forEach((el) => el.classList.add('hidden'));
-            }
-
-            function toggleHeaderPopover(targetId, otherId) {
-                const target = document.getElementById(targetId);
-                const other = document.getElementById(otherId);
-                if (other) other.classList.add('hidden');
-                if (target) target.classList.toggle('hidden');
-            }
-
-            document.addEventListener('click', (event) => {
-                const isButton = event.target.closest('button[aria-label="Notifikasi"], button[aria-label="Menu Akun"]');
-                const isInsidePopover = event.target.closest('.js-header-popover');
-                if (!isButton && !isInsidePopover) {
-                    closeAllHeaderPopovers();
-                }
-            });
-        </script>
-    @endpush
 </x-app-layout>

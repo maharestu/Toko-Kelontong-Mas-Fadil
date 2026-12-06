@@ -18,7 +18,9 @@
             class="w-full bg-gray-50 border border-gray-200 focus:bg-white focus:border-[#173628] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-gray-900 outline-none transition"
         >
         @error('name')
-            <p class="text-[11px] text-rose-600 font-medium mt-1">{{ $message }}</p>
+            <p class="js-field-error text-[11px] text-rose-600 font-medium mt-1" data-field-error="name">{{ $message }}</p>
+        @else
+            <p class="js-field-error hidden text-[11px] text-rose-600 font-medium mt-1" data-field-error="name"></p>
         @enderror
     </div>
 
@@ -36,7 +38,9 @@
             class="w-full bg-gray-50 border border-gray-200 focus:bg-white focus:border-[#173628] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-gray-900 outline-none transition"
         >
         @error('phone')
-            <p class="text-[11px] text-rose-600 font-medium mt-1">{{ $message }}</p>
+            <p class="js-field-error text-[11px] text-rose-600 font-medium mt-1" data-field-error="phone">{{ $message }}</p>
+        @else
+            <p class="js-field-error hidden text-[11px] text-rose-600 font-medium mt-1" data-field-error="phone"></p>
         @enderror
     </div>
 
@@ -54,7 +58,9 @@
             class="w-full bg-gray-50 border border-gray-200 focus:bg-white focus:border-[#173628] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-gray-900 outline-none transition"
         >
         @error('address')
-            <p class="text-[11px] text-rose-600 font-medium mt-1">{{ $message }}</p>
+            <p class="js-field-error text-[11px] text-rose-600 font-medium mt-1" data-field-error="address">{{ $message }}</p>
+        @else
+            <p class="js-field-error hidden text-[11px] text-rose-600 font-medium mt-1" data-field-error="address"></p>
         @enderror
     </div>
 
@@ -71,7 +77,9 @@
             class="w-full bg-gray-50 border border-gray-200 focus:bg-white focus:border-[#173628] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-gray-900 outline-none resize-none transition"
         >{{ old('notes', $customer?->notes) }}</textarea>
         @error('notes')
-            <p class="text-[11px] text-rose-600 font-medium mt-1">{{ $message }}</p>
+            <p class="js-field-error text-[11px] text-rose-600 font-medium mt-1" data-field-error="notes">{{ $message }}</p>
+        @else
+            <p class="js-field-error hidden text-[11px] text-rose-600 font-medium mt-1" data-field-error="notes"></p>
         @enderror
     </div>
 </div>

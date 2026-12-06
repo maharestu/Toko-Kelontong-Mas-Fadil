@@ -131,7 +131,7 @@ class CustomerController extends Controller
             default => 'newest',
         };
 
-        return view('customers.index', [
+        $viewData = [
             'customers' => $filteredCustomers->values(),
             'totalCustomersCount' => $customersCollection->count(),
             'search' => $search,
@@ -139,7 +139,13 @@ class CustomerController extends Controller
             'sortBy' => $sortBy,
             'sortLabel' => $sortLabel,
             'nextSort' => $nextSort,
-        ]);
+        ];
+
+        if ($request->header('X-Partial-Content') === '1') {
+            return view('customers.partials.list', $viewData);
+        }
+
+        return view('customers.index', $viewData);
     }
 
     /**
@@ -168,7 +174,14 @@ class CustomerController extends Controller
         $customer = Customer::create($validated);
 
         if ($request->expectsJson()) {
+            $message = "Pelanggan '{$customer->name}' berhasil ditambahkan.";
+            if ($request->boolean('_flash_on_redirect')) {
+                $request->session()->flash('success', $message);
+            }
+
             return response()->json([
+                'message' => $message,
+                'redirect_url' => route('customers.index'),
                 'customer' => [
                     'id' => $customer->id,
                     'name' => $customer->name,
@@ -191,11 +204,30 @@ class CustomerController extends Controller
     /**
      * Perbarui data pelanggan yang ada.
      */
-    public function update(Request $request, Customer $customer): RedirectResponse
+    public function update(Request $request, Customer $customer): RedirectResponse|JsonResponse
     {
         $validated = $this->validateCustomerPayload($request);
 
         $customer->update($validated);
+
+        if ($request->expectsJson()) {
+            $message = "Data pelanggan '{$customer->name}' berhasil diperbarui.";
+            if ($request->boolean('_flash_on_redirect')) {
+                $request->session()->flash('success', $message);
+            }
+
+            return response()->json([
+                'message' => $message,
+                'redirect_url' => route('customers.index'),
+                'customer' => [
+                    'id' => $customer->id,
+                    'name' => $customer->name,
+                    'initials' => $customer->initials(),
+                    'phone' => $customer->phone,
+                    'address' => $customer->address,
+                ],
+            ]);
+        }
 
         return redirect()
             ->route('customers.index')
@@ -205,20 +237,38 @@ class CustomerController extends Controller
     /**
      * Hapus data pelanggan bila belum memiliki riwayat transaksi.
      */
-    public function destroy(Customer $customer): RedirectResponse
+    public function destroy(Request $request, Customer $customer): RedirectResponse|JsonResponse
     {
         if ($customer->sales()->exists()) {
+            $errorMessage = "Pelanggan '{$customer->name}' tidak dapat dihapus karena sudah memiliki riwayat transaksi.";
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => $errorMessage,
+                ], 422);
+            }
+
             return redirect()
                 ->route('customers.index')
-                ->with('error', "Pelanggan '{$customer->name}' tidak dapat dihapus karena sudah memiliki riwayat transaksi.");
+                ->with('error', $errorMessage);
         }
 
+        $deletedId = $customer->id;
         $name = $customer->name;
         $customer->delete();
 
+        $successMessage = "Pelanggan '{$name}' berhasil dihapus.";
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $successMessage,
+                'deleted_id' => $deletedId,
+            ]);
+        }
+
         return redirect()
             ->route('customers.index')
-            ->with('success', "Pelanggan '{$name}' berhasil dihapus.");
+            ->with('success', $successMessage);
     }
 
     /**

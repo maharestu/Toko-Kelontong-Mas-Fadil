@@ -11,14 +11,14 @@
             <p class="text-xs text-gray-500 font-medium mt-0.5">Perbarui profil dan kontak {{ $customer->name }}.</p>
         </div>
 
-        <form action="{{ route('customers.update', $customer) }}" method="POST" class="space-y-4">
+        <form action="{{ route('customers.update', $customer) }}" method="POST" class="js-customer-form space-y-4">
             @csrf
             @method('PUT')
 
             @include('customers.partials.form-fields', ['customer' => $customer])
 
             <button type="submit"
-                class="w-full bg-[#173628] hover:bg-[#10271c] active:scale-[0.99] text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-xs transition cursor-pointer">
+                class="js-customer-submit-btn w-full bg-[#173628] hover:bg-[#10271c] disabled:opacity-60 active:scale-[0.99] text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-xs transition cursor-pointer">
                 Simpan Perubahan
             </button>
         </form>

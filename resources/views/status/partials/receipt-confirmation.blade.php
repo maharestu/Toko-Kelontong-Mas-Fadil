@@ -119,16 +119,16 @@
                 </svg>
                 <span>Setor ke kasir</span>
             </div>
-            <span class="text-base font-extrabold text-gray-900 tabular-nums">
+            <span id="courier-pending-deposit-amount" class="text-base font-extrabold text-gray-900 tabular-nums">
                 Rp {{ number_format($todayCashPendingDeposit, 0, ',', '.') }}
             </span>
         </div>
 
         @if ($todayCashPendingDeposit > 0)
-            <form method="POST" action="{{ route('courier.cash.deposit') }}">
+            <form id="courier-deposit-form" method="POST" action="{{ route('courier.cash.deposit') }}">
                 @csrf
-                <button type="submit"
-                    class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#173628] border border-emerald-200/70 text-xs font-bold transition cursor-pointer">
+                <button type="submit" id="courier-deposit-submit-btn"
+                    class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 disabled:opacity-60 text-[#173628] border border-emerald-200/70 text-xs font-bold transition cursor-pointer">
                     Konfirmasi Sudah Setor ke Kasir
                 </button>
             </form>
@@ -149,7 +149,7 @@
             <span>Kembali ke Daftar Pengiriman</span>
         </a>
         <a href="{{ route('courier.status.index') }}"
-            class="w-full py-2.5 text-center block text-xs font-semibold text-gray-500 hover:text-gray-900 transition">
+            class="js-status-reload-other w-full py-2.5 text-center block text-xs font-semibold text-gray-500 hover:text-gray-900 transition">
             Perbarui Pengiriman Lainnya
         </a>
     </div>

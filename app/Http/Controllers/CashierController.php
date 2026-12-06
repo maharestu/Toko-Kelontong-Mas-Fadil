@@ -17,11 +17,13 @@ use App\Models\SaleDetail;
 use App\Models\StockMovement;
 use App\Services\CashierCartService;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class CashierController extends Controller
@@ -75,7 +77,7 @@ class CashierController extends Controller
             ->orderBy('name', 'asc')
             ->get();
 
-        return view('cashier.index', [
+        $viewData = [
             'products' => $filteredProducts,
             'categories' => $categories,
             'search' => $search,
@@ -84,7 +86,13 @@ class CashierController extends Controller
             'totalItemCount' => $cartSummary['totalItemCount'],
             'totalUniqueCount' => $cartSummary['totalUniqueCount'],
             'totalCartPrice' => $cartSummary['totalCartPrice'],
-        ]);
+        ];
+
+        if ($request->header('X-Partial-Content') === '1') {
+            return view('cashier.partials.catalog-grid', $viewData);
+        }
+
+        return view('cashier.index', $viewData);
     }
 
     /**
@@ -178,9 +186,32 @@ class CashierController extends Controller
     /**
      * Tambahkan 1 item produk ke keranjang sesi kasir.
      */
-    public function addCartItem(Request $request, Product $product): RedirectResponse
+    public function addCartItem(Request $request, Product $product): RedirectResponse|JsonResponse
     {
-        $this->cartService->addItem($request->user()?->id, $product);
+        $userId = $request->user()?->id;
+
+        if ($request->expectsJson()) {
+            if (! $product->is_active || $product->stock <= 0) {
+                return response()->json([
+                    'message' => "Produk '{$product->name}' sedang habis atau tidak aktif.",
+                ], 422);
+            }
+
+            $state = $this->cartService->getState($userId);
+            $currentQty = (int) ($state['items'][$product->id] ?? 0);
+            if ($currentQty >= (int) $product->stock) {
+                return response()->json(array_merge(
+                    ['message' => "Maksimal stok {$product->name} ({$product->stock}) sudah di keranjang."],
+                    $this->buildLightweightCartPayload($userId, $product->id),
+                ), 422);
+            }
+
+            $this->cartService->addItem($userId, $product);
+
+            return response()->json($this->buildLightweightCartPayload($userId, $product->id));
+        }
+
+        $this->cartService->addItem($userId, $product);
 
         return $this->redirectToCartOrigin($request);
     }
@@ -188,9 +219,14 @@ class CashierController extends Controller
     /**
      * Kurangi 1 item produk dari keranjang sesi kasir.
      */
-    public function decreaseCartItem(Request $request, Product $product): RedirectResponse
+    public function decreaseCartItem(Request $request, Product $product): RedirectResponse|JsonResponse
     {
-        $this->cartService->decreaseItem($request->user()?->id, $product);
+        $userId = $request->user()?->id;
+        $this->cartService->decreaseItem($userId, $product);
+
+        if ($request->expectsJson()) {
+            return response()->json($this->buildLightweightCartPayload($userId, $product->id));
+        }
 
         return $this->redirectToCartOrigin($request);
     }
@@ -198,9 +234,17 @@ class CashierController extends Controller
     /**
      * Kosongkan seluruh item di keranjang sesi kasir.
      */
-    public function clearCart(Request $request): RedirectResponse
+    public function clearCart(Request $request): RedirectResponse|JsonResponse
     {
-        $this->cartService->clearItems($request->user()?->id);
+        $userId = $request->user()?->id;
+        $this->cartService->clearItems($userId);
+
+        if ($request->expectsJson()) {
+            return response()->json(array_merge(
+                ['message' => 'Keranjang berhasil dikosongkan.'],
+                $this->buildLightweightCartPayload($userId),
+            ));
+        }
 
         return redirect()->route('cashier.cart');
     }
@@ -208,7 +252,7 @@ class CashierController extends Controller
     /**
      * Simpan pilihan pelanggan, tipe pesanan, dan metode pembayaran ke keranjang sesi.
      */
-    public function updateCartPreferences(Request $request): RedirectResponse
+    public function updateCartPreferences(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'customer_type' => ['nullable', 'string', 'in:umum,registered'],
@@ -221,7 +265,12 @@ class CashierController extends Controller
             'due_date' => ['nullable', 'date'],
         ]);
 
-        $this->cartService->updatePreferences($request->user()?->id, $validated);
+        $userId = $request->user()?->id;
+        $this->cartService->updatePreferences($userId, $validated);
+
+        if ($request->expectsJson()) {
+            return response()->json($this->buildLightweightCartPayload($userId));
+        }
 
         $redirect = redirect()->route('cashier.cart');
 
@@ -235,7 +284,7 @@ class CashierController extends Controller
     /**
      * Simpan pelanggan baru langsung dari drawer keranjang dan pilih untuk transaksi aktif.
      */
-    public function storeQuickCustomer(Request $request): RedirectResponse
+    public function storeQuickCustomer(Request $request): RedirectResponse|JsonResponse
     {
         $normalizedPhone = Customer::normalizePhone($request->input('phone'));
         $request->merge(['phone' => $normalizedPhone]);
@@ -247,6 +296,13 @@ class CashierController extends Controller
         ]);
 
         if ($validator->fails()) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => $validator->errors()->first(),
+                    'errors' => $validator->errors(),
+                ], 422);
+            }
+
             return redirect()
                 ->route('cashier.cart')
                 ->withErrors($validator)
@@ -257,10 +313,27 @@ class CashierController extends Controller
 
         $customer = Customer::create($validator->validated());
 
-        $this->cartService->updatePreferences($request->user()?->id, [
+        $userId = $request->user()?->id;
+        $this->cartService->updatePreferences($userId, [
             'customer_type' => 'registered',
             'customer_id' => $customer->id,
         ]);
+
+        if ($request->expectsJson()) {
+            return response()->json(array_merge(
+                [
+                    'message' => "Pelanggan '{$customer->name}' berhasil ditambahkan dan dipilih.",
+                    'customer' => [
+                        'id' => $customer->id,
+                        'name' => $customer->name,
+                        'initials' => $customer->initials(),
+                        'phone' => $customer->phone,
+                        'address' => $customer->address,
+                    ],
+                ],
+                $this->buildLightweightCartPayload($userId),
+            ), 201);
+        }
 
         return redirect()
             ->route('cashier.cart')
@@ -323,13 +396,80 @@ class CashierController extends Controller
             ->withQueryString()
             ->through(fn (Sale $sale): array => $sale->toSummaryPayload());
 
-        return view('history.index', [
+        $viewData = [
             'transactions' => $transactions,
             'todayCount' => $todayCount,
             'todayTotal' => $todayTotal,
             'search' => $search,
             'filter' => $filter,
-        ]);
+        ];
+
+        if ($request->header('X-Partial-Content') === '1') {
+            return view('history.partials.results', $viewData);
+        }
+
+        return view('history.index', $viewData);
+    }
+
+    /**
+     * Bangun payload ringkas keranjang sesi untuk respons JSON cepat tanpa query berlebih.
+     *
+     * @return array<string, mixed>
+     */
+    private function buildLightweightCartPayload(?int $userId, ?int $productId = null): array
+    {
+        $cartState = $this->cartService->getState($userId);
+        $cartProductIds = array_map('intval', array_keys($cartState['items'] ?? []));
+
+        $productsInCart = empty($cartProductIds)
+            ? collect()
+            : Product::where('is_active', true)->whereIn('id', $cartProductIds)->get();
+
+        $cartSummary = $this->cartService->buildSummary($userId, $productsInCart);
+        $cartState = $this->cartService->getState($userId);
+
+        $selectedCustomer = null;
+        if ($cartState['customer_type'] === 'registered' && ! empty($cartState['customer_id'])) {
+            $customer = Customer::find((int) $cartState['customer_id']);
+            if ($customer) {
+                $selectedCustomer = [
+                    'id' => $customer->id,
+                    'name' => $customer->name,
+                    'initials' => $customer->initials(),
+                    'phone' => $customer->phone,
+                    'address' => $customer->address,
+                ];
+            }
+        }
+
+        $customerDisplayTitle = 'Pelanggan Umum';
+        $customerDisplayInitials = 'UM';
+
+        if ($selectedCustomer) {
+            $customerDisplayTitle = $selectedCustomer['name'];
+            $customerDisplayInitials = $selectedCustomer['initials'];
+        } elseif (trim((string) $cartState['customer_name']) !== '') {
+            $customerDisplayTitle = trim((string) $cartState['customer_name']);
+            $customerDisplayInitials = Customer::makeInitials($customerDisplayTitle);
+        }
+
+        $nextSaleId = ((int) (Sale::max('id') ?? 0)) + 1;
+        $nextNotaCode = '#KSR-'.str_pad((string) $nextSaleId, 4, '0', STR_PAD_LEFT);
+
+        return [
+            'product_id' => $productId,
+            'product_qty' => $productId ? (int) ($cartSummary['cartQtyByProduct'][$productId] ?? 0) : null,
+            'cartItems' => $cartSummary['cartItems'],
+            'cartQtyByProduct' => $cartSummary['cartQtyByProduct'],
+            'totalItemCount' => $cartSummary['totalItemCount'],
+            'totalUniqueCount' => $cartSummary['totalUniqueCount'],
+            'totalCartPrice' => $cartSummary['totalCartPrice'],
+            'cartState' => $cartState,
+            'selectedCustomer' => $selectedCustomer,
+            'customerDisplayTitle' => $customerDisplayTitle,
+            'customerDisplayInitials' => $customerDisplayInitials,
+            'nextNotaCode' => $nextNotaCode,
+        ];
     }
 
     /**
@@ -359,7 +499,7 @@ class CashierController extends Controller
     /**
      * Proses transaksi penjualan kasir dan simpan ke database.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'redirect_to' => 'nullable|string|in:index,cart',
@@ -390,11 +530,15 @@ class CashierController extends Controller
                 $product = $products->get($item['product_id']);
 
                 if (! $product) {
-                    abort(422, 'Produk tidak ditemukan.');
+                    throw ValidationException::withMessages([
+                        'items' => 'Produk tidak ditemukan.',
+                    ]);
                 }
 
                 if ($product->stock < $item['quantity']) {
-                    abort(422, "Stok untuk {$product->name} tidak mencukupi (sisa {$product->stock}).");
+                    throw ValidationException::withMessages([
+                        'items' => "Stok untuk {$product->name} tidak mencukupi (sisa {$product->stock}).",
+                    ]);
                 }
 
                 $sellingPrice = (float) $product->current_selling_price;
@@ -527,6 +671,14 @@ class CashierController extends Controller
         });
 
         $this->cartService->clear($request->user()?->id);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Transaksi kasir berhasil diselesaikan!',
+                'sale_receipt' => $saleData,
+                'cart' => $this->buildLightweightCartPayload($request->user()?->id),
+            ], 201);
+        }
 
         $redirectRoute = ($validated['redirect_to'] ?? 'index') === 'cart'
             ? 'cashier.cart'

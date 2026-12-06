@@ -11,6 +11,7 @@ use App\Models\SaleDetail;
 use App\Models\User;
 use App\Services\ImageService;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -190,7 +191,7 @@ class CourierController extends Controller
 
         $shortName = $this->extractShortName($user->name);
 
-        return view('deliveries.index', [
+        $viewData = [
             'user' => $user,
             'shortName' => $shortName,
             'deliveries' => $filteredDeliveries->values(),
@@ -201,13 +202,19 @@ class CourierController extends Controller
             'sortBy' => $sortBy,
             'sortLabel' => $sortLabel,
             'nextSort' => $nextSort,
-        ]);
+        ];
+
+        if ($request->header('X-Partial-Content') === '1') {
+            return view('deliveries.partials.list', $viewData);
+        }
+
+        return view('deliveries.index', $viewData);
     }
 
     /**
      * Ambil tugas pengiriman baru yang belum memiliki kurir.
      */
-    public function claim(Request $request, Delivery $delivery): RedirectResponse
+    public function claim(Request $request, Delivery $delivery): RedirectResponse|JsonResponse
     {
         /** @var User $user */
         $user = $request->user();
@@ -226,14 +233,24 @@ class CourierController extends Controller
         });
 
         if (! $claimed) {
+            $errorMsg = 'Pengiriman ini sudah diambil kurir lain atau tidak lagi menunggu.';
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $errorMsg], 422);
+            }
+
             return redirect()
                 ->route('courier.deliveries.index')
-                ->with('error', 'Pengiriman ini sudah diambil kurir lain atau tidak lagi menunggu.');
+                ->with('error', $errorMsg);
+        }
+
+        $successMsg = "Pengiriman {$delivery->resiCode()} berhasil ditambahkan ke tugas Anda.";
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $successMsg]);
         }
 
         return redirect()
             ->route('courier.deliveries.index')
-            ->with('success', "Pengiriman {$delivery->resiCode()} berhasil ditambahkan ke tugas Anda.");
+            ->with('success', $successMsg);
     }
 
     /**
@@ -273,20 +290,26 @@ class CourierController extends Controller
 
         $receipt = session('updated_delivery_receipt');
 
-        return view('status.index', [
+        $viewData = [
             'user' => $user,
             'selectedDelivery' => $selectedModel ? $this->mapDeliveryPayload($selectedModel) : null,
             'allDeliveries' => $allDeliveries->map(fn (Delivery $d): array => $this->mapDeliveryPayload($d))->values()->all(),
             'receipt' => $receipt,
             'todayCashCollected' => $cashSummary['collected'],
             'todayCashPendingDeposit' => $cashSummary['pending_deposit'],
-        ]);
+        ];
+
+        if ($request->header('X-Partial-Content') === '1') {
+            return view('status.partials.content', $viewData);
+        }
+
+        return view('status.index', $viewData);
     }
 
     /**
      * Simpan perubahan status pengiriman, bukti foto, dan penagihan tunai COD.
      */
-    public function updateStatus(UpdateDeliveryStatusRequest $request, Delivery $delivery): RedirectResponse
+    public function updateStatus(UpdateDeliveryStatusRequest $request, Delivery $delivery): RedirectResponse|JsonResponse
     {
         Carbon::setLocale('id');
         /** @var User $user */
@@ -295,9 +318,14 @@ class CourierController extends Controller
         abort_unless($delivery->courier_id === $user->id, 403, 'Anda tidak memiliki akses ke pengiriman ini.');
 
         if (in_array($delivery->statusEnum(), [DeliveryStatus::Selesai, DeliveryStatus::Dibatalkan], true)) {
+            $lockedMsg = 'Status pengiriman yang sudah selesai atau gagal tidak dapat diubah kembali.';
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $lockedMsg], 422);
+            }
+
             return redirect()
                 ->route('courier.status.index', ['delivery' => $delivery->id])
-                ->with('error', 'Status pengiriman yang sudah selesai atau gagal tidak dapat diubah kembali.');
+                ->with('error', $lockedMsg);
         }
 
         $validated = $request->validated();
@@ -412,6 +440,37 @@ class CourierController extends Controller
             ];
         });
 
+        if ($request->expectsJson()) {
+            $today = Carbon::today();
+            $allDeliveries = Delivery::with(['sale.customer', 'sale.payments', 'sale.saleDetails.product'])
+                ->forCourier($user->id)
+                ->orderByRaw("CASE WHEN status = 'diantar' THEN 0 WHEN status = 'menunggu' THEN 1 WHEN status = 'selesai' THEN 2 ELSE 3 END")
+                ->orderByRaw('COALESCE(scheduled_at, created_at) ASC')
+                ->orderBy('id', 'asc')
+                ->get();
+
+            $cashSummary = $this->calculateTodayCashSummary($allDeliveries, $user->id, $today);
+            $mappedAll = $allDeliveries->map(fn (Delivery $d): array => $this->mapDeliveryPayload($d))->values()->all();
+            $selectedPayload = collect($mappedAll)->firstWhere('id', $delivery->id);
+
+            $html = view('status.partials.content', [
+                'user' => $user,
+                'selectedDelivery' => $selectedPayload,
+                'allDeliveries' => $mappedAll,
+                'receipt' => $receipt,
+                'todayCashCollected' => $cashSummary['collected'],
+                'todayCashPendingDeposit' => $cashSummary['pending_deposit'],
+            ])->render();
+
+            return response()->json([
+                'message' => $receipt['headline'].' berhasil disimpan.',
+                'receipt' => $receipt,
+                'todayCashCollected' => $cashSummary['collected'],
+                'todayCashPendingDeposit' => $cashSummary['pending_deposit'],
+                'html' => $html,
+            ]);
+        }
+
         return redirect()
             ->route('courier.status.index', ['delivery' => $delivery->id])
             ->with('updated_delivery_receipt', $receipt);
@@ -420,7 +479,7 @@ class CourierController extends Controller
     /**
      * Tandai seluruh uang tunai COD hari ini telah disetor ke kasir.
      */
-    public function depositCash(Request $request): RedirectResponse
+    public function depositCash(Request $request): RedirectResponse|JsonResponse
     {
         /** @var User $user */
         $user = $request->user();
@@ -445,14 +504,28 @@ class CourierController extends Controller
         });
 
         if ($depositedCount === 0) {
+            $emptyMsg = 'Tidak ada setoran tunai tertunda untuk hari ini.';
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $emptyMsg], 422);
+            }
+
             return redirect()
                 ->back()
-                ->with('error', 'Tidak ada setoran tunai tertunda untuk hari ini.');
+                ->with('error', $emptyMsg);
+        }
+
+        $successMsg = 'Setoran tunai hari ini berhasil dikonfirmasi telah diserahkan ke kasir.';
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $successMsg,
+                'depositedCount' => $depositedCount,
+                'todayCashPendingDeposit' => 0.0,
+            ]);
         }
 
         return redirect()
             ->back()
-            ->with('success', 'Setoran tunai hari ini berhasil dikonfirmasi telah diserahkan ke kasir.');
+            ->with('success', $successMsg);
     }
 
     /**
