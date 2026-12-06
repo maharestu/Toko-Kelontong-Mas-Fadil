@@ -62,6 +62,7 @@ class CategoryManagementTest extends TestCase
         $response->assertSee('Kelola Kategori');
         $response->assertSee('DAFTAR KATEGORI');
         $response->assertSee('Tips Warung Rapi');
+        $response->assertDontSee('Database Aktif');
     }
 
     public function test_displays_existing_categories_with_product_counts(): void
@@ -158,6 +159,30 @@ class CategoryManagementTest extends TestCase
             'current_selling_price' => 5000,
             'is_active' => true,
         ]);
+
+        $response = $this->actingAs($this->createAdmin())->delete(route('categories.destroy', $category));
+
+        $response->assertRedirect(route('categories.index'));
+        $response->assertSessionHas('error');
+        $this->assertDatabaseHas('categories', [
+            'id' => $category->id,
+        ]);
+    }
+
+    public function test_prevents_deleting_category_that_only_has_soft_deleted_products(): void
+    {
+        $category = Category::create(['name' => 'Produk Arsip']);
+
+        $product = Product::create([
+            'category_id' => $category->id,
+            'name' => 'Biskuit Kaleng',
+            'unit' => 'kaleng',
+            'stock' => 5,
+            'current_purchase_price' => 20000,
+            'current_selling_price' => 25000,
+            'is_active' => true,
+        ]);
+        $product->delete();
 
         $response = $this->actingAs($this->createAdmin())->delete(route('categories.destroy', $category));
 

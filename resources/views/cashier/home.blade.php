@@ -55,8 +55,7 @@
                 </div>
 
                 @if ($overdueKasbonCount > 0)
-                    <a href="{{ route('kasbon.index', ['filter' => 'overdue']) }}" class="flex items-start gap-2.5 p-2 rounded-xl bg-rose-50/70 border border-rose-100 hover:bg-rose-50 transition">
-                        <span class="w-2 h-2 rounded-full bg-rose-500 mt-1 shrink-0"></span>
+                    <a href="{{ route('kasbon.index', ['filter' => 'overdue']) }}" class="block p-2 rounded-xl bg-rose-50/70 border border-rose-100 hover:bg-rose-50 transition">
                         <div class="text-[11px] leading-snug">
                             <p class="font-bold text-rose-800">{{ $overdueKasbonCount }} Nota Kasbon Lewat Tempo</p>
                             <p class="text-rose-600 mt-0.5">Tap untuk buka daftar kasbon jatuh tempo.</p>
@@ -65,8 +64,7 @@
                 @endif
 
                 @if ($dueTodayKasbonCount > 0)
-                    <a href="{{ route('kasbon.index', ['filter' => 'unpaid']) }}" class="flex items-start gap-2.5 p-2 rounded-xl bg-amber-50/80 border border-amber-100 hover:bg-amber-50 transition">
-                        <span class="w-2 h-2 rounded-full bg-amber-500 mt-1 shrink-0"></span>
+                    <a href="{{ route('kasbon.index', ['filter' => 'unpaid']) }}" class="block p-2 rounded-xl bg-amber-50/80 border border-amber-100 hover:bg-amber-50 transition">
                         <div class="text-[11px] leading-snug">
                             <p class="font-bold text-amber-900">{{ $dueTodayKasbonCount }} Kasbon Jatuh Tempo Hari Ini</p>
                             <p class="text-amber-700 mt-0.5">Segera konfirmasi pembayaran ke pelanggan.</p>
@@ -75,8 +73,7 @@
                 @endif
 
                 @if ($lowStockCount > 0)
-                    <a href="{{ route('cashier.index') }}" class="flex items-start gap-2.5 p-2 rounded-xl bg-gray-50 border border-gray-100 hover:bg-gray-100/70 transition">
-                        <span class="w-2 h-2 rounded-full bg-amber-500 mt-1 shrink-0"></span>
+                    <a href="{{ route('cashier.index') }}" class="block p-2 rounded-xl bg-gray-50 border border-gray-100 hover:bg-gray-100/70 transition">
                         <div class="text-[11px] leading-snug">
                             <p class="font-bold text-gray-800">{{ $lowStockCount }} Produk Stok Kritis (&le; 5)</p>
                             <p class="text-gray-500 mt-0.5">Informasikan admin untuk pencatatan restock.</p>

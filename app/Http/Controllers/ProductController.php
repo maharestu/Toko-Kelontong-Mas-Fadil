@@ -122,10 +122,18 @@ class ProductController extends Controller
     {
         abort_unless($request->user()?->isAdmin() ?? false, 403);
 
-        if ($product->saleDetails()->exists() || $product->restockDetails()->exists()) {
+        $hasHistory = $product->saleDetails()->exists()
+            || $product->restockDetails()->exists()
+            || $product->stockMovements()->exists();
+
+        $productName = $product->name;
+
+        if ($hasHistory) {
+            $product->delete();
+
             return redirect()
                 ->route('products.index')
-                ->with('error', "Produk '{$product->name}' tidak dapat dihapus karena memiliki riwayat transaksi penjualan atau kulakan. Non-aktifkan status produk sebagai gantinya.");
+                ->with('success', "Produk '{$productName}' berhasil dihapus dari daftar aktif.");
         }
 
         $disk = config('filesystems.product_disk', 'public');
@@ -134,10 +142,10 @@ class ProductController extends Controller
             Storage::disk($disk)->delete($product->image);
         }
 
-        $product->delete();
+        $product->forceDelete();
 
         return redirect()
             ->route('products.index')
-            ->with('success', "Produk '{$product->name}' berhasil dihapus.");
+            ->with('success', "Produk '{$productName}' berhasil dihapus.");
     }
 }

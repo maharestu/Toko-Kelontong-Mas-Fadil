@@ -14,7 +14,7 @@
         <header class="mb-4">
             <h1 class="text-2xl font-bold tracking-tight text-gray-900">Kelola Kategori</h1>
             <p class="text-xs text-gray-500 font-medium mt-0.5">
-                Total {{ $categories->total() }} Kategori &bull; <span class="text-emerald-700 font-semibold">Database Aktif</span>
+                Total {{ $categories->total() }} Kategori
             </p>
         </header>
 
