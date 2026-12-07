@@ -262,7 +262,10 @@
                 reader.onload = function(e) {
                     imagePreview.src = e.target.result;
                     fileNameLabel.textContent = file.name;
-                    fileSizeLabel.textContent = (file.size / (1024 * 1024)).toFixed(1) + ' MB • ' + file.name.split('.').pop().toUpperCase();
+                    const formattedSize = file.size < 1024 * 1024
+                        ? Math.max(1, Math.round(file.size / 1024)) + ' KB'
+                        : (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+                    fileSizeLabel.textContent = formattedSize + ' • ' + file.name.split('.').pop().toUpperCase();
                     uploadPlaceholder.classList.add('hidden');
                     uploadPreviewBox.classList.remove('hidden');
                 };
