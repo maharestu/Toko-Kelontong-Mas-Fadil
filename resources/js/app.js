@@ -1,6 +1,7 @@
 
 
 import Alpine from 'alpinejs';
+import { initHeaderPopovers, initSaleDetailDrawers } from './lib/ui-globals';
 
 window.Alpine = Alpine;
 
@@ -87,5 +88,16 @@ window.addEventListener('afterprint', () => {
     isReceiptPreparedByClick = false;
     clearReceiptPrintRoot();
 });
+
+function initUiGlobals() {
+    initHeaderPopovers();
+    initSaleDetailDrawers();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initUiGlobals, { once: true });
+} else {
+    initUiGlobals();
+}
 
 Alpine.start();

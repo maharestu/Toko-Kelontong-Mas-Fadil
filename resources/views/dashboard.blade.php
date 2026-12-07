@@ -1,36 +1,32 @@
 <x-app-layout>
+    @php
+        $adminUser = Auth::user();
+        $hasAlerts = $criticalCount > 0;
+    @endphp
+
     <div class="p-4 sm:p-5 space-y-4">
         <!-- 1. Header Profil & Toko -->
-        <div class="flex items-center justify-between pt-1">
-            <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl bg-[#14281f] text-white flex items-center justify-center font-bold text-sm tracking-wider shadow-sm flex-shrink-0">
-                    MA
-                </div>
-                <div>
-                    <h2 class="text-sm font-bold text-gray-900 leading-tight">{{ config('app.name') }}</h2>
-                    <p class="text-[11px] text-gray-400 font-normal">{{ ucfirst(Auth::user()?->role instanceof \App\Enums\UserRole ? Auth::user()->role->value : (Auth::user()?->role ?? 'Admin')) }}</p>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-2">
-                <!-- Notifikasi Bell -->
-                <button type="button" class="relative w-8 h-8 rounded-full flex items-center justify-center text-gray-700 hover:bg-gray-100 transition focus:outline-none">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
-                        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
-                    </svg>
-                    <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-rose-500 ring-2 ring-white"></span>
-                </button>
-
-                <!-- User Avatar -->
-                <div class="w-8 h-8 rounded-full bg-gray-900 text-white flex items-center justify-center text-xs font-semibold shadow-sm">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
-                        <circle cx="12" cy="7" r="4"/>
-                    </svg>
-                </div>
-            </div>
-        </div>
+        <x-dashboard-header
+            :user="$adminUser"
+            :role-label="ucfirst($adminUser->role?->value ?? 'Admin')"
+            :has-alerts="$hasAlerts"
+            notification-title="Info Stok"
+        >
+            <x-slot:notifications>
+                @if ($criticalCount > 0)
+                    <a href="{{ route('restocks.index') }}" class="block p-2 rounded-xl bg-rose-50/70 border border-rose-100 hover:bg-rose-50 transition">
+                        <div class="text-[11px] leading-snug">
+                            <p class="font-bold text-rose-800">{{ $criticalCount }} Produk Stok Kritis (&le; 5)</p>
+                            <p class="text-rose-600 mt-0.5">Tap untuk buka halaman restock dan catat barang masuk.</p>
+                        </div>
+                    </a>
+                @else
+                    <div class="py-3 text-center text-[11px] text-gray-400">
+                        Belum ada pengingat baru.
+                    </div>
+                @endif
+            </x-slot:notifications>
+        </x-dashboard-header>
 
         <!-- 2. Shift & Tanggal Info Bar -->
         <div class="text-[11px] text-gray-500 px-0.5">

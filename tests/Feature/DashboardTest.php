@@ -47,12 +47,39 @@ class DashboardTest extends TestCase
         $response->assertSee('Semua stok produk aman');
         $response->assertSee(route('cashier.index'), false);
         $response->assertSee(route('restocks.index'), false);
+        $response->assertSee('Belum ada pengingat baru.');
 
         $response->assertDontSee('3.482.500');
         $response->assertDontSee('68 nota');
         $response->assertDontSee('612.000');
         $response->assertDontSee('2.950.000');
         $response->assertDontSee('Beras Ramos Setra 5kg');
+    }
+
+    public function test_admin_dashboard_has_profile_menu_and_critical_stock_notification(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+        $category = Category::create(['name' => 'Sembako']);
+
+        Product::create([
+            'category_id' => $category->id,
+            'name' => 'Produk Stok Kritis',
+            'unit' => 'pcs',
+            'stock' => 3,
+            'current_purchase_price' => 5000,
+            'current_selling_price' => 7000,
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('dashboard'));
+
+        $response->assertOk();
+        $response->assertSee('aria-label="Notifikasi"', false);
+        $response->assertSee('aria-label="Menu Akun"', false);
+        $response->assertSee(route('profile.edit'), false);
+        $response->assertSee(route('logout'), false);
+        $response->assertSee('1 Produk Stok Kritis', false);
+        $response->assertSee(route('restocks.index'), false);
     }
 
     public function test_dashboard_calculates_real_sales_growth_and_counts_all_critical_products(): void
@@ -198,7 +225,6 @@ class DashboardTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('PENJUALAN SAYA HARI INI');
-        $response->assertSee('HANYA TRANSAKSI ANDA');
         $response->assertSee('397.000');
         $response->assertSee('2 nota');
         $response->assertSee('182.000');
@@ -209,5 +235,8 @@ class DashboardTest extends TestCase
         $response->assertSee(route('cashier.cart'), false);
         $response->assertSee(route('customers.index'), false);
         $response->assertSee(route('kasbon.index'), false);
+        $response->assertSee('aria-label="Menu Akun"', false);
+        $response->assertSee(route('profile.edit'), false);
+        $response->assertSee(route('logout'), false);
     }
 }

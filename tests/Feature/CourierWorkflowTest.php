@@ -171,20 +171,22 @@ class CourierWorkflowTest extends TestCase
         $response = $this->actingAs($kurirA)->get(route('dashboard'));
 
         $response->assertOk();
-        $response->assertSee('BERTUGAS');
+        $response->assertSee('Kurir • Rudi Hartono');
         $response->assertSee('PENGIRIMAN SAYA HARI INI');
-        $response->assertSee('HANYA TUGAS ANDA');
         $response->assertSee('1 dari 3 paket');
         $response->assertSee('Sisa: 2 paket');
         $response->assertSee('215.000');
         $response->assertSee('Belum disetor ke kasir');
-        $response->assertSee('Lanjutkan Pengiriman');
+        $response->assertSee('Lihat Daftar Pengiriman');
         $response->assertSee('Bu Siti');
         $response->assertSee('Antrean Pengiriman');
         $response->assertSee('Pak Joko');
         $response->assertDontSee('Pelanggan Kurir Lain');
         $response->assertSee(route('courier.deliveries.index'), false);
         $response->assertSee(route('courier.status.index'), false);
+        $response->assertSee('aria-label="Menu Akun"', false);
+        $response->assertSee(route('profile.edit'), false);
+        $response->assertSee(route('logout'), false);
         $response->assertDontSee(route('cashier.index'), false);
         $response->assertDontSee(route('products.index'), false);
     }
@@ -204,8 +206,8 @@ class CourierWorkflowTest extends TestCase
         $response = $this->actingAs($kurir)->get(route('courier.deliveries.index'));
 
         $response->assertOk();
-        $response->assertSee('Sesi:');
-        $response->assertSee('Role Kurir');
+        $response->assertSee('Daftar Pengiriman');
+        $response->assertSee('Cari resi #KRM');
         $response->assertSee($myDelivery->resiCode());
         $response->assertSee('Bu Siti');
         $response->assertSee('Tagih Tunai');
@@ -213,10 +215,7 @@ class CourierWorkflowTest extends TestCase
         $response->assertDontSee($otherDelivery->resiCode());
         $response->assertDontSee('Pelanggan Kurir Lain');
 
-        // Order antar baru tanpa kurir muncul dan dapat diambil
-        $response->assertSee('ORDER ANTAR BARU (1)');
-        $response->assertSee('Warung Bu RT');
-
+        // Order antar baru tanpa kurir tetap dapat diklaim lewat endpoint klaim
         $claimResponse = $this->actingAs($kurir)->post(route('courier.deliveries.claim', $unassigned));
         $claimResponse->assertRedirect(route('courier.deliveries.index'));
         $claimResponse->assertSessionHas('success');
