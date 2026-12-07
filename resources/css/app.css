@@ -25,7 +25,7 @@
         print-color-adjust: exact;
     }
 
-    body.is-printing-receipt > *:not(#receipt-print-root) {
+    body.is-printing-receipt>*:not(#receipt-print-root) {
         display: none !important;
     }
 
