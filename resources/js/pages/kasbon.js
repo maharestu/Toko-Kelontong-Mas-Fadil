@@ -183,6 +183,7 @@ export function initKasbon() {
                             errorBox.classList.remove('hidden');
                         }
                         showToast('error', error.message || 'Gagal mencatat pembayaran.');
+                    } finally {
                         isPaying = false;
                         if (submitBtn) {
                             submitBtn.disabled = false;

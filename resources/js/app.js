@@ -5,7 +5,7 @@ import { initHeaderPopovers, initSaleDetailDrawers } from './lib/ui-globals';
 import { initCourierDeliveries } from './pages/courier-deliveries';
 import { initCourierStatus } from './pages/courier-status';
 import { initKasbon } from './pages/kasbon';
-import { initKasirCart } from './pages/kasir-cart';
+import { initKasirCart, initReceiptModal } from './pages/kasir-cart';
 import { initKasirCatalog } from './pages/kasir-catalog';
 import { initKasirCustomers } from './pages/kasir-customers';
 import { initKasirHistory } from './pages/kasir-history';
@@ -109,6 +109,7 @@ const PAGE_INITIALIZERS = {
 function initUiGlobals() {
     initHeaderPopovers();
     initSaleDetailDrawers();
+    initReceiptModal();
 
     document.querySelectorAll('[data-page]').forEach((el) => {
         const init = PAGE_INITIALIZERS[el.dataset.page];
