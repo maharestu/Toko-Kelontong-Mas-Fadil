@@ -198,7 +198,8 @@ export function initCourierStatus() {
                 }
 
                 try {
-                    const result = await requestJson(statusForm.action, {
+                    const actionUrl = statusForm.getAttribute('action');
+                    const result = await requestJson(actionUrl, {
                         method: 'POST',
                         body: new FormData(statusForm),
                     });
@@ -242,7 +243,8 @@ export function initCourierStatus() {
                 }
 
                 try {
-                    const result = await requestJson(depositForm.action, {
+                    const depositUrl = depositForm.getAttribute('action');
+                    const result = await requestJson(depositUrl, {
                         method: 'POST',
                         body: new FormData(depositForm),
                     });
