@@ -2,6 +2,13 @@
 
 import Alpine from 'alpinejs';
 import { initHeaderPopovers, initSaleDetailDrawers } from './lib/ui-globals';
+import { initCourierDeliveries } from './pages/courier-deliveries';
+import { initCourierStatus } from './pages/courier-status';
+import { initKasbon } from './pages/kasbon';
+import { initKasirCart } from './pages/kasir-cart';
+import { initKasirCatalog } from './pages/kasir-catalog';
+import { initKasirCustomers } from './pages/kasir-customers';
+import { initKasirHistory } from './pages/kasir-history';
 
 window.Alpine = Alpine;
 
@@ -89,9 +96,26 @@ window.addEventListener('afterprint', () => {
     clearReceiptPrintRoot();
 });
 
+const PAGE_INITIALIZERS = {
+    'courier-deliveries': initCourierDeliveries,
+    'courier-status': initCourierStatus,
+    'kasir-cart': initKasirCart,
+    'kasir-catalog': initKasirCatalog,
+    'kasir-customers': initKasirCustomers,
+    'kasir-history': initKasirHistory,
+    'kasir-kasbon': initKasbon,
+};
+
 function initUiGlobals() {
     initHeaderPopovers();
     initSaleDetailDrawers();
+
+    document.querySelectorAll('[data-page]').forEach((el) => {
+        const init = PAGE_INITIALIZERS[el.dataset.page];
+        if (init) {
+            init();
+        }
+    });
 }
 
 if (document.readyState === 'loading') {
