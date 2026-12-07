@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Enums\DeliveryStatus;
 use App\Enums\MovementType;
 use App\Enums\OrderType;
 use App\Enums\PaymentType;
 use App\Enums\UserRole;
 use App\Models\Category;
 use App\Models\Customer;
+use App\Models\Delivery;
 use App\Models\Product;
 use App\Models\Sale;
 use App\Models\User;
@@ -369,5 +371,117 @@ class CashierTest extends TestCase
         $response->assertSee('data-receipt-summary-label', false);
         $response->assertSee('data-receipt-ignore class="print:hidden', false);
         $response->assertSee('onclick="printReceipt(this)"', false);
+    }
+
+    public function test_delivery_order_requires_delivery_address(): void
+    {
+        $kasir = User::factory()->create(['role' => UserRole::Kasir]);
+        $category = Category::create(['name' => 'Sembako']);
+        $product = Product::create([
+            'category_id' => $category->id,
+            'name' => 'Gula Pasir 1kg',
+            'unit' => 'bks',
+            'stock' => 10,
+            'current_purchase_price' => 14000,
+            'current_selling_price' => 17000,
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($kasir)->post(route('cashier.store'), [
+            'customer_type' => 'umum',
+            'customer_name' => 'Pelanggan Delivery',
+            'order_type' => 'delivery',
+            'delivery_address' => '',
+            'payment_type' => 'langsung',
+            'payment_method' => 'cash',
+            'paid_amount' => 17000,
+            'items' => [
+                [
+                    'product_id' => $product->id,
+                    'quantity' => 1,
+                ],
+            ],
+        ]);
+
+        $response->assertSessionHasErrors('delivery_address');
+        $this->assertDatabaseCount('sales', 0);
+        $this->assertDatabaseCount('deliveries', 0);
+    }
+
+    public function test_cashier_can_create_cod_delivery_and_assign_courier_end_to_end(): void
+    {
+        $kasir = User::factory()->create(['role' => UserRole::Kasir]);
+        $kurir = User::factory()->create(['role' => UserRole::Kurir, 'name' => 'Kurir Andi']);
+        $category = Category::create(['name' => 'Sembako']);
+        $product = Product::create([
+            'category_id' => $category->id,
+            'name' => 'Minyak Goreng 2L',
+            'unit' => 'btl',
+            'stock' => 10,
+            'current_purchase_price' => 32000,
+            'current_selling_price' => 38000,
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($kasir)->post(route('cashier.store'), [
+            'redirect_to' => 'cart',
+            'customer_type' => 'umum',
+            'customer_name' => 'Bu Ani',
+            'order_type' => 'delivery',
+            'delivery_address' => 'Jl. Melati No. 8',
+            'courier_id' => $kurir->id,
+            'payment_type' => 'langsung',
+            'is_cod' => '1',
+            'items' => [
+                [
+                    'product_id' => $product->id,
+                    'quantity' => 1,
+                ],
+            ],
+        ]);
+
+        $response->assertRedirect(route('cashier.cart'));
+        $response->assertSessionHas('success');
+
+        $sale = Sale::firstOrFail();
+        $delivery = Delivery::firstOrFail();
+
+        $this->assertSame(OrderType::Delivery, $sale->order_type);
+        $this->assertSame(0.0, $sale->paidAmount());
+        $this->assertSame($kurir->id, $delivery->courier_id);
+        $this->assertSame(DeliveryStatus::Menunggu, $delivery->status);
+        $this->assertTrue($delivery->requiresCashCollection());
+
+        // Kurir menyelesaikan pengiriman dan menagih tunai COD
+        $courierResp = $this->actingAs($kurir)->post(route('courier.status.update', $delivery), [
+            'action' => 'terkirim',
+            'recipient_name' => 'Bu Ani',
+            'cash_collected' => '1',
+        ]);
+
+        $courierResp->assertRedirect(route('courier.status.index', ['delivery' => $delivery->id]));
+        $delivery->refresh();
+
+        $this->assertSame(DeliveryStatus::Selesai, $delivery->status);
+        $this->assertSame(38000.0, (float) $delivery->cash_collected_amount);
+        $this->assertSame(38000.0, $sale->fresh()->paidAmount());
+
+        // Kurir menyetor uang COD ke kasir
+        $depositResp = $this->actingAs($kurir)->post(route('courier.cash.deposit'));
+        $depositResp->assertRedirect();
+        $this->assertNotNull($delivery->fresh()->cash_deposited_at);
+    }
+
+    public function test_cashier_cart_renders_delivery_and_cod_controls(): void
+    {
+        $kasir = User::factory()->create(['role' => UserRole::Kasir]);
+
+        $response = $this->actingAs($kasir)->get(route('cashier.cart'));
+
+        $response->assertOk();
+        $response->assertSee('Antar Kurir');
+        $response->assertSee('cart-delivery-address-input', false);
+        $response->assertSee('cart-courier-select', false);
+        $response->assertSee('COD (Kurir)');
     }
 }

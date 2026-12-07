@@ -31,6 +31,22 @@
                         <span class="text-gray-500">Status</span>
                         <span class="font-bold text-[#173628]">{{ $trx['badge_label'] }}</span>
                     </div>
+                    @if (! empty($trx['delivery']))
+                        <div class="pt-1.5 mt-1.5 border-t border-gray-200/70 space-y-1">
+                            <div class="flex justify-between">
+                                <span class="text-gray-500">Resi Pengiriman</span>
+                                <span class="font-bold text-gray-900">{{ $trx['delivery']['resi_code'] }} ({{ $trx['delivery']['status_label'] }})</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-500">Kurir</span>
+                                <span class="font-semibold text-gray-800">{{ $trx['delivery']['courier_name'] }}</span>
+                            </div>
+                            <div class="flex justify-between gap-4">
+                                <span class="text-gray-500 shrink-0">Alamat</span>
+                                <span class="font-medium text-gray-700 text-right">{{ $trx['delivery']['delivery_address'] }}</span>
+                            </div>
+                        </div>
+                    @endif
                 </div>
 
                 <div class="space-y-1.5">

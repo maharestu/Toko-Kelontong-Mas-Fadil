@@ -37,6 +37,8 @@
             <input type="hidden" id="checkout-customer-name" name="customer_name" value="{{ $cartState['customer_name'] ?? '' }}">
             <input type="hidden" id="checkout-order-type" name="order_type" value="{{ $orderType }}">
             <input type="hidden" id="checkout-delivery-address" name="delivery_address" value="{{ $cartState['delivery_address'] ?? '' }}">
+            <input type="hidden" id="checkout-courier-id" name="courier_id" value="{{ $cartState['courier_id'] ?? '' }}">
+            <input type="hidden" id="checkout-is-cod" name="is_cod" value="{{ $paymentMode === 'cod' ? '1' : '0' }}">
             <input type="hidden" id="checkout-payment-type" name="payment_type" value="{{ $backendPaymentType }}">
             <input type="hidden" id="checkout-payment-method" name="payment_method" value="{{ $backendPaymentMethod }}">
 
@@ -54,7 +56,7 @@
                     <span id="payment-drawer-total-label" class="text-2xl font-black tabular-nums">Rp {{ number_format($totalCartPrice, 0, ',', '.') }}</span>
                 </div>
                 <span id="payment-drawer-mode-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/10 border border-white/15">
-                    {{ $paymentMode === 'tunai' ? 'TUNAI' : ($paymentMode === 'nontunai' ? 'NON-TUNAI' : 'KASBON') }}
+                    {{ $paymentMode === 'tunai' ? 'TUNAI' : ($paymentMode === 'nontunai' ? 'NON-TUNAI' : ($paymentMode === 'cod' ? 'COD' : 'KASBON')) }}
                 </span>
             </div>
 
@@ -107,6 +109,14 @@
                 </div>
             </div>
 
+            <!-- Panel COD -->
+            <div id="payment-panel-cod" class="bg-sky-50/70 p-3.5 rounded-2xl border border-sky-200/80 space-y-2 {{ $paymentMode === 'cod' ? '' : 'hidden' }}">
+                <p class="text-xs font-bold text-sky-950">Bayar di Tempat (COD via Kurir)</p>
+                <p class="text-[11px] text-sky-800 leading-relaxed">
+                    Tagihan akan dibawa kurir dan ditagih tunai kepada penerima saat pesanan selesai diantar.
+                </p>
+            </div>
+
             <!-- Panel KASBON -->
             <div id="payment-panel-kasbon" class="bg-amber-50/70 p-3.5 rounded-2xl border border-amber-200/80 space-y-3 {{ $paymentMode === 'kasbon' ? '' : 'hidden' }}">
                 <div class="flex items-center justify-between text-xs">
@@ -133,7 +143,7 @@
                 @disabled($totalItemCount === 0)
                 class="w-full bg-[#173628] hover:bg-[#10271c] active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
             >
-                <span id="checkout-submit-btn-label">{{ $paymentMode === 'kasbon' ? 'Catat Sebagai Kasbon' : 'Selesaikan Transaksi' }}</span>
+                <span id="checkout-submit-btn-label">{{ $paymentMode === 'kasbon' ? 'Catat Sebagai Kasbon' : ($paymentMode === 'cod' ? 'Buat Pesanan COD' : 'Selesaikan Transaksi') }}</span>
             </button>
         </form>
     </div>

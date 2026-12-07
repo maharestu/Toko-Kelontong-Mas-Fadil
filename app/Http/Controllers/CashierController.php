@@ -7,6 +7,7 @@ use App\Enums\MovementType;
 use App\Enums\OrderType;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentType;
+use App\Enums\UserRole;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\Delivery;
@@ -15,6 +16,7 @@ use App\Models\Product;
 use App\Models\Sale;
 use App\Models\SaleDetail;
 use App\Models\StockMovement;
+use App\Models\User;
 use App\Services\CashierCartService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -23,6 +25,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -164,6 +167,10 @@ class CashierController extends Controller
                 : 'Walk-in • Langsung di Toko';
         }
 
+        $couriers = User::where('role', UserRole::Kurir)
+            ->orderBy('name', 'asc')
+            ->get(['id', 'name']);
+
         $nextSaleId = ((int) (Sale::max('id') ?? 0)) + 1;
         $nextNotaCode = '#KSR-'.str_pad((string) $nextSaleId, 4, '0', STR_PAD_LEFT);
 
@@ -174,6 +181,7 @@ class CashierController extends Controller
             'totalCartPrice' => $cartSummary['totalCartPrice'],
             'cartState' => $cartState,
             'customers' => $customers,
+            'couriers' => $couriers,
             'selectedCustomer' => $selectedCustomer,
             'customerDisplayTitle' => $customerDisplayTitle,
             'customerDisplayInitials' => $customerDisplayInitials,
@@ -260,7 +268,8 @@ class CashierController extends Controller
             'customer_name' => ['nullable', 'string', 'max:255'],
             'order_type' => ['nullable', 'string', 'in:direct,delivery'],
             'delivery_address' => ['nullable', 'string', 'max:500'],
-            'payment_mode' => ['nullable', 'string', 'in:tunai,nontunai,kasbon'],
+            'courier_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where('role', UserRole::Kurir->value)],
+            'payment_mode' => ['nullable', 'string', 'in:tunai,nontunai,kasbon,cod'],
             'non_tunai_method' => ['nullable', 'string', 'in:qris,transfer'],
             'due_date' => ['nullable', 'date'],
         ]);
@@ -363,7 +372,7 @@ class CashierController extends Controller
         $todayTotal = (float) (clone $todaySalesQuery)->sum('total_amount');
 
         $filteredQuery = (clone $baseQuery)
-            ->with(['customer', 'payments', 'saleDetails.product'])
+            ->with(['customer', 'payments', 'saleDetails.product', 'delivery.courier'])
             ->orderByDesc('created_at')
             ->orderByDesc('id');
 
@@ -508,7 +517,9 @@ class CashierController extends Controller
             'customer_name' => 'nullable|string|max:255',
             'order_type' => 'required|string|in:direct,delivery',
             'delivery_address' => 'nullable|string|max:500',
+            'courier_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where('role', UserRole::Kurir->value)],
             'payment_type' => 'required|string|in:langsung,kredit',
+            'is_cod' => 'nullable|boolean',
             'payment_method' => 'nullable|string|in:cash,transfer,qris',
             'paid_amount' => 'nullable|numeric|min:0',
             'due_date' => 'nullable|date',
@@ -518,8 +529,9 @@ class CashierController extends Controller
         ]);
 
         $userId = Auth::id() ?? 1;
+        $isCodRequest = $request->boolean('is_cod');
 
-        $saleData = DB::transaction(function () use ($validated, $userId): array {
+        $saleData = DB::transaction(function () use ($validated, $userId, $isCodRequest): array {
             $productIds = collect($validated['items'])->pluck('product_id');
             $products = Product::whereIn('id', $productIds)->lockForUpdate()->get()->keyBy('id');
 
@@ -572,6 +584,20 @@ class CashierController extends Controller
             $orderTypeEnum = $validated['order_type'] === 'delivery' ? OrderType::Delivery : OrderType::Direct;
             $paymentTypeEnum = $validated['payment_type'] === 'kredit' ? PaymentType::Kredit : PaymentType::Langsung;
 
+            $deliveryAddress = '';
+            if ($orderTypeEnum === OrderType::Delivery) {
+                $deliveryAddress = trim((string) ($validated['delivery_address'] ?? ''));
+                if ($deliveryAddress === '' && $customerModel && $customerModel->address) {
+                    $deliveryAddress = trim((string) $customerModel->address);
+                }
+
+                if ($deliveryAddress === '') {
+                    throw ValidationException::withMessages([
+                        'delivery_address' => 'Alamat pengiriman wajib diisi untuk pesanan antar kurir.',
+                    ]);
+                }
+            }
+
             $sale = Sale::create([
                 'user_id' => $userId,
                 'customer_id' => $customerId,
@@ -607,32 +633,27 @@ class CashierController extends Controller
             }
 
             if ($orderTypeEnum === OrderType::Delivery) {
-                $deliveryAddress = trim((string) ($validated['delivery_address'] ?? ''));
-                if ($deliveryAddress === '' && $customerModel && $customerModel->address) {
-                    $deliveryAddress = $customerModel->address;
-                }
-
-                if ($deliveryAddress !== '') {
-                    Delivery::create([
-                        'sale_id' => $sale->id,
-                        'delivery_address' => $deliveryAddress,
-                        'scheduled_at' => now(),
-                        'status' => DeliveryStatus::Menunggu,
-                    ]);
-                }
+                Delivery::create([
+                    'sale_id' => $sale->id,
+                    'courier_id' => $validated['courier_id'] ?? null,
+                    'delivery_address' => $deliveryAddress,
+                    'scheduled_at' => now(),
+                    'status' => DeliveryStatus::Menunggu,
+                ]);
             }
 
-            // Catat Pembayaran jika Tunai/Langsung
-            $paidAmount = $paymentTypeEnum === PaymentType::Langsung
+            // Catat Pembayaran jika Tunai/Langsung (kecuali COD yang ditagih kurir)
+            $isCod = $orderTypeEnum === OrderType::Delivery && $paymentTypeEnum === PaymentType::Langsung && $isCodRequest;
+            $paidAmount = ($paymentTypeEnum === PaymentType::Langsung && ! $isCod)
                 ? (float) ($validated['paid_amount'] ?? $totalAmount)
                 : 0.0;
-            $change = $paymentTypeEnum === PaymentType::Langsung
+            $change = ($paymentTypeEnum === PaymentType::Langsung && ! $isCod)
                 ? max(0, $paidAmount - $totalAmount)
                 : 0.0;
 
-            $paymentMethodLabel = 'Kasbon';
+            $paymentMethodLabel = $isCod ? 'COD (Tagih Kurir)' : 'Kasbon';
 
-            if ($paymentTypeEnum === PaymentType::Langsung) {
+            if ($paymentTypeEnum === PaymentType::Langsung && ! $isCod) {
                 $paymentMethod = match ($validated['payment_method'] ?? 'cash') {
                     'transfer' => PaymentMethod::Transfer,
                     'qris' => PaymentMethod::Qris,

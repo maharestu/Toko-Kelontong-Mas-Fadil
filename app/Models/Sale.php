@@ -136,7 +136,7 @@ class Sale extends Model
             : $this->payments()->first();
 
         if (! $firstPayment) {
-            return 'TUNAI';
+            return $this->order_type === OrderType::Delivery ? 'COD' : 'TUNAI';
         }
 
         return match ($firstPayment->payment_method) {
@@ -175,6 +175,13 @@ class Sale extends Model
             'is_kasbon' => $this->isCredit(),
             'is_overdue' => $this->isOverdue(),
             'order_type' => $this->order_type === OrderType::Delivery ? 'Antar / Titip' : 'Langsung di Toko',
+            'delivery' => $this->delivery ? [
+                'resi_code' => $this->delivery->resiCode(),
+                'status_label' => $this->delivery->statusLabel(),
+                'status_value' => $this->delivery->statusEnum()->value,
+                'courier_name' => $this->delivery->courier?->name ?? 'Belum Diambil Kurir',
+                'delivery_address' => $this->delivery->delivery_address,
+            ] : null,
             'items_count' => (int) $this->saleDetails->sum('quantity'),
             'items' => $this->saleDetails->map(fn (SaleDetail $d): array => [
                 'name' => $d->product?->name ?? 'Produk',

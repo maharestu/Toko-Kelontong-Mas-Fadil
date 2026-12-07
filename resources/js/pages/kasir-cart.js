@@ -93,6 +93,8 @@ export function initKasirCart() {
     let totalItemCount = parseInt(page.dataset.totalItems || '0', 10) || 0;
     let paymentMode = page.dataset.paymentMode || 'tunai';
     let nonTunaiMethod = page.dataset.nonTunaiMethod || 'qris';
+    let orderType = page.dataset.orderType || 'direct';
+    let courierId = page.dataset.courierId || '';
     let customerId = page.dataset.customerId || '';
     let paidAmountEdited = false;
     let pendingMutations = 0;
@@ -124,7 +126,14 @@ export function initKasirCart() {
     const checkoutCustomerType = document.getElementById('checkout-customer-type');
     const checkoutCustomerId = document.getElementById('checkout-customer-id');
     const checkoutCustomerName = document.getElementById('checkout-customer-name');
+    const checkoutOrderType = document.getElementById('checkout-order-type');
     const checkoutDeliveryAddress = document.getElementById('checkout-delivery-address');
+    const checkoutCourierId = document.getElementById('checkout-courier-id');
+    const checkoutIsCod = document.getElementById('checkout-is-cod');
+    const deliveryFieldsEl = document.getElementById('cart-delivery-fields');
+    const deliveryAddressInput = document.getElementById('cart-delivery-address-input');
+    const courierSelect = document.getElementById('cart-courier-select');
+    const paymentModeGrid = document.getElementById('cart-payment-mode-grid');
     const paymentKasbonCustomerName = document.getElementById('payment-kasbon-customer-name');
     const kasbonDueInput = document.getElementById('kasbon_due_date');
     const uangPasBtn = document.getElementById('payment-uang-pas-btn');
@@ -189,11 +198,12 @@ export function initKasirCart() {
         if (paymentModeBadge) {
             paymentModeBadge.textContent = paymentMode === 'tunai'
                 ? 'TUNAI'
-                : (paymentMode === 'nontunai' ? 'NON-TUNAI' : 'KASBON');
+                : (paymentMode === 'nontunai' ? 'NON-TUNAI' : (paymentMode === 'cod' ? 'COD' : 'KASBON'));
         }
 
         const panelTunai = document.getElementById('payment-panel-tunai');
         const panelNonTunai = document.getElementById('payment-panel-nontunai');
+        const panelCod = document.getElementById('payment-panel-cod');
         const panelKasbon = document.getElementById('payment-panel-kasbon');
 
         if (panelTunai) {
@@ -201,6 +211,9 @@ export function initKasirCart() {
         }
         if (panelNonTunai) {
             panelNonTunai.classList.toggle('hidden', paymentMode !== 'nontunai');
+        }
+        if (panelCod) {
+            panelCod.classList.toggle('hidden', paymentMode !== 'cod');
         }
         if (panelKasbon) {
             panelKasbon.classList.toggle('hidden', paymentMode !== 'kasbon');
@@ -219,11 +232,47 @@ export function initKasirCart() {
         if (checkoutPaymentMethod) {
             checkoutPaymentMethod.value = paymentMode === 'nontunai' ? nonTunaiMethod : 'cash';
         }
+        if (checkoutIsCod) {
+            checkoutIsCod.value = paymentMode === 'cod' ? '1' : '0';
+        }
         if (checkoutSubmitLabel) {
-            checkoutSubmitLabel.textContent = paymentMode === 'kasbon' ? 'Catat Sebagai Kasbon' : 'Selesaikan Transaksi';
+            checkoutSubmitLabel.textContent = paymentMode === 'kasbon'
+                ? 'Catat Sebagai Kasbon'
+                : (paymentMode === 'cod' ? 'Buat Pesanan COD' : 'Selesaikan Transaksi');
         }
 
         updateCashChange();
+    };
+
+    const syncOrderTypeUi = () => {
+        const isDelivery = orderType === 'delivery';
+
+        document.querySelectorAll('.js-order-type-btn').forEach((btn) => {
+            const isActive = btn.dataset.orderType === orderType;
+            btn.className = `js-order-type-btn w-full py-2.5 px-3 rounded-xl text-xs font-bold transition cursor-pointer ${
+                isActive
+                    ? 'bg-[#173628] text-white shadow-xs'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200/70'
+            }`;
+        });
+
+        if (deliveryFieldsEl) {
+            deliveryFieldsEl.classList.toggle('hidden', !isDelivery);
+        }
+        if (checkoutOrderType) {
+            checkoutOrderType.value = orderType;
+        }
+        if (paymentModeGrid) {
+            paymentModeGrid.className = `grid ${isDelivery ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'} gap-2`;
+        }
+        document.querySelectorAll('.js-cod-mode-wrapper').forEach((el) => {
+            el.classList.toggle('hidden', !isDelivery);
+        });
+
+        if (!isDelivery && paymentMode === 'cod') {
+            paymentMode = 'tunai';
+            syncPaymentModeUi();
+        }
     };
 
     const syncNonTunaiUi = () => {
@@ -348,6 +397,8 @@ export function initKasirCart() {
 
         if (payload.cartState) {
             customerId = payload.cartState.customer_id ? String(payload.cartState.customer_id) : '';
+            orderType = payload.cartState.order_type || orderType;
+            courierId = payload.cartState.courier_id ? String(payload.cartState.courier_id) : '';
             paymentMode = payload.cartState.payment_mode || paymentMode;
             nonTunaiMethod = payload.cartState.non_tunai_method || nonTunaiMethod;
 
@@ -360,8 +411,20 @@ export function initKasirCart() {
             if (checkoutCustomerName) {
                 checkoutCustomerName.value = payload.cartState.customer_name || '';
             }
+            if (checkoutOrderType) {
+                checkoutOrderType.value = orderType;
+            }
             if (checkoutDeliveryAddress) {
                 checkoutDeliveryAddress.value = payload.cartState.delivery_address || '';
+            }
+            if (deliveryAddressInput && document.activeElement !== deliveryAddressInput) {
+                deliveryAddressInput.value = payload.cartState.delivery_address || '';
+            }
+            if (checkoutCourierId) {
+                checkoutCourierId.value = courierId;
+            }
+            if (courierSelect) {
+                courierSelect.value = courierId;
             }
         }
 
@@ -375,6 +438,7 @@ export function initKasirCart() {
             paymentKasbonCustomerName.textContent = payload.customerDisplayTitle;
         }
 
+        syncOrderTypeUi();
         syncPaymentModeUi();
         syncNonTunaiUi();
     };
@@ -382,6 +446,15 @@ export function initKasirCart() {
     page.addEventListener('click', (event) => {
         const openBtn = event.target.closest('[data-open-drawer]');
         if (openBtn) {
+            if (
+                openBtn.dataset.openDrawer === 'payment-drawer'
+                && orderType === 'delivery'
+                && !(checkoutDeliveryAddress?.value || '').trim()
+            ) {
+                showToast('warning', 'Alamat pengiriman wajib diisi untuk pesanan antar kurir.');
+                deliveryAddressInput?.focus();
+                return;
+            }
             openDrawer(openBtn.dataset.openDrawer);
             return;
         }
@@ -440,6 +513,9 @@ export function initKasirCart() {
             }
             if (checkoutDeliveryAddress && !checkoutDeliveryAddress.value.trim()) {
                 checkoutDeliveryAddress.value = chosenAddress;
+            }
+            if (deliveryAddressInput && !deliveryAddressInput.value.trim()) {
+                deliveryAddressInput.value = chosenAddress;
             }
 
             document.querySelectorAll('.js-customer-option').forEach((opt) => {
@@ -560,6 +636,81 @@ export function initKasirCart() {
                     showToast('error', error.message || 'Gagal mengosongkan keranjang.');
                 } finally {
                     pendingMutations = Math.max(0, pendingMutations - 1);
+                }
+            });
+        });
+    }
+
+    document.querySelectorAll('.js-order-type-form').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const nextOrderType = form.dataset.orderType || 'direct';
+            orderType = nextOrderType;
+            syncOrderTypeUi();
+
+            mutationQueue(async () => {
+                try {
+                    const payload = await requestJson(preferencesUrl, {
+                        method: 'POST',
+                        body: { order_type: nextOrderType },
+                    });
+                    if (payload?.cartState) {
+                        reconcileFromServer(payload);
+                    }
+                } catch (error) {
+                    showToast('error', error.message || 'Gagal mengubah tipe layanan.');
+                }
+            });
+        });
+    });
+
+    if (deliveryAddressInput) {
+        let addressSaveTimer = null;
+        const persistAddress = () => {
+            const val = deliveryAddressInput.value.trim();
+            if (checkoutDeliveryAddress) {
+                checkoutDeliveryAddress.value = val;
+            }
+            mutationQueue(async () => {
+                try {
+                    await requestJson(preferencesUrl, {
+                        method: 'POST',
+                        body: { delivery_address: val },
+                    });
+                } catch {
+                    // Alamat tetap tersimpan di hidden input saat checkout
+                }
+            });
+        };
+
+        deliveryAddressInput.addEventListener('input', () => {
+            if (checkoutDeliveryAddress) {
+                checkoutDeliveryAddress.value = deliveryAddressInput.value.trim();
+            }
+            clearTimeout(addressSaveTimer);
+            addressSaveTimer = setTimeout(persistAddress, 500);
+        });
+
+        deliveryAddressInput.addEventListener('blur', () => {
+            clearTimeout(addressSaveTimer);
+            persistAddress();
+        });
+    }
+
+    if (courierSelect) {
+        courierSelect.addEventListener('change', () => {
+            courierId = courierSelect.value || '';
+            if (checkoutCourierId) {
+                checkoutCourierId.value = courierId;
+            }
+            mutationQueue(async () => {
+                try {
+                    await requestJson(preferencesUrl, {
+                        method: 'POST',
+                        body: { courier_id: courierId ? Number(courierId) : null },
+                    });
+                } catch (error) {
+                    showToast('error', error.message || 'Gagal memilih kurir.');
                 }
             });
         });
@@ -702,6 +853,7 @@ export function initKasirCart() {
         }
     });
 
+    syncOrderTypeUi();
     syncPaymentModeUi();
     syncNonTunaiUi();
     syncQuickCashButtons();

@@ -16,6 +16,8 @@
         data-total-items="{{ (int) $totalItemCount }}"
         data-payment-mode="{{ $paymentMode }}"
         data-non-tunai-method="{{ $nonTunaiMethod }}"
+        data-order-type="{{ $orderType }}"
+        data-courier-id="{{ $cartState['courier_id'] ?? '' }}"
         data-customer-type="{{ $customerType }}"
         data-customer-id="{{ $cartState['customer_id'] ?? '' }}"
         data-preferences-url="{{ route('cashier.cart.preferences') }}"
@@ -94,6 +96,63 @@
                     >
                         Ganti
                     </button>
+                </div>
+            </div>
+
+            <!-- 2b. Card TIPE LAYANAN & PENGIRIMAN -->
+            <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-3">
+                <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">TIPE LAYANAN</span>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <form method="POST" action="{{ route('cashier.cart.preferences') }}" class="js-order-type-form" data-order-type="direct">
+                        @csrf
+                        <input type="hidden" name="order_type" value="direct">
+                        <button type="submit"
+                            class="js-order-type-btn w-full py-2.5 px-3 rounded-xl text-xs font-bold transition cursor-pointer {{ $orderType === 'direct' ? 'bg-[#173628] text-white shadow-xs' : 'bg-gray-100 text-gray-700 hover:bg-gray-200/70' }}"
+                            data-order-type="direct">
+                            Langsung di Toko
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ route('cashier.cart.preferences') }}" class="js-order-type-form" data-order-type="delivery">
+                        @csrf
+                        <input type="hidden" name="order_type" value="delivery">
+                        <button type="submit"
+                            class="js-order-type-btn w-full py-2.5 px-3 rounded-xl text-xs font-bold transition cursor-pointer {{ $orderType === 'delivery' ? 'bg-[#173628] text-white shadow-xs' : 'bg-gray-100 text-gray-700 hover:bg-gray-200/70' }}"
+                            data-order-type="delivery">
+                            Antar Kurir
+                        </button>
+                    </form>
+                </div>
+
+                <div id="cart-delivery-fields" class="space-y-3 pt-1 {{ $orderType === 'delivery' ? '' : 'hidden' }}">
+                    <div>
+                        <label for="cart-delivery-address-input" class="text-[10px] font-bold text-gray-500 uppercase block mb-1">
+                            ALAMAT PENGIRIMAN <span class="text-rose-500">*</span>
+                        </label>
+                        <textarea
+                            id="cart-delivery-address-input"
+                            rows="2"
+                            placeholder="Masukkan alamat lengkap tujuan pengantaran..."
+                            class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-800 focus:outline-none focus:border-[#173628]"
+                        >{{ $cartState['delivery_address'] ?? '' }}</textarea>
+                    </div>
+
+                    <div>
+                        <label for="cart-courier-select" class="text-[10px] font-bold text-gray-500 uppercase block mb-1">
+                            TUGASKAN KURIR (OPSIONAL)
+                        </label>
+                        <select
+                            id="cart-courier-select"
+                            class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-800 focus:outline-none focus:border-[#173628]"
+                        >
+                            <option value="">Biarkan tersedia untuk diambil kurir</option>
+                            @foreach ($couriers ?? [] as $courier)
+                                <option value="{{ $courier->id }}" @selected((int) ($cartState['courier_id'] ?? 0) === (int) $courier->id)>
+                                    {{ $courier->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
             </div>
 
@@ -188,7 +247,7 @@
             <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-3">
                 <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">METODE PEMBAYARAN</span>
 
-                <div class="grid grid-cols-3 gap-2">
+                <div id="cart-payment-mode-grid" class="grid {{ $orderType === 'delivery' ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3' }} gap-2">
                     <form method="POST" action="{{ route('cashier.cart.preferences') }}" class="js-payment-mode-form" data-payment-mode="tunai">
                         @csrf
                         <input type="hidden" name="payment_mode" value="tunai">
@@ -214,6 +273,15 @@
                             class="js-payment-mode-btn w-full py-2.5 px-2 rounded-xl text-xs font-bold transition cursor-pointer {{ $paymentMode === 'kasbon' ? 'bg-[#173628] text-white shadow-xs' : 'bg-gray-100 text-gray-700 hover:bg-gray-200/70' }}"
                             data-mode="kasbon">
                             Kasbon
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ route('cashier.cart.preferences') }}" class="js-payment-mode-form js-cod-mode-wrapper {{ $orderType === 'delivery' ? '' : 'hidden' }}" data-payment-mode="cod">
+                        @csrf
+                        <input type="hidden" name="payment_mode" value="cod">
+                        <button type="submit"
+                            class="js-payment-mode-btn w-full py-2.5 px-2 rounded-xl text-xs font-bold transition cursor-pointer {{ $paymentMode === 'cod' ? 'bg-[#173628] text-white shadow-xs' : 'bg-gray-100 text-gray-700 hover:bg-gray-200/70' }}"
+                            data-mode="cod">
+                            COD (Kurir)
                         </button>
                     </form>
                 </div>

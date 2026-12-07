@@ -44,6 +44,7 @@ class CashierCartService
             'customer_name' => '',
             'order_type' => 'direct',
             'delivery_address' => '',
+            'courier_id' => null,
             'payment_mode' => 'tunai',
             'non_tunai_method' => 'qris',
             'due_date' => now()->addDays(7)->toDateString(),
@@ -247,10 +248,20 @@ class CashierCartService
 
         if (array_key_exists('order_type', $preferences) && $preferences['order_type'] !== null) {
             $state['order_type'] = $preferences['order_type'];
+            if ($preferences['order_type'] === 'direct') {
+                $state['courier_id'] = null;
+                if ($state['payment_mode'] === 'cod') {
+                    $state['payment_mode'] = 'tunai';
+                }
+            }
         }
 
         if (array_key_exists('delivery_address', $preferences) && ($preferences['delivery_address'] !== null || array_key_exists('order_type', $preferences))) {
             $state['delivery_address'] = trim((string) ($preferences['delivery_address'] ?? ''));
+        }
+
+        if (array_key_exists('courier_id', $preferences)) {
+            $state['courier_id'] = ! empty($preferences['courier_id']) ? (int) $preferences['courier_id'] : null;
         }
 
         if (array_key_exists('customer_type', $preferences) && $preferences['customer_type'] !== null) {
