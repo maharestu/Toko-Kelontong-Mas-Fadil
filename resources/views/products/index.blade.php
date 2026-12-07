@@ -90,7 +90,7 @@
         </form>
 
         <!-- Kategori Filter Badges (Horizontal Scroll) -->
-        <div class="overflow-x-auto no-scrollbar flex items-center gap-1.5 pb-2 mb-3">
+        <div id="category-filter-bar" class="overflow-x-auto no-scrollbar flex items-center gap-1.5 pb-2 mb-3 cursor-grab active:cursor-grabbing select-none">
             <a 
                 href="{{ route('products.index', request()->except('category_id', 'page')) }}" 
                 class="px-3.5 py-1.5 rounded-lg text-xs font-semibold shrink-0 transition-colors {{ !request('category_id') ? 'bg-[#133c30] text-white shadow-xs' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}"
@@ -237,6 +237,58 @@
             label.textContent = `“${name}”`;
             window.dispatchEvent(new CustomEvent('open-modal', { detail: 'modal-delete-product' }));
         }
+
+        (() => {
+            const bar = document.getElementById('category-filter-bar');
+            if (!bar) return;
+
+            bar.addEventListener('wheel', (e) => {
+                if (bar.scrollWidth <= bar.clientWidth) return;
+                if (e.deltaY !== 0) {
+                    e.preventDefault();
+                    bar.scrollLeft += e.deltaY;
+                }
+            }, { passive: false });
+
+            let isDown = false;
+            let startX = 0;
+            let scrollLeft = 0;
+            let hasDragged = false;
+
+            bar.addEventListener('dragstart', (e) => e.preventDefault());
+
+            bar.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return;
+                isDown = true;
+                hasDragged = false;
+                startX = e.pageX - bar.offsetLeft;
+                scrollLeft = bar.scrollLeft;
+            });
+
+            window.addEventListener('mouseup', () => {
+                isDown = false;
+            });
+
+            bar.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                const x = e.pageX - bar.offsetLeft;
+                const walk = x - startX;
+                if (Math.abs(walk) > 5) {
+                    hasDragged = true;
+                }
+                if (hasDragged) {
+                    e.preventDefault();
+                    bar.scrollLeft = scrollLeft - walk;
+                }
+            });
+
+            bar.addEventListener('click', (e) => {
+                if (hasDragged) {
+                    e.preventDefault();
+                    hasDragged = false;
+                }
+            }, true);
+        })();
     </script>
     @endpush
 </x-app-layout>
