@@ -58,24 +58,26 @@ Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
     Route::post('/accounts', [AccountController::class, 'store'])->name('accounts.store');
     Route::put('/accounts/{user}/reset-password', [AccountController::class, 'resetPassword'])->name('accounts.reset-password');
     Route::delete('/accounts/{user}', [AccountController::class, 'destroy'])->name('accounts.destroy');
+    // Lainnya
+    Route::get('/lainnya', function () {
+        return view('lainnya');
+    })->middleware(['auth', 'verified'])->name('lainnya');
+
+    // Modul Stok Barang
+    Route::get('/restocks', [RestockController::class, 'index'])->name('restocks.index');
+    Route::get('/restocks/create', [RestockController::class, 'create'])->name('restocks.create');
+    Route::post('/restocks', [RestockController::class, 'store'])->name('restocks.store');
+    Route::get('/restocks/{id}/detail', [RestockController::class, 'show'])->name('restocks.show');
+
+    // Modul Promosi - Poster Generator
+    Route::get('/promosi', [PromotionController::class, 'index'])->name('promosi.index');
+
+    // Modul Laporan Penjualan & Laba
+    Route::get('/laporan', [ReportController::class, 'index'])->name('laporan');
+
 });
 
-// Lainnya
-Route::get('/lainnya', function () {
-    return view('lainnya');
-})->middleware(['auth', 'verified'])->name('lainnya');
 
-// Modul Stok Barang
-Route::get('/restocks', [RestockController::class, 'index'])->name('restocks.index');
-Route::get('/restocks/create', [RestockController::class, 'create'])->name('restocks.create');
-Route::post('/restocks', [RestockController::class, 'store'])->name('restocks.store');
-Route::get('/restocks/{id}/detail', [RestockController::class, 'show'])->name('restocks.show');
-
-// Modul Promosi - Poster Generator
-Route::get('/promosi', [PromotionController::class, 'index'])->name('promosi.index');
-
-// Modul Laporan Penjualan & Laba
-Route::get('/laporan', [ReportController::class, 'index'])->name('laporan');
 
 // ========================================================================================================================================================================================================================================
 // Khusus Role Kasir
