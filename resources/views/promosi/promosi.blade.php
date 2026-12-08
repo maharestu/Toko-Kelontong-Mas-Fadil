@@ -117,7 +117,17 @@
     function renderProductList() {
         const container = document.getElementById('product-list-container');
         const q = appState.searchQuery.trim().toLowerCase();
-        const filtered = STORE_PRODUCTS.filter(p => p.name.toLowerCase().includes(q));
+        const filtered = STORE_PRODUCTS
+            .filter(p => p.name.toLowerCase().includes(q))
+            .sort((a, b) => {
+                if (!q) return 0;
+                const aName = a.name.toLowerCase();
+                const bName = b.name.toLowerCase();
+                const aRank = aName === q ? 0 : (aName.startsWith(q) ? 1 : 2);
+                const bRank = bName === q ? 0 : (bName.startsWith(q) ? 1 : 2);
+                if (aRank !== bRank) return aRank - bRank;
+                return aName.localeCompare(bName);
+            });
 
         if (filtered.length === 0) {
             container.innerHTML = `<div class="py-6 text-center text-xs text-gray-400">Produk tidak ditemukan</div>`;
@@ -453,7 +463,37 @@
             link.click();
         });
 
+        const productSearchInput = document.getElementById('product-search-input');
+        const clearSearchBtn = document.getElementById('clear-search-btn');
+
+        if (productSearchInput) {
+            productSearchInput.addEventListener('input', e => {
+                appState.searchQuery = e.target.value;
+                if (clearSearchBtn) {
+                    clearSearchBtn.classList.toggle('hidden', e.target.value.trim() === '');
+                }
+                renderProductList();
+            });
+        }
+
+        if (clearSearchBtn && productSearchInput) {
+            clearSearchBtn.addEventListener('click', () => {
+                productSearchInput.value = '';
+                appState.searchQuery = '';
+                clearSearchBtn.classList.add('hidden');
+                productSearchInput.focus();
+                renderProductList();
+            });
+        }
+
         document.getElementById('reset-form-btn').addEventListener('click', () => {
+            if (productSearchInput) {
+                productSearchInput.value = '';
+            }
+            appState.searchQuery = '';
+            if (clearSearchBtn) {
+                clearSearchBtn.classList.add('hidden');
+            }
             selectCategory(defaultCatId);
             selectTemplate(DEFAULT_TEMPLATE_ID);
         });
