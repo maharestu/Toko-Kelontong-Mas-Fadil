@@ -87,7 +87,7 @@
                         <path d="M8 12h8"/>
                     </svg>
                 </div>
-                <span class="text-[11px] font-semibold text-gray-700">Kas Masuk</span>
+                <span class="text-[11px] font-semibold text-gray-700">Kasir</span>
             </a>
 
             <!-- Cek Stok -->
@@ -99,7 +99,7 @@
                         <path d="M12 22V12"/>
                     </svg>
                 </div>
-                <span class="text-[11px] font-semibold text-gray-700">Cek Stok</span>
+                <span class="text-[11px] font-semibold text-gray-700">Restok</span>
             </a>
 
             @if(Auth::user()?->isAdmin())
