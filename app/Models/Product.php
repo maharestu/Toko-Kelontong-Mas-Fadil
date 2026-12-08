@@ -67,7 +67,7 @@ class Product extends Model
     }
 
     /**
-     * Scope untuk pencarian berdasarkan nama produk.
+     * Scope untuk pencarian berdasarkan nama produk atau nama kategori.
      */
     public function scopeSearch(Builder $query, ?string $keyword): Builder
     {
@@ -75,9 +75,14 @@ class Product extends Model
             return $query;
         }
 
-        $term = '%'.strtolower(trim($keyword)).'%';
+        $term = '%'.mb_strtolower(trim($keyword)).'%';
 
-        return $query->whereRaw('LOWER(name) LIKE ?', [$term]);
+        return $query->where(function (Builder $searchQuery) use ($term): void {
+            $searchQuery->whereRaw('LOWER(name) LIKE ?', [$term])
+                ->orWhereHas('category', function (Builder $categoryQuery) use ($term): void {
+                    $categoryQuery->whereRaw('LOWER(name) LIKE ?', [$term]);
+                });
+        });
     }
 
     /**

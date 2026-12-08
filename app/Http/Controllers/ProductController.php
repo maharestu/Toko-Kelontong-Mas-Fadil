@@ -22,9 +22,10 @@ class ProductController extends Controller
     public function index(Request $request): View
     {
         $query = Product::with('category');
+        $search = trim((string) $request->input('search', ''));
 
-        if ($request->filled('search')) {
-            $query->search($request->input('search'));
+        if ($search !== '') {
+            $query->search($search);
         }
 
         if ($request->filled('category_id')) {
@@ -39,9 +40,21 @@ class ProductController extends Controller
             $query->active($request->input('is_active'));
         }
 
+        if ($search !== '') {
+            $needle = mb_strtolower($search);
+            $query->orderByRaw(
+                'CASE WHEN LOWER(name) = ? THEN 0 WHEN LOWER(name) LIKE ? THEN 1 WHEN LOWER(name) LIKE ? THEN 2 ELSE 3 END',
+                [$needle, $needle.'%', '%'.$needle.'%']
+            );
+        }
+
         $products = $query->orderBy('name', 'asc')
             ->paginate(12)
             ->withQueryString();
+
+        if ($request->ajax()) {
+            return view('products.partials.product-list', compact('products'));
+        }
 
         $categories = Category::orderBy('name', 'asc')->get();
         $totalProductsCount = Product::count();

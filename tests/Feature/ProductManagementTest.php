@@ -202,6 +202,112 @@ class ProductManagementTest extends TestCase
         $response->assertDontSee('Minyak Goreng Bimoli 1L');
     }
 
+    public function test_filters_products_by_category_name_in_search_keyword(): void
+    {
+        $minuman = Category::create(['name' => 'Minuman']);
+        $sembako = Category::create(['name' => 'Sembako']);
+
+        Product::create([
+            'category_id' => $minuman->id,
+            'name' => 'Teh Botol Sosro',
+            'unit' => 'botol',
+            'stock' => 30,
+            'current_purchase_price' => 3000,
+            'current_selling_price' => 4500,
+            'is_active' => true,
+        ]);
+        Product::create([
+            'category_id' => $sembako->id,
+            'name' => 'Beras Rojolele 5kg',
+            'unit' => 'karung',
+            'stock' => 10,
+            'current_purchase_price' => 60000,
+            'current_selling_price' => 70000,
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($this->createAdmin())->get(route('products.index', ['search' => 'minum']));
+
+        $response->assertStatus(200);
+        $response->assertSee('Teh Botol Sosro');
+        $response->assertDontSee('Beras Rojolele 5kg');
+    }
+
+    public function test_orders_search_results_by_name_relevance(): void
+    {
+        $gulaCategory = Category::create(['name' => 'Gula & Pemanis']);
+        $snackCategory = Category::create(['name' => 'Snack']);
+
+        Product::create([
+            'category_id' => $gulaCategory->id,
+            'name' => 'Sirup Marjan',
+            'unit' => 'botol',
+            'stock' => 15,
+            'current_purchase_price' => 18000,
+            'current_selling_price' => 22000,
+            'is_active' => true,
+        ]);
+        Product::create([
+            'category_id' => $snackCategory->id,
+            'name' => 'Kue Gula Merah',
+            'unit' => 'pack',
+            'stock' => 12,
+            'current_purchase_price' => 8000,
+            'current_selling_price' => 10000,
+            'is_active' => true,
+        ]);
+        Product::create([
+            'category_id' => $gulaCategory->id,
+            'name' => 'Gula Pasir Gulaku',
+            'unit' => 'kg',
+            'stock' => 25,
+            'current_purchase_price' => 15000,
+            'current_selling_price' => 17500,
+            'is_active' => true,
+        ]);
+        Product::create([
+            'category_id' => $gulaCategory->id,
+            'name' => 'Gula',
+            'unit' => 'kg',
+            'stock' => 20,
+            'current_purchase_price' => 14000,
+            'current_selling_price' => 16500,
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($this->createAdmin())->get(route('products.index', ['search' => 'gula']));
+
+        $response->assertStatus(200);
+        $response->assertSeeInOrder([
+            'Gula',
+            'Gula Pasir Gulaku',
+            'Kue Gula Merah',
+            'Sirup Marjan',
+        ]);
+    }
+
+    public function test_returns_partial_html_for_ajax_search_requests(): void
+    {
+        $category = Category::create(['name' => 'Sembako']);
+        Product::create([
+            'category_id' => $category->id,
+            'name' => 'Beras Pandan Wangi',
+            'unit' => 'karung',
+            'stock' => 12,
+            'current_purchase_price' => 65000,
+            'current_selling_price' => 75000,
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($this->createAdmin())
+            ->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
+            ->get(route('products.index', ['search' => 'Beras']));
+
+        $response->assertStatus(200);
+        $response->assertSee('Beras Pandan Wangi');
+        $response->assertDontSee('Kelola Produk');
+    }
+
     public function test_filters_products_by_category(): void
     {
         $category1 = Category::create(['name' => 'Minuman']);
