@@ -78,8 +78,10 @@ export function initKasirCatalog() {
         }
         if (contentWrap) {
             contentWrap.classList.toggle('pb-20', totalCount > 0);
+            contentWrap.classList.toggle('lg:pb-24', totalCount > 0);
             contentWrap.classList.toggle('pb-4', totalCount <= 0);
             contentWrap.classList.toggle('sm:pb-5', totalCount <= 0);
+            contentWrap.classList.toggle('lg:pb-8', totalCount <= 0);
         }
         updateBottomNavCartBadge(totalCount);
     };

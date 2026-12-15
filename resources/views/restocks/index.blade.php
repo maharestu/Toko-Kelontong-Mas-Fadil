@@ -81,7 +81,7 @@
             }
             return d;
         }
-    }" class="p-4 sm:p-5 space-y-4">
+    }" class="p-4 sm:p-5 lg:px-8 lg:py-6 max-w-7xl mx-auto space-y-4 lg:space-y-5">
 
         <!-- 1. Tombol Kembali / Header Nav -->
         <div>
@@ -156,8 +156,8 @@
                 </button>
             </div>
 
-            <!-- Filter Chips (Horizontal Scroll) -->
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+            <!-- Filter Chips (Horizontal Scroll di Mobile, Wrap di Desktop) -->
+            <div class="flex items-center gap-1.5 overflow-x-auto md:flex-wrap md:overflow-visible no-scrollbar py-0.5">
                 <button type="button" @click="activeFilter = 'all'; customDate = '';"
                     :class="activeFilter === 'all' ? 'bg-[#0a2316] text-white font-bold shadow-xs' : 'bg-gray-100 text-gray-600 hover:bg-gray-200 font-medium'"
                     class="text-[11px] px-3.5 py-1.5 rounded-lg flex-shrink-0 transition cursor-pointer">
@@ -198,7 +198,7 @@
         </div>
 
         <!-- 5. List Riwayat Transaksi Barang Masuk -->
-        <div class="space-y-3 pt-1">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 pt-1">
             <template x-for="item in filteredRestocks" :key="item.id">
                 <div
                     class="bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] space-y-2 hover:border-gray-200 transition">
@@ -236,14 +236,14 @@
                 </div>
             </template>
             <!-- Empty State: Belum ada data di database -->
-            <div x-show="allRestocks.length === 0" class="bg-white rounded-2xl p-8 border border-gray-100 text-center space-y-1">
+            <div x-show="allRestocks.length === 0" class="md:col-span-2 xl:col-span-3 bg-white rounded-2xl p-8 border border-gray-100 text-center space-y-1">
                 <p class="text-sm font-bold text-gray-700">Belum ada riwayat restock</p>
                 <p class="text-xs text-gray-400">Klik tombol "+ Catat Restock" di atas untuk menambahkan barang masuk.</p>
             </div>
 
             <!-- Empty State: Hasil Pencarian / Filter Tidak Ditemukan -->
             <div x-show="allRestocks.length > 0 && filteredRestocks.length === 0"
-                class="bg-white rounded-2xl p-8 border border-gray-100 text-center space-y-2">
+                class="md:col-span-2 xl:col-span-3 bg-white rounded-2xl p-8 border border-gray-100 text-center space-y-2">
                 <div class="w-10 h-10 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center mx-auto">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <circle cx="11" cy="11" r="8" stroke-width="2" />

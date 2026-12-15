@@ -4,7 +4,7 @@
         $hasAlerts = $criticalCount > 0;
     @endphp
 
-    <div class="p-4 sm:p-5 space-y-4">
+    <div class="p-4 sm:p-5 lg:px-8 lg:py-6 max-w-7xl mx-auto space-y-4 lg:space-y-6">
         <!-- 1. Header Profil & Toko -->
         <x-dashboard-header
             :user="$adminUser"
@@ -33,8 +33,10 @@
             <span>{{ $currentDateFormatted }} &bull; {{ $shiftName }} ({{ Auth::user()?->name ?? 'Mas Adil' }})</span>
         </div>
 
+        <!-- 3 & 4. Hero Card + Quick Actions (Responsive Desktop Grid) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
         <!-- 3. Hero Card: Penjualan Hari Ini -->
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100/90 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-3.5">
+        <div class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 border border-gray-100/90 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-3.5 flex flex-col justify-between">
             <div class="flex items-center justify-between">
                 <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
                     PENJUALAN HARI INI
@@ -77,7 +79,7 @@
         </div>
 
         <!-- 4. Tombol Aksi Cepat (Quick Actions Grid) -->
-        <div class="grid grid-cols-3 gap-2.5">
+        <div class="lg:col-span-5 grid grid-cols-3 gap-2.5 lg:gap-3">
             <!-- Kas Masuk -->
             <a href="{{ route('cashier.index') }}" class="bg-white rounded-2xl p-3 border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] flex flex-col items-center justify-center gap-2 hover:bg-gray-50 active:scale-95 transition-all text-center">
                 <div class="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-700">
@@ -129,8 +131,12 @@
             @endif
         </div>
 
+        </div>
+
+        <!-- 5 & 6. Tren Penjualan + Stok Menipis -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
         <!-- 5. Card: Tren Penjualan 7 Hari -->
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-4">
+        <div class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-4">
             <div class="flex items-center justify-between">
                 <h3 class="text-xs font-bold text-gray-900">Tren Penjualan (7 Hari)</h3>
                 <span class="text-[11px] text-gray-400">
@@ -139,13 +145,13 @@
             </div>
 
             <!-- Bar Chart Vertikal -->
-            <div class="flex items-end justify-between gap-2 h-36 pt-3 px-1">
+            <div class="flex items-end justify-between gap-2 h-36 lg:h-48 pt-3 px-1">
                 @foreach($sevenDaysTrend as $item)
                     <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
-                        <span class="text-[9px] font-medium text-gray-400">{{ $item['short_amount'] }}</span>
-                        <div class="w-full max-w-[34px] rounded-t-md transition-all duration-300 {{ $item['is_today'] ? 'bg-[#14281f] shadow-sm' : 'bg-gray-200' }}"
+                        <span class="text-[9px] lg:text-[10px] font-medium text-gray-400">{{ $item['short_amount'] }}</span>
+                        <div class="w-full max-w-[34px] lg:max-w-[44px] rounded-t-md transition-all duration-300 {{ $item['is_today'] ? 'bg-[#14281f] shadow-sm' : 'bg-gray-200' }}"
                              style="height: {{ $item['height_pct'] }}%;"></div>
-                        <span class="text-[9px] {{ $item['is_today'] ? 'font-bold text-[#14281f]' : 'font-medium text-gray-400' }} tracking-tight">
+                        <span class="text-[9px] lg:text-[10px] {{ $item['is_today'] ? 'font-bold text-[#14281f]' : 'font-medium text-gray-400' }} tracking-tight">
                             {{ $item['day_label'] }}
                         </span>
                     </div>
@@ -154,7 +160,7 @@
         </div>
 
         <!-- 6. Card: Stok Menipis -->
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-3">
+        <div class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-3">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <h3 class="text-xs font-bold text-gray-900">Stok Menipis</h3>
@@ -200,6 +206,7 @@
                     </div>
                 @endforelse
             </div>
+        </div>
         </div>
     </div>
 </x-app-layout>

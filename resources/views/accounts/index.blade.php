@@ -20,31 +20,33 @@
         }
     }">
         <!-- Sticky Top Header -->
-        <div class="py-3.5 px-4 bg-white border-b border-gray-100 flex items-center justify-between sticky top-0 z-20">
-            <div class="flex items-center gap-2.5">
-                <a href="{{ route('lainnya') }}" class="w-8 h-8 rounded-full bg-gray-50 hover:bg-gray-100 flex items-center justify-center text-gray-700 transition">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="m15 18-6-6 6-6"/>
-                    </svg>
-                </a>
-                <div>
-                    <h1 class="text-base font-bold text-gray-900 tracking-tight leading-tight">Akun Manager</h1>
-                    <p class="text-[11px] text-gray-400">Kelola pegawai &amp; reset kata sandi</p>
+        <div class="py-3.5 px-4 lg:px-8 bg-white border-b border-gray-100 sticky top-0 z-20">
+            <div class="max-w-6xl mx-auto w-full flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <a href="{{ route('lainnya') }}" class="w-8 h-8 rounded-full bg-gray-50 hover:bg-gray-100 flex items-center justify-center text-gray-700 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m15 18-6-6 6-6"/>
+                        </svg>
+                    </a>
+                    <div>
+                        <h1 class="text-base font-bold text-gray-900 tracking-tight leading-tight">Akun Manager</h1>
+                        <p class="text-[11px] text-gray-400">Kelola pegawai &amp; reset kata sandi</p>
+                    </div>
                 </div>
-            </div>
 
-            <button type="button"
-                    @click="showCreateModal = true"
-                    class="px-3 py-2 rounded-xl bg-[#173628] hover:bg-[#11291e] active:scale-95 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M5 12h14"/>
-                    <path d="M12 5v14"/>
-                </svg>
-                <span>Tambah</span>
-            </button>
+                <button type="button"
+                        @click="showCreateModal = true"
+                        class="px-3 py-2 rounded-xl bg-[#173628] hover:bg-[#11291e] active:scale-95 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14"/>
+                        <path d="M12 5v14"/>
+                    </svg>
+                    <span>Tambah</span>
+                </button>
+            </div>
         </div>
 
-        <div class="p-4 sm:p-5 space-y-4">
+        <div class="p-4 sm:p-5 lg:px-8 lg:py-6 max-w-6xl mx-auto space-y-4 lg:space-y-5">
             <!-- Ringkasan Jumlah Akun -->
             <div class="grid grid-cols-3 gap-2.5">
                 <div class="bg-white rounded-2xl p-3 border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] text-center">
@@ -62,7 +64,7 @@
             </div>
 
             <!-- Daftar Akun -->
-            <div class="space-y-2.5">
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                 @forelse ($accounts as $account)
                     @php
                         $isCurrentUser = $account->id === Auth::id();
@@ -132,7 +134,7 @@
                         </div>
                     </div>
                 @empty
-                    <div class="bg-white rounded-2xl p-8 border border-gray-100 text-center text-gray-400">
+                    <div class="md:col-span-2 xl:col-span-3 bg-white rounded-2xl p-8 border border-gray-100 text-center text-gray-400">
                         <p class="text-xs font-semibold text-gray-600">Belum ada akun terdaftar.</p>
                     </div>
                 @endforelse

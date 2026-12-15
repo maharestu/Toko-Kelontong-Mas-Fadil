@@ -1,5 +1,5 @@
 <x-app-layout :title="'Promosi - '.config('app.name')" active="poster">
-    <div class="px-4 pt-4 pb-6 space-y-4">
+    <div class="px-4 pt-4 pb-6 lg:px-8 lg:py-6 max-w-7xl mx-auto space-y-4 lg:space-y-5">
         <!-- 1. Top Bar / Back to Lainnya -->
         <div class="flex items-center justify-between">
             <a href="{{ route('lainnya') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 transition-colors">
@@ -25,6 +25,8 @@
             </p>
         </header>
 
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+        <div class="lg:col-span-7 space-y-4">
         <!-- LANGKAH 1: PILIH TEMPLATE POSTER -->
         <section class="bg-white rounded-2xl shadow-xs border border-gray-100 p-4 space-y-3">
             <div class="flex items-center justify-between">
@@ -36,7 +38,7 @@
             </div>
 
             <!-- Grid Template (1, 4, 6, 9 Produk) -->
-            <div id="template-grid" class="grid grid-cols-2 gap-2.5">
+            <div id="template-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <!-- Dirender dinamis oleh JS -->
             </div>
         </section>
@@ -100,7 +102,7 @@
                 <p class="text-xs text-gray-500">
                     Pilih kategori untuk otomatis menyertakan semua produk di dalamnya:
                 </p>
-                <div id="category-list-container" class="grid grid-cols-1 gap-2">
+                <div id="category-list-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <!-- Dirender dinamis oleh JS -->
                 </div>
             </div>
@@ -132,9 +134,10 @@
                 <textarea id="promo-desc-input" rows="2" maxlength="120" placeholder="Belanja hemat kebutuhan pokok..." class="w-full px-3 py-2 bg-gray-50 border border-gray-200 focus:bg-white focus:border-[#173628] focus:outline-none rounded-xl text-xs text-gray-900 resize-none transition-colors">Belanja hemat kebutuhan pokok menyambut bulan suci hanya di {{ config('app.name') }}.</textarea>
             </div>
         </section>
+        </div>
 
         <!-- LANGKAH 4: PRATINJAU POSTER -->
-        <section class="bg-white rounded-2xl shadow-xs border border-gray-100 p-4 space-y-3">
+        <section class="lg:col-span-5 lg:sticky lg:top-6 bg-white rounded-2xl shadow-xs border border-gray-100 p-4 space-y-3">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-1.5">
                     <svg class="w-4 h-4 text-[#173628]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -169,6 +172,7 @@
                 <span id="generate-btn-text">Generate &amp; Unduh Poster (PNG)</span>
             </button>
         </section>
+        </div>
     </div>
 
     @push('scripts')

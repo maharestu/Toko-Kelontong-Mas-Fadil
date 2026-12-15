@@ -1,5 +1,5 @@
 <x-app-layout :title="'Kelola Kategori - '.config('app.name')" active="produk">
-    <div class="px-4 pt-4 pb-6">
+    <div class="px-4 pt-4 pb-6 lg:px-8 lg:py-6 max-w-6xl mx-auto">
         <!-- Back to Products -->
         <div class="flex items-center justify-between mb-3">
             <a href="{{ route('products.index') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 transition-colors">
@@ -18,8 +18,9 @@
             </p>
         </header>
 
+        <div class="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[auto_1fr] gap-4 lg:gap-6 items-start">
         <!-- Form Tambah Cepat -->
-        <div class="bg-white rounded-2xl shadow-xs border border-gray-100 p-3.5 mb-4">
+        <div class="bg-white rounded-2xl shadow-xs border border-gray-100 p-3.5 sm:p-4 lg:col-span-4 lg:col-start-1 lg:row-start-1">
             <form action="{{ route('categories.store') }}" method="POST">
                 @csrf
                 <div class="flex items-center gap-2">
@@ -53,6 +54,7 @@
             </div>
         </div>
 
+        <div class="lg:col-span-8 lg:col-start-5 lg:row-start-1 lg:row-span-2">
         <!-- Section Header -->
         <div class="flex items-center justify-between px-1 mb-2.5">
             <span class="text-[11px] font-bold tracking-wider text-gray-500 uppercase">DAFTAR KATEGORI</span>
@@ -85,7 +87,7 @@
         @endif
 
         <!-- Daftar Kategori Cards (Hanya Teks & Aksi) -->
-        <div class="space-y-2.5 mb-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 mb-4">
             @forelse ($categories as $category)
                 <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-3.5 sm:p-4 flex items-center justify-between gap-3 hover:border-gray-200 transition-all">
                     <!-- Nama Kategori & Info Produk -->
@@ -124,7 +126,7 @@
                     </div>
                 </div>
             @empty
-                <div class="bg-white rounded-2xl border border-gray-100 p-8 text-center text-gray-500">
+                <div class="md:col-span-2 bg-white rounded-2xl border border-gray-100 p-8 text-center text-gray-500">
                     <svg class="w-10 h-10 text-gray-300 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
                     </svg>
@@ -140,9 +142,10 @@
                 {{ $categories->links() }}
             </div>
         @endif
+        </div>
 
         <!-- Widget Tips Warung Rapi -->
-        <div class="bg-gray-100/70 border border-gray-200/60 rounded-2xl p-4 flex items-start gap-3.5 my-4">
+        <div class="bg-gray-100/70 border border-gray-200/60 rounded-2xl p-4 flex items-start gap-3.5 my-4 lg:my-0 lg:col-span-4 lg:col-start-1 lg:row-start-2">
             <div class="w-10 h-10 rounded-xl bg-gray-200/80 flex items-center justify-center shrink-0 text-gray-700">
                 <svg class="w-5 h-5 stroke-[1.8]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
@@ -154,6 +157,7 @@
                     Gunakan nama kategori yang ringkas agar mudah ditemukan kasir saat transaksi ramai di jam sibuk.
                 </p>
             </div>
+        </div>
         </div>
     </div>
 

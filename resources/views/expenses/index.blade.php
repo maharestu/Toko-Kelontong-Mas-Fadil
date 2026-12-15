@@ -86,7 +86,7 @@
         formatRupiah(amount) {
             return new Intl.NumberFormat('id-ID').format(Math.abs(Number(amount) || 0));
         }
-    }" class="p-4 sm:p-5 space-y-4">
+    }" class="p-4 sm:p-5 lg:px-8 lg:py-6 max-w-7xl mx-auto space-y-4 lg:space-y-5">
 
         <!-- 1. Header & Breadcrumb -->
         <div>
@@ -190,7 +190,7 @@
         </div>
 
         <!-- 5. Filter Periode (Per Hari & Per Bulan) -->
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+        <div class="flex items-center gap-1.5 overflow-x-auto md:flex-wrap md:overflow-visible no-scrollbar py-0.5">
             <button type="button" @click="dateFilter = 'all'; customDate = ''; customMonth = '';"
                 :class="dateFilter === 'all' ? 'bg-[#173628] text-white font-semibold shadow-xs' : 'bg-white border border-gray-200/70 text-gray-600 hover:bg-gray-50 font-medium'"
                 class="text-[11px] px-3 py-1.5 rounded-xl shrink-0 transition cursor-pointer">
@@ -276,7 +276,7 @@
         </div>
 
         <!-- 7. Daftar Kartu Transaksi Keuangan -->
-        <div class="space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
             <template x-for="entry in filteredEntries" :key="entry.uid">
                 <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-2.5">
 
@@ -322,7 +322,7 @@
             </template>
 
             <!-- Empty State -->
-            <div x-show="filteredEntries.length === 0" x-cloak class="bg-white rounded-2xl p-8 border border-gray-100 text-center space-y-2">
+            <div x-show="filteredEntries.length === 0" x-cloak class="md:col-span-2 xl:col-span-3 bg-white rounded-2xl p-8 border border-gray-100 text-center space-y-2">
                 <p class="text-sm font-bold text-gray-700">Belum ada catatan</p>
                 <p class="text-xs text-gray-400">Belum ada catatan modal atau pengeluaran yang sesuai filter ini.</p>
                 <button type="button" @click="search = ''; filter = 'all'; dateFilter = 'all'; customDate = ''; customMonth = '';" class="mt-1 inline-flex items-center px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-lg transition cursor-pointer">

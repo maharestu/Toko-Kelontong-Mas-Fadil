@@ -1,5 +1,5 @@
 <!-- Daftar Kartu Produk -->
-<div class="space-y-2.5 mb-5">
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-3 mb-5">
     @forelse ($products as $product)
         @php
             $isLowStock = ($product->stock <= 10);
@@ -68,7 +68,7 @@
             </div>
         </div>
     @empty
-        <div class="bg-white rounded-2xl border border-gray-100 p-8 text-center text-gray-500">
+        <div class="md:col-span-2 xl:col-span-3 bg-white rounded-2xl border border-gray-100 p-8 text-center text-gray-500">
             <svg class="w-10 h-10 text-gray-300 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
             </svg>

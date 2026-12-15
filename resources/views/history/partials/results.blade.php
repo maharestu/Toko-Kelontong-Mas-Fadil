@@ -4,7 +4,7 @@
 </div>
 
 <!-- List Nota -->
-<div class="space-y-2.5">
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-3">
     @forelse ($transactions as $trx)
         @php
             $badgeClasses = match ($trx['badge_label']) {
@@ -27,7 +27,7 @@
             </div>
         </button>
     @empty
-        <div class="bg-white rounded-2xl p-8 border border-gray-100 text-center space-y-1">
+        <div class="md:col-span-2 xl:col-span-3 bg-white rounded-2xl p-8 border border-gray-100 text-center space-y-1">
             <p class="text-sm font-bold text-gray-700">Tidak ada nota ditemukan</p>
             <p class="text-xs text-gray-400">Belum ada transaksi yang sesuai pencarian atau filter ini.</p>
         </div>

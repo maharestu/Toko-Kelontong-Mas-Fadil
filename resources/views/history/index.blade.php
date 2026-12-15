@@ -4,7 +4,7 @@
         data-page="kasir-history"
         data-history-url="{{ route('cashier.history') }}"
         data-filter="{{ $filter }}"
-        class="p-4 sm:p-5 space-y-4"
+        class="p-4 sm:p-5 lg:px-8 lg:py-6 max-w-7xl mx-auto space-y-4 lg:space-y-5"
     >
 
         <!-- Header & Back Link -->

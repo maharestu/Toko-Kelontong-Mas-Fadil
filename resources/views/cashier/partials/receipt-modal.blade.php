@@ -11,7 +11,7 @@
 >
     <div
         data-receipt-printable
-        class="bg-white rounded-3xl p-5 max-w-sm w-full shadow-2xl border border-gray-100 space-y-4 text-center"
+        class="bg-white rounded-3xl p-5 sm:p-6 max-w-sm md:max-w-md w-full shadow-2xl border border-gray-100 space-y-4 text-center"
     >
         <div>
             <h3 class="text-lg font-black text-gray-900">Transaksi Berhasil!</h3>

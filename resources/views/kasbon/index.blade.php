@@ -5,7 +5,7 @@
         data-index-url="{{ route('kasbon.index') }}"
         data-filter="{{ $filter }}"
         data-server-filtered="{{ ($search !== '' || $filter !== 'all') ? '1' : '0' }}"
-        class="p-4 sm:p-5 space-y-4"
+        class="p-4 sm:p-5 lg:px-8 lg:py-6 max-w-7xl mx-auto space-y-4 lg:space-y-5"
     >
 
         <!-- 1. Header Kasbon -->
@@ -55,7 +55,7 @@
         </form>
 
         <!-- 4. Filter Chips -->
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+        <div class="flex items-center gap-2 overflow-x-auto md:flex-wrap md:overflow-visible no-scrollbar py-0.5">
             @php
                 $kasbonFilters = [
                     'all' => 'Semua',
@@ -89,7 +89,8 @@
         <div id="record-kasbon-modal" class="js-kasbon-drawer fixed inset-0 z-50 overflow-hidden hidden" role="dialog" aria-modal="true">
             <div onclick="closeKasbonDrawer('record-kasbon-modal')" class="fixed inset-0 bg-gray-900/60 backdrop-blur-xs"></div>
 
-            <div class="fixed inset-x-0 bottom-0 max-w-[500px] mx-auto bg-white rounded-t-3xl shadow-2xl max-h-[88vh] flex flex-col overflow-hidden">
+            <div class="fixed inset-0 flex items-end md:items-center justify-center md:p-4 pointer-events-none">
+                <div class="pointer-events-auto w-full max-w-[500px] md:max-w-lg bg-white rounded-t-3xl md:rounded-3xl shadow-2xl max-h-[88vh] md:max-h-[85vh] flex flex-col overflow-hidden">
                 <div class="px-4 py-3.5 border-b border-gray-100 flex items-center justify-between">
                     <div>
                         <h3 class="text-sm font-bold text-gray-900">Catat Kasbon Baru</h3>
@@ -176,6 +177,7 @@
                             Simpan Catatan Kasbon
                         </button>
                     </form>
+                </div>
                 </div>
             </div>
         </div>

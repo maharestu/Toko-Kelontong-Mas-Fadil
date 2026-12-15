@@ -1,5 +1,5 @@
 <x-app-layout :title="'Edit Produk - '.config('app.name')" active="produk">
-    <div class="px-4 pt-4 pb-6">
+    <div class="px-4 pt-4 pb-6 lg:px-8 lg:py-6 max-w-5xl mx-auto">
         <!-- Top Navigation Bar (Kembali, Tanpa Toko Aktif) -->
         <div class="flex items-center justify-between mb-4">
             <a href="{{ route('products.index') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 transition-colors">
@@ -22,8 +22,10 @@
             @csrf
             @method('PUT')
 
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+            <div class="lg:col-span-6 space-y-4">
             <!-- Section 1: Foto Produk (Opsional) -->
-            <div class="bg-white rounded-2xl shadow-xs border border-gray-100 p-4 mb-4">
+            <div class="bg-white rounded-2xl shadow-xs border border-gray-100 p-4">
                 <div class="flex items-center justify-between mb-3">
                     <div class="flex items-center gap-2">
                         <div class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
@@ -85,7 +87,7 @@
             </div>
 
             <!-- Section 2: Informasi Dasar -->
-            <div class="bg-white rounded-2xl shadow-xs border border-gray-100 p-4 mb-4 space-y-4">
+            <div class="bg-white rounded-2xl shadow-xs border border-gray-100 p-4 space-y-4">
                 <div class="flex items-center gap-2">
                     <div class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -157,8 +159,11 @@
                 </div>
             </div>
 
+            </div>
+
+            <div class="lg:col-span-6 space-y-4">
             <!-- Section 3: Stok & Harga Warung -->
-            <div class="bg-white rounded-2xl shadow-xs border border-gray-100 p-4 mb-6 space-y-4">
+            <div class="bg-white rounded-2xl shadow-xs border border-gray-100 p-4 space-y-4">
                 <div class="flex items-center gap-2">
                     <div class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -232,7 +237,7 @@
             </div>
 
             <!-- Submit Button (Di Atas Bottom Nav, Bersih & Tidak Menimpa Navbar) -->
-            <div class="mt-5 mb-8">
+            <div class="pt-1 mb-8 lg:mb-0">
                 <button 
                     type="submit" 
                     class="w-full bg-[#133c30] hover:bg-[#0e2a22] active:scale-[0.99] text-white text-sm font-semibold py-3.5 px-4 rounded-xl inline-flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
@@ -242,6 +247,8 @@
                     </svg>
                     <span>Simpan Perubahan</span>
                 </button>
+            </div>
+            </div>
             </div>
         </form>
     </div>

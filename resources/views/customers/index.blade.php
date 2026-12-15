@@ -4,7 +4,7 @@
         data-page="kasir-customers"
         data-index-url="{{ route('customers.index') }}"
         data-server-filtered="{{ ($search !== '' || $filter !== 'all') ? '1' : '0' }}"
-        class="p-4 sm:p-5 space-y-4"
+        class="p-4 sm:p-5 lg:px-8 lg:py-6 max-w-7xl mx-auto space-y-4 lg:space-y-5"
     >
 
         <!-- 1. Header Customer -->

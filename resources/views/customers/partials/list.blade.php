@@ -6,7 +6,7 @@
 </div>
 
 <!-- Daftar Kartu Customer -->
-<div id="customers-cards-list" class="space-y-3 {{ $customers->isNotEmpty() ? '' : 'hidden' }}">
+<div id="customers-cards-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 {{ $customers->isNotEmpty() ? '' : 'hidden' }}">
     @foreach ($customers as $cust)
         <button type="button"
             onclick="openCustomerModal('customer-detail-drawer-{{ $cust['id'] }}')"
@@ -75,7 +75,8 @@
     <div id="customer-detail-drawer-{{ $cust['id'] }}" data-customer-drawer-id="{{ $cust['id'] }}" class="js-customer-modal fixed inset-0 z-50 overflow-hidden hidden" role="dialog" aria-modal="true">
         <div onclick="closeCustomerModal('customer-detail-drawer-{{ $cust['id'] }}')" class="fixed inset-0 bg-gray-900/60 backdrop-blur-xs"></div>
 
-        <div class="fixed inset-x-0 bottom-0 max-w-[500px] mx-auto bg-white rounded-t-3xl shadow-2xl max-h-[88vh] flex flex-col overflow-hidden">
+        <div class="fixed inset-0 flex items-end md:items-center justify-center md:p-4 pointer-events-none">
+            <div class="pointer-events-auto w-full max-w-[500px] md:max-w-lg bg-white rounded-t-3xl md:rounded-3xl shadow-2xl max-h-[88vh] md:max-h-[85vh] flex flex-col overflow-hidden">
             <div class="px-4 py-3.5 border-b border-gray-100 flex items-center justify-between">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-9 h-9 rounded-full bg-emerald-50 text-[#173628] font-bold text-xs flex items-center justify-center shrink-0">
@@ -194,6 +195,7 @@
                         @endif
                     </div>
                 @endif
+                </div>
             </div>
         </div>
     </div>

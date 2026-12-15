@@ -15,7 +15,7 @@
 </div>
 
 <!-- Daftar Kartu Pengiriman -->
-<div id="deliveries-cards-list" class="space-y-2.5 {{ $deliveries->isNotEmpty() ? '' : 'hidden' }}">
+<div id="deliveries-cards-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-3 {{ $deliveries->isNotEmpty() ? '' : 'hidden' }}">
     @foreach ($deliveries as $d)
         @php
             $paymentColorClass = match ($d['payment_status_label']) {

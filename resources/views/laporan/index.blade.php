@@ -1,23 +1,25 @@
 <x-app-layout :title="'Laporan - '.config('app.name')" active="lainnya">
-    <header class="h-[58px] bg-white/95 backdrop-blur-md border-b border-gray-100 px-4 flex items-center justify-between sticky top-0 z-20">
-        <a id="back-lainnya-btn" href="{{ route('lainnya') }}" class="flex items-center gap-1.5 text-[#173628] hover:text-[#10271c] text-sm font-semibold py-2 pr-2 -ml-1 rounded-lg tap-scale">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>
-            </svg>
-            <span>Lainnya</span>
-        </a>
+    <header class="h-[58px] bg-white/95 backdrop-blur-md border-b border-gray-100 px-4 lg:px-8 sticky top-0 z-20">
+        <div class="relative max-w-7xl mx-auto w-full h-full flex items-center justify-between">
+            <a id="back-lainnya-btn" href="{{ route('lainnya') }}" class="flex items-center gap-1.5 text-[#173628] hover:text-[#10271c] text-sm font-semibold py-2 pr-2 -ml-1 rounded-lg tap-scale">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>
+                </svg>
+                <span>Lainnya</span>
+            </a>
 
-        <h1 class="text-base font-bold tracking-tight text-gray-900 absolute left-1/2 -translate-x-1/2 pointer-events-none">Laporan</h1>
+            <h1 class="text-base font-bold tracking-tight text-gray-900 absolute left-1/2 -translate-x-1/2 pointer-events-none">Laporan</h1>
 
-        <button id="open-export-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200/70 text-[#173628] hover:bg-emerald-100 text-xs font-semibold tap-scale cursor-pointer">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-[15px] h-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/>
-            </svg>
-            <span>Excel</span>
-        </button>
+            <button id="open-export-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200/70 text-[#173628] hover:bg-emerald-100 text-xs font-semibold tap-scale cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-[15px] h-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/>
+                </svg>
+                <span>Excel</span>
+            </button>
+        </div>
     </header>
 
-    <div class="p-4 sm:p-5 space-y-4">
+    <div class="p-4 sm:p-5 lg:px-8 lg:py-6 max-w-7xl mx-auto space-y-4 lg:space-y-6">
         <section aria-label="Filter Periode" class="space-y-2">
             <div id="period-switcher" class="bg-gray-100 border border-gray-200/70 p-1 rounded-xl grid grid-cols-3 gap-1">
                 @foreach (['today' => 'Hari Ini', 'week' => 'Minggu Ini', 'month' => 'Bulan Ini'] as $key => $label)
@@ -40,7 +42,7 @@
             </div>
         </section>
 
-        <section aria-label="Ringkasan Penjualan" class="grid grid-cols-2 gap-2.5">
+        <section aria-label="Ringkasan Penjualan" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 lg:gap-4">
             @foreach ([
                 ['label' => 'Total Omzet', 'valId' => 'kpi-omzet', 'trendId' => 'kpi-omzet-trend', 'trend' => $reportData['today']['omzetTrend'], 'value' => 'Rp '.number_format($reportData['today']['omzet'], 0, ',', '.'), 'sub' => 'vs periode lalu', 'subId' => null, 'highlight' => false],
                 ['label' => 'Laba Bersih', 'valId' => 'kpi-laba', 'trendId' => 'kpi-laba-trend', 'trend' => $reportData['today']['labaTrend'], 'value' => 'Rp '.number_format($reportData['today']['laba'], 0, ',', '.'), 'sub' => $reportData['today']['margin'], 'subId' => 'kpi-margin', 'highlight' => true],
@@ -70,8 +72,8 @@
             @endforeach
         </section>
 
-        <section class="bg-white border border-gray-100 rounded-2xl p-3.5 flex flex-col gap-3 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)]">
-            <div class="flex items-center gap-3">
+        <section class="bg-white border border-gray-100 rounded-2xl p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)]">
+            <div class="flex items-center gap-3 min-w-0">
                 <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/60 text-[#173628] flex items-center justify-center shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/>
@@ -83,14 +85,14 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-5 gap-2">
-                <button id="quick-export-btn" type="button" class="col-span-3 h-[38px] rounded-xl bg-[#173628] hover:bg-[#10271c] text-white text-xs font-semibold flex items-center justify-center gap-1.5 tap-scale cursor-pointer">
+            <div class="grid grid-cols-5 md:flex md:items-center gap-2 md:shrink-0">
+                <button id="quick-export-btn" type="button" class="col-span-3 h-[38px] md:px-4 rounded-xl bg-[#173628] hover:bg-[#10271c] text-white text-xs font-semibold flex items-center justify-center gap-1.5 tap-scale cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-[15px] h-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
                     </svg>
                     <span>Download .xlsx</span>
                 </button>
-                <button id="customize-export-btn" type="button" class="col-span-2 h-[38px] rounded-xl bg-gray-100 hover:bg-emerald-50 border border-gray-200/80 text-[#173628] text-xs font-semibold flex items-center justify-center gap-1.5 tap-scale cursor-pointer">
+                <button id="customize-export-btn" type="button" class="col-span-2 h-[38px] md:px-4 rounded-xl bg-gray-100 hover:bg-emerald-50 border border-gray-200/80 text-[#173628] text-xs font-semibold flex items-center justify-center gap-1.5 tap-scale cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>
                     </svg>
@@ -99,7 +101,8 @@
             </div>
         </section>
 
-        <section class="bg-white border border-gray-100 rounded-2xl p-4 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)]">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+        <section class="lg:col-span-7 bg-white border border-gray-100 rounded-2xl p-4 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)]">
             <div class="flex items-center justify-between gap-2 mb-3">
                 <div class="flex items-center gap-1.5">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#173628]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -135,11 +138,11 @@
                     <div class="border-b border-dashed border-gray-200/80 w-full"></div>
                     <div class="border-b border-gray-200 w-full"></div>
                 </div>
-                <div id="bar-chart-container" class="relative z-10 h-[142px] flex items-end justify-between gap-2 pt-2"></div>
+                <div id="bar-chart-container" class="relative z-10 h-[142px] lg:h-[220px] flex items-end justify-between gap-2 pt-2"></div>
             </div>
         </section>
 
-        <section class="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)]">
+        <section class="lg:col-span-5 bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)]">
             <div class="grid grid-cols-3 border-b border-gray-100 bg-gray-50/60">
                 @foreach (['products' => 'Produk Terlaris', 'transactions' => 'Transaksi', 'payments' => 'Pembayaran'] as $tab => $label)
                     <button type="button" data-tab="{{ $tab }}" @class([
@@ -151,12 +154,13 @@
             </div>
             <div id="detail-tab-content" class="p-3.5"></div>
         </section>
+        </div>
     </div>
 
-    <div id="export-modal" class="hidden fixed inset-0 z-50 flex flex-col justify-end" role="dialog" aria-modal="true">
+    <div id="export-modal" class="hidden fixed inset-0 z-50 flex flex-col justify-end md:justify-center md:items-center md:p-4" role="dialog" aria-modal="true">
         <div id="export-backdrop" class="fixed inset-0 bg-gray-900/50 backdrop-blur-[1.5px] animate-fade-in"></div>
-        <div class="relative w-full max-w-[500px] mx-auto bg-white border-t border-gray-200 rounded-t-3xl pt-3 pb-6 px-4 shadow-2xl animate-slide-up max-h-[88vh] flex flex-col">
-            <div class="w-10 h-1 bg-gray-300 rounded-full mx-auto mb-3 shrink-0"></div>
+        <div class="relative w-full max-w-[500px] md:max-w-lg mx-auto bg-white border-t md:border border-gray-200 rounded-t-3xl md:rounded-3xl pt-3 md:pt-5 pb-6 md:pb-5 px-4 sm:px-5 shadow-2xl animate-slide-up max-h-[88vh] md:max-h-[85vh] flex flex-col">
+            <div class="w-10 h-1 bg-gray-300 rounded-full mx-auto mb-3 shrink-0 md:hidden"></div>
             <div class="flex items-start justify-between pb-3 border-b border-gray-100 shrink-0">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#173628] flex items-center justify-center">
@@ -228,7 +232,7 @@
         </div>
     </div>
 
-    <div id="toast-container" class="pointer-events-none fixed bottom-20 inset-x-0 z-50 flex justify-center px-4 transition-all duration-200 opacity-0 translate-y-2">
+    <div id="toast-container" class="pointer-events-none fixed bottom-20 lg:bottom-6 inset-x-0 lg:left-64 z-50 flex justify-center px-4 transition-all duration-200 opacity-0 translate-y-2">
         <div class="bg-gray-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
             <span id="toast-message">Notifikasi</span>
         </div>

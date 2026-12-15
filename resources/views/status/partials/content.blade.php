@@ -23,7 +23,7 @@
         };
     @endphp
 
-    <div class="p-4 sm:p-5 space-y-4">
+    <div class="p-4 sm:p-5 lg:px-8 lg:py-6 max-w-6xl mx-auto space-y-4 lg:space-y-5">
 
         <!-- Header -->
         <div class="flex items-center justify-between gap-3 pt-0.5">
@@ -68,6 +68,8 @@
                 };
             @endphp
 
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+            <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-6">
             <!-- 1. Card Penerima Terpilih + Tombol Ganti -->
             <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
@@ -134,9 +136,10 @@
                     @endforeach
                 </div>
             </div>
+            </div>
 
             @if ($selectedDelivery['is_active'])
-                <form id="courier-status-form" method="POST" action="{{ route('courier.status.update', $selectedDelivery['id']) }}" enctype="multipart/form-data" class="space-y-4">
+                <form id="courier-status-form" method="POST" action="{{ route('courier.status.update', $selectedDelivery['id']) }}" enctype="multipart/form-data" class="lg:col-span-7 space-y-4">
                     @csrf
 
                     <!-- 3. Pilih Status Baru -->
@@ -300,7 +303,7 @@
                 </form>
             @else
                 <!-- Info jika status pengiriman sudah selesai/gagal -->
-                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-3">
+                <div class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-3">
                     <div class="flex items-center justify-between">
                         <h3 class="text-xs sm:text-sm font-bold text-gray-900">Ringkasan Status Akhir</h3>
                         <span class="px-2 py-0.5 rounded-full text-[9px] font-bold border {{ $selectedBadgeClasses }}">
@@ -322,6 +325,7 @@
                     </button>
                 </div>
             @endif
+            </div>
         @endif
 
         @include('status.partials.switch-delivery-modal', [

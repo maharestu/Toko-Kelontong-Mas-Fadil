@@ -97,7 +97,7 @@
                 return sum + ((parseFloat(item.quantity) || 0) * (parseFloat(item.purchase_price) || 0));
             }, 0);
         }
-    }" class="p-4 sm:p-5 space-y-4 pb-28">
+    }" class="p-4 sm:p-5 lg:px-8 lg:py-6 max-w-7xl mx-auto space-y-4 lg:space-y-6 pb-28 lg:pb-10">
 
         <!-- Top Header Navigation -->
         <div class="flex items-center justify-between pb-1">
@@ -113,9 +113,10 @@
             <div class="w-12"></div> <!-- Spacer penyeimbang -->
         </div>
 
-        <form action="{{ route('restocks.store') }}" method="POST" class="space-y-4">
+        <form action="{{ route('restocks.store') }}" method="POST" class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
             @csrf
 
+            <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-6">
             <!-- 1. Card: Informasi Restock -->
             <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] space-y-3">
                 <div class="flex items-center gap-2">
@@ -212,9 +213,10 @@
                     </div>
                 </div>
             </div>
+            </div>
 
             <!-- 3. Section: Daftar Produk Masuk -->
-            <div class="space-y-3 pt-1">
+            <div class="lg:col-span-7 space-y-3 pt-1 lg:pt-0">
                 <div class="flex items-center justify-between">
                     <h2 class="text-sm font-bold text-gray-900">Daftar Produk Masuk</h2>
                     <span class="text-xs font-medium text-gray-500" x-text="selectedItems.length + ' Produk'"></span>
@@ -300,7 +302,6 @@
                     <p class="text-xs font-semibold text-gray-700">Belum ada produk yang dimasukkan</p>
                     <p class="text-[11px] text-gray-400">Pilih produk pada daftar di atas lalu klik tombol (+) untuk menambahkan.</p>
                 </div>
-            </div>
 
             <!-- Ringkasan Total & Tombol Simpan -->
             <div class="space-y-3 pt-2">
@@ -322,6 +323,7 @@
                     class="w-full text-white py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-all">
                     <span>Simpan Restock &amp; Tambah Stok</span>
                 </button>
+            </div>
             </div>
         </form>
 

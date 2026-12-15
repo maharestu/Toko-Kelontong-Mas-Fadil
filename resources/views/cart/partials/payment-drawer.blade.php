@@ -17,7 +17,8 @@
 <div id="payment-drawer" class="fixed inset-0 z-50 overflow-hidden hidden" role="dialog" aria-modal="true">
     <div data-close-drawer="payment-drawer" class="fixed inset-0 bg-gray-900/60 backdrop-blur-xs"></div>
 
-    <div class="fixed inset-x-0 bottom-0 max-w-[500px] mx-auto bg-white rounded-t-3xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="fixed inset-0 flex items-end md:items-center justify-center md:p-4 pointer-events-none">
+        <div class="pointer-events-auto w-full max-w-[500px] md:max-w-lg bg-white rounded-t-3xl md:rounded-3xl shadow-2xl max-h-[90vh] md:max-h-[86vh] flex flex-col overflow-hidden">
         <div class="px-4 py-3.5 border-b border-gray-100 flex items-center justify-between">
             <div>
                 <h3 class="text-sm font-bold text-gray-900">Konfirmasi Pembayaran</h3>
@@ -146,5 +147,6 @@
                 <span id="checkout-submit-btn-label">{{ $paymentMode === 'kasbon' ? 'Catat Sebagai Kasbon' : ($paymentMode === 'cod' ? 'Buat Pesanan COD' : 'Selesaikan Transaksi') }}</span>
             </button>
         </form>
+        </div>
     </div>
 </div>

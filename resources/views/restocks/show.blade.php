@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="p-4 sm:p-5 space-y-4 pb-10">
+    <div class="p-4 sm:p-5 lg:px-8 lg:py-6 max-w-6xl mx-auto space-y-4 lg:space-y-6 pb-10">
 
         {{-- 1. Back Navigation --}}
         <div>
@@ -36,6 +36,8 @@
             </div>
         </div>
 
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+        <div class="lg:col-span-7 space-y-4">
         {{-- 4. Catatan Pembelian --}}
         @if ($notes)
             <div class="bg-gray-100/80 rounded-2xl p-4 border border-gray-200/60">
@@ -92,7 +94,9 @@
                 </div>
             @endforeach
         </div>
+        </div>
 
+        <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-6">
         {{-- 6. Ringkasan Harga --}}
         <div class="bg-white rounded-2xl border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.04)] overflow-hidden">
             <div class="px-4 py-3 border-b border-gray-100">
@@ -134,6 +138,8 @@
            class="block w-full text-center bg-white hover:bg-gray-50 border border-gray-200 text-gray-800 py-3.5 rounded-2xl font-bold text-sm shadow-sm transition-all active:scale-[0.99]">
             Kembali ke Riwayat Restock
         </a>
+        </div>
+        </div>
 
     </div>
 </x-app-layout>

@@ -42,6 +42,7 @@
         display: block !important;
         position: static !important;
         inset: auto !important;
+        transform: none !important;
         width: 100% !important;
         max-width: 100% !important;
         max-height: none !important;

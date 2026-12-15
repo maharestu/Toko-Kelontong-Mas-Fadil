@@ -21,7 +21,7 @@
         data-customer-type="{{ $customerType }}"
         data-customer-id="{{ $cartState['customer_id'] ?? '' }}"
         data-preferences-url="{{ route('cashier.cart.preferences') }}"
-        class="p-4 sm:p-5 space-y-4"
+        class="p-4 sm:p-5 lg:px-8 lg:py-6 max-w-7xl mx-auto space-y-4 lg:space-y-6"
     >
 
         <!-- 1. Header Keranjang -->
@@ -50,7 +50,7 @@
         </div>
 
         <!-- Empty State saat Keranjang Kosong -->
-        <div id="cart-empty-state" class="bg-white rounded-2xl p-8 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] text-center space-y-3 my-4 {{ $totalItemCount === 0 ? '' : 'hidden' }}">
+        <div id="cart-empty-state" class="bg-white rounded-2xl p-8 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] text-center space-y-3 my-4 lg:my-8 max-w-lg mx-auto {{ $totalItemCount === 0 ? '' : 'hidden' }}">
             <div class="w-12 h-12 rounded-2xl bg-gray-100 text-gray-400 flex items-center justify-center mx-auto">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="8" cy="21" r="1"/>
@@ -71,8 +71,9 @@
         </div>
 
         <!-- Konten Keranjang -->
-        <div id="cart-filled-content" class="{{ $totalItemCount === 0 ? 'hidden' : 'space-y-4' }}">
-
+        <div id="cart-filled-content" class="{{ $totalItemCount === 0 ? 'hidden' : '' }}">
+            <div class="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[auto_auto_1fr] gap-4 lg:gap-x-6 lg:gap-y-4 items-start">
+            <div class="space-y-4 lg:col-span-5 lg:col-start-8 lg:row-start-1">
             <!-- 2. Card PELANGGAN -->
             <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-2.5">
                 <div class="flex items-center justify-between">
@@ -155,9 +156,10 @@
                     </div>
                 </div>
             </div>
+            </div>
 
             <!-- 3. Section DAFTAR PESANAN -->
-            <div class="space-y-2.5">
+            <div class="space-y-2.5 lg:col-span-7 lg:col-start-1 lg:row-start-1 lg:row-span-3">
                 <div class="flex items-center justify-between px-0.5">
                     <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
                         DAFTAR PESANAN
@@ -243,6 +245,7 @@
                 </a>
             </div>
 
+            <div class="space-y-4 lg:col-span-5 lg:col-start-8 lg:row-start-2 lg:sticky lg:top-6">
             <!-- 4. Card METODE PEMBAYARAN -->
             <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-3">
                 <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">METODE PEMBAYARAN</span>
@@ -315,6 +318,8 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                 </svg>
             </button>
+            </div>
+            </div>
         </div>
 
         @include('cart.partials.customer-drawer', [

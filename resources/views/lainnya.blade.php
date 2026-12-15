@@ -1,12 +1,15 @@
 <x-app-layout>
     <!-- Top Header -->
-    <div class="py-4 px-4 bg-white border-b border-gray-100 text-center sticky top-0 z-20">
-        <h1 class="text-base font-bold text-gray-900 tracking-tight">Lainnya</h1>
+    <div class="py-4 px-4 lg:px-8 bg-white border-b border-gray-100 text-center lg:text-left sticky top-0 z-20">
+        <div class="max-w-5xl mx-auto">
+            <h1 class="text-base lg:text-lg font-bold text-gray-900 tracking-tight">Lainnya</h1>
+        </div>
     </div>
 
-    <div class="p-4 sm:p-5 space-y-6">
+    <div class="p-4 sm:p-5 lg:px-8 lg:py-6 max-w-5xl mx-auto space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- 1. Grid Menu Fitur Utama -->
-        <div class="grid grid-cols-2 gap-3">
+        <div class="lg:col-span-5 grid grid-cols-2 gap-3">
             <!-- Laporan -->
             <a href="{{ route('laporan') }}" class="bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] flex flex-col justify-between min-h-[148px] hover:shadow-md hover:border-gray-200 transition-all group active:scale-[0.98]">
                 <div class="w-10 h-10 rounded-xl bg-[#eef5f0] text-[#1b4332] flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
@@ -40,6 +43,7 @@
         </div>
 
         <!-- 2. Pengaturan & Umum -->
+        <div class="lg:col-span-7 space-y-4">
         <div>
             <h2 class="text-xs sm:text-sm font-bold text-gray-900 mb-2.5 px-0.5">Pengaturan &amp; Umum</h2>
             <div class="bg-white rounded-2xl border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] overflow-hidden divide-y divide-gray-100">
@@ -158,6 +162,8 @@
         <!-- 4. Versi Aplikasi -->
         <div class="text-center pt-2 pb-4">
             <p class="text-xs text-gray-400 font-normal tracking-wide">{{ config('app.name') }} v1.4.0</p>
+        </div>
+        </div>
         </div>
     </div>
 </x-app-layout>

@@ -1,5 +1,5 @@
 <x-app-layout :title="'Profil Pengguna - '.config('app.name')" active="lainnya">
-    <div class="p-4 sm:p-5 space-y-4">
+    <div class="p-4 sm:p-5 lg:px-8 lg:py-6 max-w-5xl mx-auto space-y-4 lg:space-y-6">
         <!-- Header & Back Link -->
         <div>
             <a href="{{ route('dashboard') }}"
@@ -14,6 +14,7 @@
             <p class="text-xs text-gray-500 mt-0.5">Kelola informasi akun, kata sandi, dan keamanan.</p>
         </div>
 
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-5 items-start">
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)]">
             @include('profile.partials.update-profile-information-form')
         </div>
@@ -22,8 +23,9 @@
             @include('profile.partials.update-password-form')
         </div>
 
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)]">
+        <div class="lg:col-span-2 bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)]">
             @include('profile.partials.delete-user-form')
+        </div>
         </div>
     </div>
 </x-app-layout>

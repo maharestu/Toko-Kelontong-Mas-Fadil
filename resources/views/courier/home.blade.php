@@ -3,7 +3,7 @@
         $hasAlerts = ($disiapkanCount + $diantarCount + $unassignedCount) > 0 || $todayCashPendingDeposit > 0;
     @endphp
 
-    <div class="p-4 sm:p-5 space-y-4">
+    <div class="p-4 sm:p-5 lg:px-8 lg:py-6 max-w-7xl mx-auto space-y-4 lg:space-y-6">
 
         <!-- 1. Header Profil & Toko -->
         <x-dashboard-header
@@ -62,6 +62,8 @@
             <span>{{ $currentDateFormatted }}</span>
         </div>
 
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+        <div class="lg:col-span-5 space-y-4">
         <!-- 3. Hero Card: Pengiriman Saya Hari Ini -->
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100/90 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-3.5">
             <div class="flex items-center justify-between gap-2">
@@ -188,8 +190,10 @@
             </div>
         </div>
 
+        </div>
+
         <!-- 6. Card: Antrean Pengiriman -->
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-3">
+        <div class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-3">
             <div class="flex items-center justify-between">
                 <h3 class="text-xs sm:text-sm font-bold text-gray-900">Antrean Pengiriman</h3>
             </div>
@@ -226,6 +230,7 @@
                     </div>
                 @endforelse
             </div>
+        </div>
         </div>
     </div>
 </x-app-layout>

@@ -8,7 +8,7 @@
         class="min-h-full"
     >
         <!-- Konten Utama Halaman Kasir -->
-        <div id="kasir-catalog-content" class="px-4 pt-4 sm:px-5 sm:pt-5 {{ $totalItemCount > 0 ? 'pb-20' : 'pb-4 sm:pb-5' }} space-y-3.5">
+        <div id="kasir-catalog-content" class="px-4 pt-4 sm:px-5 sm:pt-5 lg:px-8 lg:pt-6 max-w-7xl mx-auto {{ $totalItemCount > 0 ? 'pb-20 lg:pb-24' : 'pb-4 sm:pb-5 lg:pb-8' }} space-y-3.5 lg:space-y-5">
 
             <!-- 1. Header Judul & Status Kasir -->
             <div class="flex items-center justify-between pt-0.5">
@@ -17,8 +17,10 @@
                 </div>
             </div>
 
+            <!-- Toolbar: Search & Filter -->
+            <div class="space-y-3.5 lg:flex lg:items-start lg:gap-4 lg:space-y-0">
             <!-- 2. Search Bar -->
-            <form id="kasir-search-form" action="{{ route('cashier.index') }}" method="GET" class="relative">
+            <form id="kasir-search-form" action="{{ route('cashier.index') }}" method="GET" class="relative lg:w-80 lg:shrink-0">
                 <input type="hidden" id="kasir-search-category-hidden" name="category_id" value="{{ $selectedCategory !== 'all' ? $selectedCategory : '' }}">
 
                 <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
@@ -49,8 +51,8 @@
                 </a>
             </form>
 
-            <!-- 3. Kategori Chips (Horizontal Scroll) -->
-            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 -mx-1 px-1">
+            <!-- 3. Kategori Chips (Horizontal Scroll di Mobile, Wrap di Desktop) -->
+            <div class="flex items-center gap-2 overflow-x-auto md:flex-wrap md:overflow-visible no-scrollbar py-0.5 -mx-1 px-1 lg:flex-1 lg:min-w-0">
                 <a
                     href="{{ route('cashier.index', $search !== '' ? ['search' => $search] : []) }}"
                     data-category-chip="all"
@@ -75,6 +77,7 @@
                     </a>
                 @endforeach
             </div>
+            </div>
 
             <!-- 4 & 5. Subheader & Grid Katalog Produk -->
             <div id="kasir-catalog-grid-container" class="space-y-3.5">
@@ -82,9 +85,9 @@
             </div>
         </div>
 
-        <!-- 6. Floating Cart Bar (Fixed di atas Bottom Navigation) -->
-        <div id="kasir-floating-cart" class="fixed bottom-16 left-0 right-0 z-30 pointer-events-none {{ $totalItemCount > 0 ? '' : 'hidden' }}">
-            <div class="max-w-[500px] mx-auto px-3.5 pb-2 pt-1">
+        <!-- 6. Floating Cart Bar (Fixed di atas Bottom Navigation pada Mobile, Melayang di Bawah Workspace pada Desktop) -->
+        <div id="kasir-floating-cart" class="fixed bottom-16 lg:bottom-4 left-0 lg:left-64 right-0 z-30 pointer-events-none {{ $totalItemCount > 0 ? '' : 'hidden' }}">
+            <div class="max-w-[500px] sm:max-w-xl md:max-w-3xl lg:max-w-2xl mx-auto px-3.5 sm:px-5 pb-2 pt-1">
                 <div class="pointer-events-auto bg-[#173628] text-white rounded-2xl p-3 sm:p-3.5 shadow-[0_8px_25px_-5px_rgba(23,54,40,0.6)] border border-emerald-950/40 flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
                         <div class="relative w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0 border border-white/10">

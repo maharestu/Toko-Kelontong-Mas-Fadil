@@ -8,7 +8,7 @@
     };
 @endphp
 
-<div class="p-4 sm:p-5 space-y-4">
+<div class="p-4 sm:p-5 lg:px-8 lg:py-6 max-w-4xl mx-auto space-y-4 lg:space-y-5">
     <!-- Header -->
     <div class="flex items-center justify-between gap-3 pt-0.5">
         <div class="flex items-center gap-2 min-w-0">

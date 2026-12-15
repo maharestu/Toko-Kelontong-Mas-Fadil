@@ -16,24 +16,26 @@
 
         @stack('styles')
     </head>
-    <body class="font-sans text-gray-900 bg-[#f4f5f6] antialiased min-h-screen">
-        <div class="min-h-screen flex flex-col items-center">
-            <!-- Mobile/Tablet Container (Max Width 500px) for pixel-faithful app look, responsive on larger screens -->
-            <div class="w-full max-w-[500px] min-h-screen bg-[#f8f9fa] shadow-xl sm:my-4 sm:rounded-3xl border border-gray-100 flex flex-col relative overflow-hidden">
+    <body class="font-sans text-gray-900 bg-[#f4f5f6] lg:bg-[#f8f9fa] antialiased min-h-screen">
+        <!-- Adaptive Navigation (Bottom Bar on Mobile/Tablet, Left Sidebar on Desktop lg+) -->
+        <x-bottom-nav :active="$active ?? null" />
+
+        <div class="min-h-screen flex flex-col items-center lg:items-stretch lg:pl-64">
+            <!-- Responsive App Shell: Mobile/Tablet framed container, full workspace on Desktop (lg+) -->
+            <div class="w-full max-w-[500px] sm:max-w-xl md:max-w-3xl lg:max-w-none min-h-screen bg-[#f8f9fa] shadow-xl sm:my-4 sm:rounded-3xl border border-gray-100 lg:my-0 lg:rounded-none lg:shadow-none lg:border-0 flex flex-col relative overflow-x-clip">
                 <!-- Global Flash Alerts -->
-                <x-alert />
+                <div class="lg:max-w-7xl lg:w-full lg:mx-auto lg:px-4">
+                    <x-alert />
+                </div>
 
                 <!-- Page Content -->
-                <main class="flex-1 pb-24">
+                <main class="flex-1 pb-24 lg:pb-10">
                     {{ $slot }}
                 </main>
             </div>
         </div>
 
-        <!-- Fixed Bottom Navigation Component -->
-        <x-bottom-nav :active="$active ?? null" />
-
-        <div id="app-toast-root" class="fixed top-3 left-1/2 -translate-x-1/2 z-[60] w-full max-w-[468px] px-4 pointer-events-none space-y-2" aria-live="polite"></div>
+        <div id="app-toast-root" class="fixed top-3 left-1/2 -translate-x-1/2 lg:left-[calc(50%+8rem)] z-[60] w-full max-w-[468px] px-4 pointer-events-none space-y-2" aria-live="polite"></div>
 
         <div id="receipt-print-root" class="hidden" aria-hidden="true"></div>
 

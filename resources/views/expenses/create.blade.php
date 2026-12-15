@@ -1,15 +1,17 @@
 <x-app-layout :title="'Catat Baru - '.config('app.name')" active="lainnya">
     <!-- Sticky Top Header -->
-    <header class="h-[58px] bg-white/95 backdrop-blur-md border-b border-gray-100 px-4 flex items-center justify-between sticky top-0 z-20">
-        <a href="{{ route('expenses.index') }}" class="flex items-center gap-1.5 text-[#173628] hover:text-[#10271c] text-xs sm:text-sm font-semibold py-2 pr-2 -ml-1 rounded-lg transition">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m12 19-7-7 7-7"/>
-                <path d="M19 12H5"/>
-            </svg>
-            <span>Modal &amp; Pengeluaran</span>
-        </a>
+    <header class="h-[58px] bg-white/95 backdrop-blur-md border-b border-gray-100 px-4 lg:px-8 sticky top-0 z-20">
+        <div class="max-w-5xl mx-auto w-full h-full flex items-center justify-between">
+            <a href="{{ route('expenses.index') }}" class="flex items-center gap-1.5 text-[#173628] hover:text-[#10271c] text-xs sm:text-sm font-semibold py-2 pr-2 -ml-1 rounded-lg transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m12 19-7-7 7-7"/>
+                    <path d="M19 12H5"/>
+                </svg>
+                <span>Modal &amp; Pengeluaran</span>
+            </a>
 
-        <h1 class="text-sm font-bold tracking-tight text-gray-900">Catat Baru</h1>
+            <h1 class="text-sm font-bold tracking-tight text-gray-900">Catat Baru</h1>
+        </div>
     </header>
 
     <div x-data="{
@@ -35,13 +37,13 @@
         addPreset(val) {
             this.amount = (Number(this.amount) || 0) + val;
         }
-    }" class="p-4 sm:p-5">
+    }" class="p-4 sm:p-5 lg:px-8 lg:py-6 max-w-5xl mx-auto">
 
-        <form action="{{ route('expenses.store') }}" method="POST" class="space-y-4">
+        <form action="{{ route('expenses.store') }}" method="POST" class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
             @csrf
 
             <!-- Card 1: Jenis & Informasi Transaksi -->
-            <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-4">
+            <div class="lg:col-span-6 bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-4">
                 <div class="flex items-center gap-2">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#173628]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/>
@@ -112,6 +114,7 @@
                 </div>
             </div>
 
+            <div class="lg:col-span-6 space-y-4">
             <!-- Card 2: Nominal & Catatan -->
             <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_2px_10px_-2px_rgba(0,0,0,0.04)] space-y-3.5">
                 <div class="flex items-center justify-between gap-2">
@@ -172,6 +175,7 @@
                 </svg>
                 <span>Simpan Catatan Keuangan</span>
             </button>
+            </div>
         </form>
 
     </div>

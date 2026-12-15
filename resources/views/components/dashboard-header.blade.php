@@ -53,7 +53,7 @@
 
     <!-- Popover Notifikasi -->
     <div id="{{ $notificationsId }}"
-        class="js-header-popover hidden absolute right-0 top-12 w-72 bg-white rounded-2xl border border-gray-100 shadow-xl p-3.5 z-30 space-y-2.5">
+        class="js-header-popover hidden absolute right-0 top-12 w-72 sm:w-80 bg-white rounded-2xl border border-gray-100 shadow-xl p-3.5 z-30 space-y-2.5">
         <div class="flex items-center justify-between pb-1.5 border-b border-gray-100">
             <span class="text-xs font-bold text-gray-900">{{ $notificationTitle }}</span>
             <button type="button" onclick="closeAllHeaderPopovers()" class="text-[11px] text-gray-400 hover:text-gray-600 cursor-pointer">Tutup</button>

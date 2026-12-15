@@ -1,5 +1,5 @@
 <x-app-layout :title="'Kelola Produk - '.config('app.name')" active="produk">
-    <div class="px-4 pt-5 pb-6">
+    <div class="px-4 pt-5 pb-6 lg:px-8 lg:py-6 max-w-7xl mx-auto">
         <!-- Header -->
         <div class="flex items-start justify-between gap-3 mb-4">
             <div class="min-w-0">
@@ -93,8 +93,8 @@
             </div>
         </form>
 
-        <!-- Kategori Filter Badges (Horizontal Scroll) -->
-        <div id="category-filter-bar" class="overflow-x-auto no-scrollbar flex items-center gap-1.5 pb-2 mb-3 cursor-grab active:cursor-grabbing select-none">
+        <!-- Kategori Filter Badges (Horizontal Scroll di Mobile, Wrap di Desktop) -->
+        <div id="category-filter-bar" class="overflow-x-auto md:flex-wrap md:overflow-visible no-scrollbar flex items-center gap-1.5 pb-2 mb-3 cursor-grab active:cursor-grabbing select-none">
             <a 
                 href="{{ route('products.index', request()->except('category_id', 'page')) }}" 
                 class="px-3.5 py-1.5 rounded-lg text-xs font-semibold shrink-0 transition-colors {{ !request('category_id') ? 'bg-[#133c30] text-white shadow-xs' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}"

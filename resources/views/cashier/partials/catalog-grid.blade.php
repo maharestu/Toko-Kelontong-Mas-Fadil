@@ -5,8 +5,8 @@
     </div>
 </div>
 
-<!-- Grid Katalog Produk (2 Kolom) -->
-<div id="kasir-products-grid" class="grid grid-cols-2 gap-2.5 sm:gap-3 {{ $products->isNotEmpty() ? '' : 'hidden' }}">
+<!-- Grid Katalog Produk (Responsif hingga 5 Kolom di Desktop) -->
+<div id="kasir-products-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3.5 {{ $products->isNotEmpty() ? '' : 'hidden' }}">
     @foreach ($products as $product)
         @php
             $qtyInCart = $cartQtyByProduct[$product->id] ?? 0;
